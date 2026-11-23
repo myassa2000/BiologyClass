@@ -3314,43 +3314,60 @@ VIEW["cr-fe"].lab={
 
 /* ============================================================
    명반응 · 직접 해 보기
-   빛 → 광계 II → 전자전달계 → (빛) 광계 I → NADP⁺, 물의 광분해, 화학삼투,
-   만든 ATP·NADPH를 캘빈회로로. 심화에서 순환적 전자 흐름.
+   빛 → 광계 II → 전자전달계 → P700의 빈자리, (빛) 광계 I → NADP⁺, 물의 광분해, 화학삼투,
+   만든 ATP·NADPH를 캘빈회로로. 순환적 전자 흐름도 미션에 포함.
    H⁺ 점의 개수와 ATP 그림의 개수는 실제 비율이 아니다(많고 적음만)
    ============================================================ */
 const LRL={};
-const LRPOS={EA2:[180,168],PQ:[300,240],B6F:[400,240],PC:[490,300],P700:[600,262],EA1:[600,168],FD:[700,176]};
+const LRPOS={EA2:[180,168],PQ:[300,240],B6F:[400,240],PC:[490,300],P700:[600,270],EA1:[600,168],FD:[700,176]};
 const LREN={P680:.26,EA2:.80,PQ:.68,B6F:.57,PC:.47,P700:.42,EA1:.97,FD:.88,NADP:.74};
 const LRX={P680:0,EA2:0,PQ:1,B6F:2,PC:3,P700:4,EA1:4,FD:5,NADP:6};
-const LRMIS=["<b>빛</b>을 <b>광계 II</b>에 비추기",
-  "들뜬 전자(2e⁻)를 <b>전자전달계</b>로 보내기",
-  "<b>H₂O</b>를 광계 II에 놓아 전자의 빈자리 채우기",
-  "<b>빛</b>을 <b>광계 I</b>에 비추기",
+const LRMIS=["<b>빛</b>을 <b>광계 II</b>에 비춰 <b>P680</b>의 전자 방출시키기",
+  "<b>H₂O</b>를 광계 II에 놓아 <b>P680</b>의 빈자리 채우기",
+  "P680에서 나온 전자(2e⁻)를 <b>전자전달계</b>로 보내기",
+  "<b>빛</b>을 <b>광계 I</b>에 비춰 <b>P700</b>의 전자 방출시키기",
+  "전자전달계를 지나온 <b>광계 II의 전자</b>로 <b>P700</b>의 빈자리 채우기",
   "<b>NADP⁺</b>를 광계 I 쪽 스트로마에 놓아 <b>NADPH</b> 만들기",
-  "타이라코이드 내부의 <b>H⁺</b>를 <b>ATP 합성효소</b>로 흐르게 하기",
+  "타이라코이드 내부의 <b>H⁺</b>를 <b>ATP 합성효소</b>로 흐르게 해 <b>ATP</b> 만들기",
+  "<b>순환적 전자 흐름</b>으로 바꿔 P700의 전자를 <b>광계 I로 되돌리기</b>",
   "만든 <b>ATP</b>와 <b>NADPH</b>를 <b>캘빈회로</b>로 보내기"];
-function lrReset(){ Object.assign(LRL,{e:null,hole2:false,hp:0,flowed:0,atp:0,nadph:0,o2:0,h2o:0,sentA:0,sentN:0,cyc:false,busy:false,trail:[],
-  f:{lit2:false,toPC:false,water:false,lit1:false,nadph:false,flow:false,send:false}}); }
+function lrReset(){ Object.assign(LRL,{e:null,e1:null,hole2:false,hole1:false,hp:0,flowed:0,atp:0,nadph:0,o2:0,h2o:0,sentA:0,sentN:0,cyc:false,busy:false,trail:[],
+  f:{lit2:false,water:false,toPC:false,lit1:false,fill1:false,nadph:false,flow:false,cyc:false,send:false}}); }
 lrReset();
 /* 타이라코이드 내부에 H⁺를 그릴 자리 */
 const LRHSPOT=(()=>{ const a=[]; let s=11; const rnd=()=>{ s=(s*9301+49297)%233280; return s/233280; };
   while(a.length<50){ const x=24+rnd()*900, y=316+rnd()*140;
-    if([[110,250],[350,450],[462,518],[530,670],[846,914]].some(([l,r])=>x>l-14&&x<r+14&&y<352)) continue;
+    if([[110,250],[350,450],[462,518],[530,670],[846,914]].some(([l,r])=>x>l-14&&x<r+14&&y<366)) continue;
     if(x<260&&y>404) continue; if(y>436) continue; a.push([x,y]); } return a; })();
+const LRATP=(cx,cy)=>`<rect x="${cx-26}" y="${cy-12}" width="52" height="24" rx="12" fill="var(--atp)" stroke="var(--atp-line)" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="800" fill="#5a4300">ATP</text>`;
+const LRNADPH=(cx,cy)=>`<rect x="${cx-33}" y="${cy-15}" width="66" height="30" rx="15" fill="var(--orange-soft)" stroke="#E0A46A" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="13" font-weight="800">NADPH</text>`;
 function lrMis(){
-  const f=LRL.f, d=[f.lit2,f.toPC,f.water,f.lit1,f.nadph,f.flow,f.send], now=d.indexOf(false), all=d.every(Boolean);
+  const f=LRL.f, d=[f.lit2,f.water,f.toPC,f.lit1,f.fill1,f.nadph,f.flow,f.cyc,f.send], now=d.indexOf(false), all=d.every(Boolean);
+  const row=(k,n,c)=>`<tr><th style="text-align:left;font-weight:700;padding:2px 6px 2px 0">${k}</th><td style="padding:2px 6px">${n}</td><td style="padding:2px 0">${c}</td></tr>`;
   $("#info").innerHTML=`<div class="ph">미션: 빛에너지로 ATP와 NADPH 만들기</div><ol class="mis">`+
     LRMIS.map((t,i)=>`<li class="${d[i]?"ok":i===now?"now":""}"><span>${d[i]?"✔":i+1}</span><div>${t}</div></li>`).join("")+`</ol>`+
-    `<div style="font-size:12.5px;color:var(--ink3);margin-top:6px">2번과 3번은 어느 것을 먼저 해도 된다.</div>`+
+    `<div style="font-size:12.5px;color:var(--ink3);margin-top:6px">빛을 비춘 뒤에는 순서를 조금 바꿔도 된다. 막히면 아래 안내를 읽어 보자.</div>`+
     (all?`<div class="misdone">미션 완료! <b>정리 그림</b>이 열렸다.</div>`:"")+
-    `<div class="adv adv-only"><b>심화</b> 위의 <b>순환적 전자 흐름</b> 버튼으로 광계 I만 쓰는 경로도 해 볼 수 있다. 비순환적 흐름만으로는 캘빈회로에 필요한 ATP가 NADPH에 비해 조금 모자란 것으로 알려져 있고, 순환적 흐름이 ATP를 보충한다.</div>`;
+    `<table style="font-size:12.5px;margin-top:10px;border-collapse:collapse;width:100%"><tr style="color:var(--ink3)"><th></th><th style="text-align:left;padding:2px 6px">비순환적</th><th style="text-align:left">순환적</th></tr>`+
+    row("참여 광계","광계 II, I","광계 I 만")+row("P700의 빈자리","광계 II의 전자","되돌아온 자기 전자")+row("물의 광분해·O₂","일어남","없음")+row("NADPH","생성","없음")+row("ATP","생성","생성")+`</table>`+
+    `<div style="font-size:12.5px;color:var(--ink3);margin-top:6px">비순환적 흐름만으로는 캘빈회로에 필요한 ATP가 NADPH에 비해 조금 모자란 것으로 알려져 있다. 순환적 흐름이 ATP를 보충한다.</div>`;
   if(all&&!LABDONE["ps-lr"]){ LABDONE["ps-lr"]=true; const seg=$("#ctrl").querySelector("#labMode"); if(seg){ seg.outerHTML=modeSeg("ps-lr"); bindModeSeg("ps-lr"); } }
 }
-function lrCounts(){ setCounts([{k:"분해된 H₂O",v:LRL.h2o},{k:"생긴 ½O₂",v:LRL.o2},{k:"만든 NADPH",v:LRL.nadph},{k:"만든 ATP",v:LRL.atp}]); }
+function lrCounts(){ setCounts([{k:"분해된 H₂O",v:LRL.h2o},{k:"생긴 ½O₂",v:LRL.o2},{k:"만든 NADPH",v:LRL.nadph+LRL.sentN},{k:"만든 ATP",v:LRL.atp+LRL.sentA}]); }
+function lrPS(id,x,name,P,hole,hi){
+  return `<g id="${id}"><rect x="${x-60}" y="146" width="120" height="188" rx="16" fill="#CFE6B8" stroke="${hi?"#E07B2C":"#5E8C3A"}" stroke-width="${hi?3.5:2}" ${hi?'class="pulse"':""}/>
+    <text x="${x}" y="222" text-anchor="middle" font-size="20" font-weight="800" fill="#2f5b28">${name}</text>
+    <circle cx="${x}" cy="270" r="23" fill="${hole?"#FFFFFF":"#7FB36A"}" stroke="${hole?"#B23B2E":"#2f5b28"}" stroke-width="2" ${hole?'stroke-dasharray="4 3"':""}/>
+    <text x="${x}" y="275" text-anchor="middle" font-size="12" font-weight="800" fill="${hole?"#B23B2E":"#fff"}">${P}${hole?"⁺":""}</text>
+    <text class="lbl-xs" x="${x}" y="316" text-anchor="middle" style="fill:#2f5b28">반응 중심 색소</text>
+    <circle cx="${x}" cy="168" r="10" fill="#fff" stroke="#2f5b28"/></g>`+
+    `<text class="lbl-xs" x="${x}" y="141" text-anchor="middle" style="fill:#2f5b28">1차 전자수용체</text>`+
+    (hole?`<text class="lbl-xs" x="${x}" y="354" text-anchor="middle" font-weight="800" style="fill:#B23B2E">전자 빈자리</text>`:"");
+}
 function lrDraw(){
   const svg=LRL.svg; if(!svg) return;
   lrMis();
-  const e=LRL.e, C=LRL.cyc;
+  const e=LRL.e, e1=LRL.e1, C=LRL.cyc;
   let s=`<rect x="0" y="0" width="1180" height="660" fill="#F5F0E6"/>
     <rect x="0" y="0" width="944" height="200" fill="#EAF4E2"/>
     <text class="lbl" x="250" y="30" style="fill:#3f6b31">스트로마</text>
@@ -3360,53 +3377,50 @@ function lrDraw(){
     <text class="lbl-xs" x="12" y="246" style="fill:#7A6A4A">타이라코이드막</text>
     <text class="lbl" x="280" y="458" style="fill:#9C3C64">타이라코이드 내부</text><text class="lbl-xs" x="460" y="458" style="fill:#A2899A">H⁺가 쌓이는 곳 · 그림 속 H⁺ 개수는 많고 적음만 나타낸다</text>`;
   /* 캘빈회로로 가는 상자 */
-  s+=`<g id="lrCal"><rect x="20" y="44" width="210" height="104" rx="14" fill="#FFFDF7" stroke="#5E8C3A" stroke-width="2" stroke-dasharray="7 5"/>
-    <text x="125" y="74" text-anchor="middle" font-size="19" font-weight="800" fill="#3f6b31">캘빈회로로 →</text>
-    <text class="lbl-xs" x="125" y="100" text-anchor="middle">받은 ATP ${LRL.sentA} · NADPH ${LRL.sentN}</text>
-    <text class="lbl-xs" x="125" y="126" text-anchor="middle" style="fill:#8C8371">CO₂ 고정 → 포도당</text></g>`;
+  s+=`<g id="lrCal"><rect x="20" y="38" width="210" height="90" rx="14" fill="#FFFDF7" stroke="#5E8C3A" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="125" y="66" text-anchor="middle" font-size="19" font-weight="800" fill="#3f6b31">캘빈회로로 →</text>
+    <text class="lbl-xs" x="125" y="90" text-anchor="middle">받은 ATP ${LRL.sentA} · NADPH ${LRL.sentN}</text>
+    <text class="lbl-xs" x="125" y="114" text-anchor="middle" style="fill:#8C8371">CO₂ 고정 → 포도당</text></g>`;
   /* H⁺ (타이라코이드 내부) */
   s+=`<g id="lrH">`; for(let i=0;i<Math.min(LRL.hp,50);i++){ const [x,y]=LRHSPOT[i]; s+=hplus(x,y); } s+=`</g>`;
   /* 생긴 O₂ */
   if(LRL.o2){ s+=`<text class="lbl-xs" x="24" y="428">생긴 O₂ → 기공으로 나간다</text>`; for(let i=0;i<Math.min(LRL.o2,6);i++) s+=`<g><circle cx="${40+i*34}" cy="452" r="12" fill="#E04B3A"/><text x="${40+i*34}" y="456" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">½O₂</text></g>`; }
   /* 광계와 전자전달계 */
-  const dimII=C?' opacity=".35"':"";
-  const hiII=!C&&!e&&!LRL.hole2, hiI=(!C&&e&&e.at==="PC")||(C&&!e);
-  s+=`<g id="lrPSII"${dimII}><rect x="120" y="146" width="120" height="188" rx="16" fill="#CFE6B8" stroke="${hiII?"#E07B2C":"#5E8C3A"}" stroke-width="${hiII?3.5:2}" ${hiII?'class="pulse"':""}/>
-    <text x="180" y="226" text-anchor="middle" font-size="20" font-weight="800" fill="#2f5b28">광계 II</text>
-    <circle cx="180" cy="270" r="23" fill="${LRL.hole2?"#FFFFFF":"#7FB36A"}" stroke="#2f5b28" stroke-width="2" ${LRL.hole2?'stroke-dasharray="4 3"':""}/>
-    <text x="180" y="275" text-anchor="middle" font-size="12" font-weight="800" fill="${LRL.hole2?"#B23B2E":"#fff"}">P680${LRL.hole2?"⁺":""}</text>
-    <circle cx="180" cy="168" r="10" fill="#fff" stroke="#2f5b28"/></g>`;
-  if(LRL.hole2) s+=`<text class="lbl-xs" x="180" y="352" text-anchor="middle" style="fill:#B23B2E">전자 빈자리</text>`;
+  const hiII=!C&&!e&&!LRL.hole2, hiI=!LRL.hole1&&!e1&&(C||(e&&e.at==="PC")), fillHint=!C&&LRL.hole1&&e&&e.at==="PC";
+  s+=`<g${C?' opacity=".35"':""}>`+lrPS("lrPSII",180,"광계 II","P680",LRL.hole2,hiII)+`</g>`;
   s+=`<path d="M270 136 L270 126 L520 126 L520 136" fill="none" stroke="#6E58A0" stroke-width="2"/><text class="lbl-s" x="395" y="118" text-anchor="middle" font-weight="800" style="fill:#54397e">전자전달계</text>`;
   s+=`<circle cx="300" cy="240" r="20" fill="#F3D67A" stroke="#B38A12" stroke-width="2"/>
     <rect x="360" y="160" width="80" height="164" rx="14" fill="#D7CBEE" stroke="#6E58A0" stroke-width="2"/>
     <circle cx="490" cy="300" r="18" fill="#9FC9E8" stroke="#3A7BC0" stroke-width="2"/>`;
-  s+=`<g id="lrPSI"><rect x="540" y="146" width="120" height="188" rx="16" fill="#CFE6B8" stroke="${hiI?"#E07B2C":"#5E8C3A"}" stroke-width="${hiI?3.5:2}" ${hiI?'class="pulse"':""}/>
-    <text x="600" y="226" text-anchor="middle" font-size="20" font-weight="800" fill="#2f5b28">광계 I</text>
-    <circle cx="600" cy="270" r="23" fill="#7FB36A" stroke="#2f5b28" stroke-width="2"/><text x="600" y="275" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">P700</text>
-    <circle cx="600" cy="168" r="10" fill="#fff" stroke="#2f5b28"/></g>`;
+  s+=lrPS("lrPSI",600,"광계 I","P700",LRL.hole1,hiI||fillHint);
+  /* 광계 II의 전자가 P700의 빈자리로 가야 함을 보여 주는 화살표 */
+  if(fillHint) s+=`<path d="M512 296 Q548 300 572 280" fill="none" stroke="#DE7A2C" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#mOr)"/>`;
   s+=`<circle cx="700" cy="176" r="18" fill="#F4A98F" stroke="#B5462A" stroke-width="2"/>
     <rect x="726" y="148" width="78" height="50" rx="12" fill="#E6DCF4" stroke="#6E58A0" stroke-width="2"/>`;
+  /* 순환적 흐름일 때 되돌아오는 길 */
+  if(C) s+=`<path d="M690 196 C640 236 360 150 310 222" fill="none" stroke="#7A5CC0" stroke-width="2.5" stroke-dasharray="7 5" opacity=".75"/>`;
   /* 심화 이름 */
   s+=`<g class="adv-only"><text class="lbl-xs" x="300" y="300" text-anchor="middle" style="fill:#8A6A00">플라스토퀴논</text>
     <text class="lbl-xs" x="400" y="350" text-anchor="middle" style="fill:#6E58A0">사이토크롬 b₆f</text>
     <text class="lbl-xs" x="490" y="342" text-anchor="middle" style="fill:#22507F">플라스토시아닌</text>
-    <text class="lbl-xs" x="686" y="146" text-anchor="middle" style="fill:#B5462A">페레독신</text>
-    <text class="lbl-xs" x="766" y="220" text-anchor="middle" style="fill:#6E58A0">NADP⁺ 환원효소</text></g>`;
+    <text class="lbl-xs" x="700" y="226" text-anchor="middle" style="fill:#B5462A">페레독신</text>
+    <text class="lbl-xs" x="766" y="216" text-anchor="middle" style="fill:#6E58A0">NADP⁺ 환원효소</text></g>`;
   /* ATP 합성효소 (머리는 스트로마 쪽) */
   s+=`<g id="lrSyn"><rect x="864" y="196" width="32" height="96" rx="8" fill="#D9C7A6" stroke="#8C6B3A" stroke-width="2"/>
     <rect x="874" y="150" width="12" height="50" fill="#B89566" stroke="#8C6B3A"/>
     <g id="lrRotor" style="transform-origin:880px 120px"><circle cx="880" cy="120" r="40" fill="#E9D9BD" stroke="#8C6B3A" stroke-width="2"/>
       ${[0,60,120,180,240,300].map(a=>`<circle cx="${880+25*Math.cos(a*Math.PI/180)}" cy="${120+25*Math.sin(a*Math.PI/180)}" r="11" fill="${a%120?"#D8BE94":"#C9A774"}" stroke="#8C6B3A"/>`).join("")}</g>
-    <text class="lbl-xs" x="880" y="320" text-anchor="middle" style="fill:#6B4E2A">ATP 합성효소</text>
+    <text class="lbl-xs" x="880" y="320" text-anchor="middle" font-weight="800" style="fill:#6B4E2A">ATP 합성효소</text>
+    <text class="lbl-xs" x="880" y="338" text-anchor="middle" style="fill:#6B4E2A">(화학삼투)</text>
     <rect x="830" y="70" width="100" height="270" fill="transparent"/></g>
     <g id="lrAdp"><rect x="846" y="18" width="68" height="26" rx="13" fill="#FFF4C2" stroke="#C79807" stroke-width="1.5"/><text x="880" y="36" text-anchor="middle" font-size="12" font-weight="800" fill="#6B5300">ADP+Pᵢ</text></g>`;
   /* 스트로마의 산물 (끌어서 캘빈회로로) */
-  s+=`<text class="lbl-xs" x="420" y="30">만든 것 (끌어서 캘빈회로로)</text>`;
-  s+=`<g id="lrProdN" class="tok">`; for(let i=0;i<Math.min(LRL.nadph,4);i++) s+=`<rect x="${420+i*74}" y="44" width="66" height="30" rx="15" fill="var(--orange-soft)" stroke="#E0A46A" stroke-width="2"/><text x="${453+i*74}" y="64" text-anchor="middle" font-size="13" font-weight="800">NADPH</text>`; s+=`</g>`;
-  s+=`<g id="lrProdA" class="tok">`; for(let i=0;i<Math.min(LRL.atp,6);i++) s+=`<polygon points="${starPts(436+i*40,98,16,9.5,11)}" fill="var(--atp)" stroke="var(--atp-line)"/>`; s+=`</g>`;
+  s+=`<text class="lbl-xs" x="420" y="24">만든 것 (끌어서 캘빈회로로)</text>`;
+  s+=`<g id="lrProdN" class="tok">`; for(let i=0;i<Math.min(LRL.nadph,4);i++) s+=LRNADPH(453+i*74,46); s+=`</g>`;
+  s+=`<g id="lrProdA" class="tok">`; for(let i=0;i<Math.min(LRL.atp,6);i++) s+=LRATP(446+i*58,82); s+=`</g>`;
   /* 전자 */
-  if(e){ const [x,y]=LRPOS[e.at]; s+=`<g id="lrE" class="tok"><circle cx="${x}" cy="${y}" r="24" fill="#FCE4CC" stroke="#DE7A2C" stroke-width="3.5" class="pulse"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800">2e⁻</text></g>`; }
+  const eTok=(o,w)=>{ const [x,y]=LRPOS[o.at]; return `<g class="tok lrE" data-w="${w}"><circle cx="${x}" cy="${y}" r="24" fill="#FCE4CC" stroke="${w==="1"&&C?"#7A5CC0":"#DE7A2C"}" stroke-width="3.5" class="pulse"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="16" font-weight="800">2e⁻</text></g>`; };
+  if(e) s+=eTok(e,"2"); if(e1) s+=eTok(e1,"1");
   /* Z 도식 (전자의 에너지) */
   const EX=968, EW=196, EY=110, EH=330, px=k=>EX+16+LRX[k]*(EW-32)/6, py=k=>EY+EH-12-LREN[k]*(EH-30);
   s+=`<rect x="${EX-10}" y="${EY-36}" width="${EW+16}" height="${EH+76}" rx="12" fill="#FFFDF8" stroke="var(--rule2)"/>
@@ -3414,33 +3428,36 @@ function lrDraw(){
     <line x1="${EX+4}" y1="${EY}" x2="${EX+4}" y2="${EY+EH}" stroke="var(--ink3)"/><text class="lbl-xs" x="${EX+10}" y="${EY+14}">높음</text><text class="lbl-xs" x="${EX+10}" y="${EY+EH}">낮음</text>`;
   ["P680","EA2","PQ","B6F","PC","P700","EA1","FD","NADP"].forEach(k=>s+=`<line x1="${px(k)-9}" y1="${py(k)}" x2="${px(k)+9}" y2="${py(k)}" stroke="#B6AC98" stroke-width="3"/>`);
   s+=`<text class="lbl-xs" x="${px("P680")}" y="${EY+EH+22}" text-anchor="middle">Ⅱ</text><text class="lbl-xs" x="${px("B6F")}" y="${EY+EH+22}" text-anchor="middle">전자전달계</text><text class="lbl-xs" x="${px("P700")}" y="${EY+EH+22}" text-anchor="middle">Ⅰ</text><text class="lbl-xs" x="${px("NADP")}" y="${EY+EH+22}" text-anchor="middle">NADP⁺</text>`;
-  LRL.trail.forEach((t,j)=>{ const last=j===LRL.trail.length-1;
+  const nT=LRL.trail.length;
+  LRL.trail.forEach((t,j)=>{ const last=j>=nT-2;
     for(let i=1;i<t.path.length;i++){ const a=t.path[i-1], b=t.path[i], up=LREN[b]-LREN[a]>.2;
-      s+=`<line x1="${px(a)}" y1="${py(a)}" x2="${px(b)}" y2="${py(b)}" stroke="${up?"#E0A400":t.col}" stroke-width="${up?4:3}" ${up?'stroke-dasharray="5 4"':""} opacity="${last?1:.4}"/>`;
+      s+=`<line x1="${px(a)}" y1="${py(a)}" x2="${px(b)}" y2="${py(b)}" stroke="${up?"#E0A400":t.col}" stroke-width="${up?4:3}" ${up?'stroke-dasharray="5 4"':""} opacity="${last?1:.35}"/>`;
       if(up&&last) s+=`<text class="lbl-xs" x="${px(b)+8}" y="${(py(a)+py(b))/2}" style="fill:#B38A00" font-weight="800">빛</text>`; } });
-  if(e&&LRL.trail.length){ const t=LRL.trail[LRL.trail.length-1], k=t.path[t.path.length-1]; s+=`<circle cx="${px(k)}" cy="${py(k)}" r="7" fill="#DE7A2C" stroke="#fff" stroke-width="2"/>`; }
+  [[e,"II"],[e1,"I"]].forEach(([o,k])=>{ if(!o) return; const t=[...LRL.trail].reverse().find(t=>t.k===k); if(!t) return; const q=t.path[t.path.length-1];
+    s+=`<circle cx="${px(q)}" cy="${py(q)}" r="7" fill="#DE7A2C" stroke="#fff" stroke-width="2"/>`; });
   /* 재료 선반 */
   s+=`<rect x="14" y="494" width="1152" height="152" rx="12" fill="#FFFBF2" stroke="var(--rule2)"/>
     <text class="lbl-s" x="30" y="522" font-weight="800">재료</text><text class="lbl-xs" x="80" y="522">끌어서 알맞은 곳에 놓기 (눌러도 된다)</text>`;
   const pill=(id,x,inner,sub,off)=>`<g class="tok" data-t="${id}" opacity="${off?.4:1}">${inner(x)}<text class="lbl-xs" x="${x+75}" y="616" text-anchor="middle">${sub}</text></g>`;
   s+=pill("LIGHT",30,x=>`<rect x="${x}" y="536" width="150" height="56" rx="28" fill="#FFF3B0" stroke="#E0A400" stroke-width="2.5"/><polygon points="${starPts(x+40,564,16,8,12)}" fill="#FFD23F" stroke="#E0A400"/><text x="${x+92}" y="572" text-anchor="middle" font-size="21" font-weight="800">빛</text>`,"광계에 비춘다");
   s+=pill("H2O",196,x=>`<rect x="${x}" y="536" width="150" height="56" rx="28" fill="#E6F4FA" stroke="#7FB8DA" stroke-width="2.5"/><text x="${x+75}" y="572" text-anchor="middle" font-size="21" font-weight="800">H₂O</text>`,"전자를 내준다",C);
-  s+=pill("NADP",362,x=>`<rect x="${x}" y="536" width="150" height="56" rx="28" fill="#FFF6EC" stroke="#E0A46A" stroke-width="2.5"/><text x="${x+75}" y="572" text-anchor="middle" font-size="21" font-weight="800">NADP⁺</text>`,"전자를 받는다");
-  s+=`<text class="lbl-xs" x="560" y="556">${C?"순환적 전자 흐름 (심화)":"비순환적 전자 흐름"}</text>
-    <text class="lbl-s" x="560" y="584" font-weight="800">${C?"광계 I → 전자전달계 → 광계 I":"H₂O → 광계 II → 전자전달계 → 광계 I → NADP⁺"}</text>
-    <text class="lbl-xs" x="560" y="610" style="fill:#8C8371">${C?"ATP만 만들어진다 (NADPH·O₂는 생기지 않는다)":"ATP, NADPH, O₂가 생긴다"}</text>`;
+  s+=pill("NADP",362,x=>`<rect x="${x}" y="536" width="150" height="56" rx="28" fill="#FFF6EC" stroke="#E0A46A" stroke-width="2.5"/><text x="${x+75}" y="572" text-anchor="middle" font-size="21" font-weight="800">NADP⁺</text>`,"전자를 받는다",C);
+  s+=`<text class="lbl-xs" x="560" y="556" font-weight="800" style="fill:${C?"#54397e":"#B85F1C"}">지금: ${C?"순환적 전자 흐름":"비순환적 전자 흐름"}</text>
+    <text class="lbl-s" x="560" y="584" font-weight="800">${C?"광계 I(P700) → 1차 전자수용체 → 전자전달계 → 광계 I(P700)":"H₂O → 광계 II → 전자전달계 → 광계 I → NADP⁺"}</text>
+    <text class="lbl-xs" x="560" y="610" style="fill:#8C8371">${C?"ATP만 만들어진다 (물의 광분해가 없어 O₂가 생기지 않고, NADPH도 생기지 않는다)":"ATP, NADPH, O₂가 생긴다"}</text>`;
   svg.innerHTML=defs()+s;
   svg.querySelectorAll(".tok[data-t]").forEach(g=>lrTokDrag(g));
-  const eg=svg.querySelector("#lrE"); if(eg) lrEDrag(eg);
+  svg.querySelectorAll(".lrE").forEach(g=>lrEDrag(g));
   lrHDrag(svg.querySelector("#lrH")); lrHDrag(svg.querySelector("#lrSyn"),true);
   lrProdDrag(svg.querySelector("#lrProdN"),"N"); lrProdDrag(svg.querySelector("#lrProdA"),"A");
+  const ps=$("#lrLPath"); if(ps) ps.querySelectorAll("button").forEach(b=>b.setAttribute("aria-selected",(b.dataset.c==="1")===C));
   lrCounts();
 }
 function lrAt(p){
   if(p.x>830&&p.x<935&&p.y>10&&p.y<340) return "SYN";
-  if(p.x>14&&p.x<236&&p.y>38&&p.y<154) return "CAL";
+  if(p.x>14&&p.x<236&&p.y>30&&p.y<134) return "CAL";
   if(p.x>110&&p.x<250&&p.y>130&&p.y<420) return "PSII";
-  if(p.x>530&&p.x<670&&p.y>130&&p.y<345) return "PSI";
+  if(p.x>530&&p.x<670&&p.y>130&&p.y<365) return "PSI";
   if(p.x>676&&p.x<820&&p.y>120&&p.y<230) return "FD";
   if(p.x>262&&p.x<526&&p.y>130&&p.y<345) return "ETC";
   return null;
@@ -3456,17 +3473,18 @@ function lrTokDrag(g){
     move(p,c){ c.gh&&c.gh.setAttribute("transform",`translate(${p.x},${p.y})`); },
     cancel(c){ c.gh&&c.gh.remove(); },
     end(p){ if(!LRL.busy) lrUse(t,lrAt(p)); },
-    tap(){ if(LRL.busy) return; const auto={LIGHT:LRL.cyc?"PSI":(LRL.e&&LRL.e.at==="PC"?"PSI":"PSII"),H2O:"PSII",NADP:"FD"}[t]; lrUse(t,auto); }
+    tap(){ if(LRL.busy) return; const auto={LIGHT:LRL.cyc||LRL.e||LRL.hole2?"PSI":"PSII",H2O:"PSII",NADP:"FD"}[t]; lrUse(t,auto); }
   });
 }
 function lrEDrag(g){
-  const svg=LRL.svg;
+  const svg=LRL.svg, w=g.dataset.w;
   labDrag(g,svg,{
     start(p){ if(LRL.busy) return {}; return {gh:ghost(svg,LRE,p)}; },
     move(p,c){ c.gh&&c.gh.setAttribute("transform",`translate(${p.x},${p.y})`); },
     cancel(c){ c.gh&&c.gh.remove(); },
-    end(p){ if(!LRL.busy) lrMoveE(lrAt(p)); },
-    tap(){ if(LRL.busy||!LRL.e) return; const a=LRL.e.at; lrMoveE(a==="EA2"||(a==="FD"&&LRL.cyc)?"ETC":a==="PC"?"PSI":"FD"); }
+    end(p){ if(!LRL.busy) lrMoveE(w,lrAt(p)); },
+    tap(){ if(LRL.busy) return; const o=w==="2"?LRL.e:LRL.e1; if(!o) return;
+      lrMoveE(w,w==="2"?(o.at==="EA2"?"ETC":"PSI"):(LRL.cyc?"ETC":"FD")); }
   });
 }
 function lrHDrag(g,isSyn){
@@ -3482,7 +3500,7 @@ function lrHDrag(g,isSyn){
 function lrProdDrag(g,kind){
   if(!g) return; const svg=LRL.svg;
   labDrag(g,svg,{
-    start(p){ if(LRL.busy||!(kind==="N"?LRL.nadph:LRL.atp)) return {}; return {gh:ghost(svg,kind==="N"?`<rect x="-33" y="-15" width="66" height="30" rx="15" fill="var(--orange-soft)" stroke="#E0A46A" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800">NADPH</text>`:`<polygon points="${starPts(0,0,16,9.5,11)}" fill="var(--atp)" stroke="var(--atp-line)"/>`,p)}; },
+    start(p){ if(LRL.busy||!(kind==="N"?LRL.nadph:LRL.atp)) return {}; return {gh:ghost(svg,kind==="N"?LRNADPH(0,0):LRATP(0,0),p)}; },
     move(p,c){ c.gh&&c.gh.setAttribute("transform",`translate(${p.x},${p.y})`); },
     cancel(c){ c.gh&&c.gh.remove(); },
     end(p){ if(LRL.busy) return; if(lrAt(p)==="CAL") lrSend(kind); else labSay("만든 ATP와 NADPH는 스트로마의 <b>캘빈회로</b>로 간다. 왼쪽 위 상자에 놓자.","no"); },
@@ -3493,39 +3511,54 @@ async function lrPump(n,from){
   /* 스트로마의 H⁺가 타이라코이드 내부로 (점 수는 그림용) */
   const g=document.createElementNS(NSS,"g"); LRL.svg.appendChild(g);
   for(let i=0;i<n;i++) g.insertAdjacentHTML("beforeend",`<g style="transition:transform 1s ease-in ${i*0.12}s">${hplus(from-22+i*22,150)}</g>`);
-  g.insertAdjacentHTML("beforeend",`<text x="${from}" y="110" text-anchor="middle" font-size="17" font-weight="800" fill="#3A7BC0">H⁺ 펌핑</text>`);
+  g.insertAdjacentHTML("beforeend",`<text x="${from}" y="110" text-anchor="middle" font-size="17" font-weight="800" fill="#3A7BC0">H⁺ 능동수송</text>`);
   await wait(30); [...g.children].forEach(c=>{ if(c.tagName==="g") c.style.transform="translateY(230px)"; });
   await wait(1300); g.remove(); LRL.hp+=n;
+}
+/* 다음에 할 일 안내 (비순환적) */
+function lrNextHint(){
+  const L=LRL;
+  if(L.cyc) return "";
+  if(L.e&&L.e.at==="EA2") return " 이제 P680에서 나온 전자를 <b>전자전달계</b>로 보내자.";
+  if(L.hole2) return " 광계 II의 빈자리는 <b>H₂O</b>로 채우자.";
+  if(L.e1&&L.e1.at==="FD") return " 광계 I에서 나온 전자는 <b>NADP⁺</b>에게 간다. NADP⁺를 놓자.";
+  if(L.hole1&&L.e&&L.e.at==="PC") return " 이제 전자전달계 끝에서 기다리는 <b>광계 II의 전자</b>를 <b>P700</b>으로 끌어 빈자리를 채우자.";
+  if(L.hole1) return " P700의 빈자리는 <b>광계 II에서 온 전자</b>로 채워진다. 광계 II의 전자를 전자전달계로 보내자.";
+  if(L.e&&L.e.at==="PC") return " 이제 <b>광계 I</b>에 빛을 비추자.";
+  if(L.hp&&!L.f.flow) return " 타이라코이드 내부에 쌓인 <b>H⁺</b>를 <b>ATP 합성효소</b>로 흐르게 하자.";
+  if(!L.f.cyc&&L.f.fill1&&L.f.nadph) return " 위의 <b>순환적 전자 흐름</b> 버튼을 눌러 다른 경로도 해 보자.";
+  if((L.atp||L.nadph)&&!L.f.send) return " 만든 <b>ATP</b>와 <b>NADPH</b>를 <b>캘빈회로</b>로 보내자.";
+  return "";
 }
 async function lrUse(t,at){
   const no=h=>labSay(h,"no"), e=LRL.e, C=LRL.cyc;
   if(t==="LIGHT"){
     if(at==="PSII"){
       if(C) return no("순환적 전자 흐름에서는 <b>광계 II</b>가 참여하지 않는다. 광계 I에 빛을 비추자.");
-      if(e) return no("지금 전자를 끝까지 따라가 보자. 한 번에 전자 한 쌍씩 다룬다.");
+      if(e) return no("광계 II에서 나온 전자가 아직 이동 중이다. 이 전자를 먼저 끝까지 보내자. 한 번에 전자 한 쌍씩 다룬다.");
       if(LRL.hole2) return no("광계 II의 P680이 아직 전자를 잃은 상태(<b>P680⁺</b>)다. <b>물(H₂O)</b>로 빈자리를 채워야 다시 빛을 받아 전자를 내보낼 수 있다.");
       LRL.busy=true; await lrFly(LRSUN,[105,564],[180,230],600);
-      LRL.e={at:"EA2"}; LRL.hole2=true; LRL.f.lit2=true; LRL.trail.push({col:"#DE7A2C",path:["P680","EA2"]}); LRL.busy=false; lrDraw();
-      return labSay("광계 II의 색소들이 모은 <b>빛에너지</b>가 반응 중심 엽록소 <b>P680</b>에 전달되어 전자가 <b>들뜬 상태</b>가 되었다(오른쪽 그래프에서 위로 뛰어오름). 들뜬 전자는 <b>1차 전자수용체</b>로 넘어갔다. 이제 전자(2e⁻)를 <b>전자전달계</b>로 보내자. P680에는 전자 빈자리가 생겼다."+
+      await lrFly(LRE,[180,270],LRPOS.EA2,450);
+      LRL.e={at:"EA2"}; LRL.hole2=true; LRL.f.lit2=true; LRL.trail.push({k:"II",col:"#DE7A2C",path:["P680","EA2"]}); LRL.busy=false; lrDraw();
+      return labSay("광계 II에서 흡수한 <b>빛에너지</b>가 반응 중심에 도달하자 <b>P680</b>의 전자가 <b>고에너지 상태</b>가 되어 방출되었다(오른쪽 그래프에서 위로 뛰어오름). 방출된 전자는 <b>1차 전자수용체</b>를 환원시켰다. 전자를 잃은 P680(<b>P680⁺</b>)에는 빈자리가 생겼다."+lrNextHint()+
         ADVN("전자를 잃은 P680⁺는 매우 강한 산화제여서 물에서 전자를 빼앗을 수 있다."),"ok");
     }
     if(at==="PSI"){
-      if(C){
-        if(e) return no("지금 전자가 아직 돌아오지 않았다. 전자를 <b>전자전달계</b>로 보내 광계 I로 되돌리자.");
-        LRL.busy=true; await lrFly(LRSUN,[105,564],[600,230],600);
-        LRL.e={at:"FD"}; LRL.trail.push({col:"#7A5CC0",path:["P700","EA1","FD"]}); LRL.busy=false; lrDraw();
-        return labSay("<b>순환적 전자 흐름</b>: 광계 I의 P700이 빛을 받아 들뜬 전자를 내보냈다. 이번에는 전자를 NADP⁺로 보내지 말고 <b>전자전달계</b>로 되돌려 보내자.","ok");
-      }
-      if(!e||e.at!=="PC") return no("광계 I도 빛을 받으면 전자를 내보낸다. 하지만 그 빈자리를 채울 전자가 아직 오지 않았다. 먼저 광계 II의 전자를 <b>전자전달계</b>를 거쳐 광계 I 옆까지 보내자.");
+      if(LRL.hole1) return no(C?"P700이 이미 전자를 잃은 상태(<b>P700⁺</b>)다. 나온 전자를 <b>전자전달계</b>로 되돌려 빈자리를 채우자."
+        :"P700이 이미 전자를 잃은 상태(<b>P700⁺</b>)다. 전자전달계를 지나온 <b>광계 II의 전자</b>로 빈자리를 채워야 다시 빛을 받아 전자를 내보낼 수 있다.");
+      if(LRL.e1) return no("광계 I에서 나온 전자가 아직 이동 중이다. 이 전자를 먼저 보내자.");
       LRL.busy=true; await lrFly(LRSUN,[105,564],[600,230],600);
-      await lrFly(LRE,LRPOS.PC,[600,262],500);
-      LRL.e={at:"FD"}; LRL.f.lit1=true; LRL.trail[LRL.trail.length-1].path.push("P700","EA1","FD"); LRL.busy=false; lrDraw();
-      return labSay("광계 I의 <b>P700</b>이 빛에너지를 받아 전자가 다시 <b>들떴다</b>(그래프에서 두 번째로 뛰어오름). P700이 잃은 전자는 전자전달계를 따라 온 <b>광계 II의 전자</b>가 채웠다. 들뜬 전자가 1차 전자수용체를 거쳐 스트로마 쪽에 있다. 이제 <b>NADP⁺</b>를 놓자.","ok");
+      await lrFly(LRE,[600,270],LRPOS.EA1,400); await lrFly(LRE,LRPOS.EA1,LRPOS.FD,350);
+      LRL.e1={at:"FD"}; LRL.hole1=true; if(!C) LRL.f.lit1=true;
+      LRL.trail.push({k:"I",col:C?"#7A5CC0":"#DE7A2C",path:["P700","EA1","FD"]}); LRL.busy=false; lrDraw();
+      if(C) return labSay("<b>순환적 전자 흐름</b>: 광계 I이 빛에너지를 흡수해 <b>P700</b>의 전자가 방출되었다. 전자를 잃은 P700(<b>P700⁺</b>)에 빈자리가 생겼다. 이번에는 전자를 NADP⁺로 보내지 말고 <b>전자전달계</b>로 되돌려 보내자(전자를 끌어 전자전달계에 놓기).","ok");
+      return labSay("<b>광계 I</b>에서도 빛에너지를 흡수해 <b>P700</b>의 전자가 고에너지 상태가 되어 방출되었다(그래프에서 두 번째로 뛰어오름). 전자는 1차 전자수용체를 거쳐 스트로마 쪽에 있다. 전자를 잃은 <b>P700⁺</b>에도 빈자리가 생겼다. 이 빈자리는 물이 아니라 <b>광계 II에서 방출된 전자</b>가 채운다."+lrNextHint(),"ok");
     }
     return no("빛은 <b>광계</b>(광계 II 또는 광계 I)에 비추자.");
   }
   if(t==="H2O"){
     if(C) return no("순환적 전자 흐름에서는 광계 II가 참여하지 않으므로 <b>물이 분해되지 않고 O₂도 생기지 않는다</b>.");
+    if(at==="PSI") return no("P700의 빈자리는 물이 아니라 <b>광계 II에서 전자전달계를 거쳐 온 전자</b>가 채운다. 물은 <b>광계 II</b>의 P680에 전자를 준다.");
     if(at!=="PSII") return no("물은 <b>광계 II</b>에서 분해되어 전자를 내준다. 광계 II에 놓자.");
     if(!LRL.hole2) return no("광계 II의 P680에 아직 빈자리가 없다. 먼저 <b>빛</b>을 비춰 전자를 내보내야, 물이 그 빈자리를 채울 수 있다.");
     LRL.busy=true;
@@ -3534,45 +3567,55 @@ async function lrUse(t,at){
     await Promise.all([lrFly(LRE,[180,385],[180,270],600),lrFly(hplus(0,0),[180,385],[300,420],600),lrFly(hplus(0,0),[180,385],[340,400],600),
       lrFly(`<circle r="12" fill="#E04B3A"/><text y="4" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">½O₂</text>`,[180,385],[40+LRL.o2*34,452],700)]);
     LRL.hole2=false; LRL.hp+=2; LRL.o2++; LRL.h2o++; LRL.f.water=true; LRL.busy=false; lrDraw();
-    return labSay("<b>물의 광분해</b>: H₂O → 2H⁺ + ½O₂ + 2e⁻. 물에서 나온 <b>전자</b>가 P680의 빈자리를 채웠다(물은 <b>산화</b>됨). <b>H⁺</b>는 타이라코이드 내부에 쌓이고, <b>O₂</b>는 기공을 통해 밖으로 나간다. 우리가 숨 쉬는 산소는 물에서 나온 것이다."+
-      (LRL.e&&LRL.e.at==="EA2"?" 이제 들뜬 전자를 <b>전자전달계</b>로 보내자.":""),"ok");
+    return labSay("<b>물의 광분해</b>: H₂O → 2H⁺ + ½O₂ + 2e⁻. 물이 분해되면서 방출된 <b>전자</b>를 받아 <b>P680⁺가 환원</b>되었다(물은 <b>산화</b>됨). <b>H⁺</b>는 타이라코이드 내부에 쌓이고, <b>O₂</b>는 기공을 통해 밖으로 나간다. 광합성에서 나오는 산소는 물에서 온 것이다."+lrNextHint(),"ok");
   }
   if(t==="NADP"){
-    if(at!=="FD") return no("NADP⁺는 <b>광계 I</b>의 들뜬 전자를 스트로마 쪽(광계 I 오른쪽 위)에서 받는다. 그곳에 놓자.");
     if(C) return no("<b>순환적 전자 흐름</b>에서는 전자가 NADP⁺로 가지 않고 광계 I로 되돌아온다. 그래서 <b>NADPH가 생기지 않는다</b>. 전자를 전자전달계로 보내자.");
-    if(!e||e.at!=="FD") return no("NADP⁺에 전자를 줄 들뜬 전자가 아직 없다. 전자는 <b>광계 I</b>에서 빛을 받아 들뜬 뒤에 NADP⁺로 간다.");
+    if(at!=="FD") return no("NADP⁺는 <b>광계 I</b>에서 나온 전자를 스트로마 쪽(광계 I 오른쪽 위)에서 받는다. 그곳에 놓자.");
+    if(!LRL.e1) return no("NADP⁺에 줄 전자가 아직 없다. NADP⁺가 받는 전자는 <b>광계 I</b>의 P700이 빛을 받아 방출한 전자다. 먼저 광계 I에 빛을 비추자.");
     LRL.busy=true; await lrFly(`<rect x="-62" y="-22" width="124" height="44" rx="22" fill="#FFF6EC" stroke="#E0A46A" stroke-width="2"/><text y="7" text-anchor="middle" font-size="18" font-weight="800">NADP⁺</text>`,[437,564],[765,140],650);
-    LRL.e=null; LRL.trail[LRL.trail.length-1].path.push("NADP"); lrDraw();
-    await lrFly(`<rect x="-33" y="-15" width="66" height="30" rx="15" fill="var(--orange-soft)" stroke="#E0A46A" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800">NADPH</text>`,[765,140],[453+Math.min(LRL.nadph,3)*74,59],600);
+    LRL.e1=null; const tI=[...LRL.trail].reverse().find(t=>t.k==="I"); if(tI) tI.path.push("NADP"); lrDraw();
+    await lrFly(LRNADPH(0,0),[765,140],[453+Math.min(LRL.nadph,3)*74,46],600);
     LRL.nadph++; LRL.f.nadph=true; LRL.busy=false; lrDraw();
-    return labSay("<b>NADP⁺ + 2e⁻ + 2H⁺ → NADPH + H⁺</b>. 광계 I의 들뜬 전자가 스트로마 쪽에서 NADP⁺를 <b>NADPH로 환원</b>시켰다. 물에서 나온 전자가 광계 II, 전자전달계, 광계 I을 거쳐 NADPH까지 왔다(<b>비순환적 전자 흐름</b>)."+
-      (LRL.hp?" 이제 타이라코이드 내부에 쌓인 <b>H⁺</b>를 <b>ATP 합성효소</b>로 흐르게 하자.":"")+ADVN("페레독신이 전자를 NADP⁺ 환원효소에 넘기고, 이 효소가 NADP⁺를 NADPH로 환원한다."),"ok");
+    return labSay("P700에서 방출된 전자가 1차 전자수용체를 환원시킨 뒤 <b>전자전달계</b>를 거쳐 <b>NADP⁺</b>로 전달되었다. <b>NADP⁺ + 2H⁺ + 2e⁻ → NADPH + H⁺</b>. NADP⁺가 <b>NADPH로 환원</b>되었다."+lrNextHint()+
+      ADVN("페레독신이 전자를 NADP⁺ 환원효소에 넘기고, 이 효소가 NADP⁺를 NADPH로 환원한다."),"ok");
   }
 }
-async function lrMoveE(target){
-  const e=LRL.e, no=h=>labSay(h,"no"); if(!e) return;
-  if(e.at==="EA2"){
-    if(target!=="ETC") return no("광계 II의 들뜬 전자는 <b>전자전달계</b>로 간다. 광계 II와 광계 I 사이의 전자전달계에 놓자.");
-    LRL.busy=true; LRL.e=null; lrDraw();
-    await lrFly(LRE,LRPOS.EA2,LRPOS.PQ,500);
-    const pump=lrPump(3,400);
-    await lrFly(LRE,LRPOS.PQ,LRPOS.B6F,500); await lrFly(LRE,LRPOS.B6F,LRPOS.PC,500); await pump;
-    LRL.e={at:"PC"}; LRL.f.toPC=true; LRL.trail[LRL.trail.length-1].path.push("PQ","B6F","PC"); LRL.busy=false; lrDraw();
-    return labSay("전자가 <b>전자전달계</b>를 지나며 단계적으로 에너지를 방출했다(그래프가 계단처럼 내려감). 이 에너지로 <b>H⁺가 스트로마에서 타이라코이드 내부로 능동수송</b>되었다. 전자는 광계 I 옆에서 기다린다."+
-      (LRL.hole2?" 광계 II의 빈자리는 <b>물(H₂O)</b>로 채우자.":" 이제 <b>광계 I</b>에 빛을 비추자.")+ADVN("플라스토퀴논 → 사이토크롬 b₆f 복합체 → 플라스토시아닌 순서로 전달된다. H⁺를 퍼내는 것은 사이토크롬 b₆f 복합체이다."),"ok");
-  }
-  if(e.at==="PC") return no("전자는 광계 I 옆에서 기다린다. <b>광계 I</b>에 <b>빛</b>을 비추면 이 전자가 P700의 빈자리를 채운다.");
-  if(e.at==="FD"){
-    if(LRL.cyc){
-      if(target!=="ETC") return no("순환적 흐름에서는 전자를 <b>전자전달계</b>로 되돌려 보낸다.");
+async function lrMoveE(w,target){
+  const no=h=>labSay(h,"no");
+  if(w==="2"){
+    const e=LRL.e; if(!e) return;
+    if(e.at==="EA2"){
+      if(target!=="ETC") return no("P680에서 나온 전자는 1차 전자수용체에서 <b>전자전달계</b>로 간다. 광계 II와 광계 I 사이의 전자전달계에 놓자.");
       LRL.busy=true; LRL.e=null; lrDraw();
-      await lrFly(LRE,LRPOS.FD,LRPOS.PQ,700); const pump=lrPump(3,400);
-      await lrFly(LRE,LRPOS.PQ,LRPOS.B6F,500); await lrFly(LRE,LRPOS.B6F,LRPOS.PC,500); await lrFly(LRE,LRPOS.PC,[600,262],500); await pump;
-      LRL.trail[LRL.trail.length-1].path.push("PQ","B6F","PC","P700"); LRL.busy=false; lrDraw();
-      return labSay("전자가 전자전달계를 거쳐 <b>광계 I로 되돌아왔다</b>. 그 사이 H⁺가 타이라코이드 내부로 퍼내졌으므로 <b>ATP는 만들 수 있다</b>. 하지만 전자가 NADP⁺로 가지 않으니 <b>NADPH는 생기지 않고</b>, 물도 분해되지 않으니 <b>O₂도 생기지 않는다</b>.","ok");
+      await lrFly(LRE,LRPOS.EA2,LRPOS.PQ,500);
+      const pump=lrPump(3,400);
+      await lrFly(LRE,LRPOS.PQ,LRPOS.B6F,500); await lrFly(LRE,LRPOS.B6F,LRPOS.PC,500); await pump;
+      LRL.e={at:"PC"}; LRL.f.toPC=true; [...LRL.trail].reverse().find(t=>t.k==="II").path.push("PQ","B6F","PC"); LRL.busy=false; lrDraw();
+      return labSay("전자가 <b>전자전달계</b>를 지나며 단계적으로 에너지를 방출했다(그래프가 계단처럼 내려감). 이 에너지로 <b>H⁺가 스트로마에서 타이라코이드 내부로 능동수송</b>되었다. 이렇게 만들어진 H⁺ 농도 차이가 나중에 <b>ATP 합성</b>에 쓰인다."+lrNextHint()+
+        ADVN("플라스토퀴논 → 사이토크롬 b₆f 복합체 → 플라스토시아닌 순서로 전달된다. H⁺를 퍼내는 것은 사이토크롬 b₆f 복합체이다."),"ok");
     }
-    return no("광계 I의 들뜬 전자는 스트로마 쪽에서 <b>NADP⁺</b>에게 간다. 재료 선반의 NADP⁺를 끌어다 놓자.");
+    if(e.at==="PC"){
+      if(target!=="PSI") return no("전자전달계 끝에 온 광계 II의 전자는 <b>광계 I의 P700</b>으로 간다. 전자를 광계 I에 놓자.");
+      if(!LRL.hole1) return no("P700에는 아직 빈자리가 없다. 먼저 <b>광계 I</b>에 <b>빛</b>을 비춰 P700의 전자를 내보내자. 그러면 이 전자가 그 빈자리를 채운다.");
+      LRL.busy=true; LRL.e=null; lrDraw();
+      await lrFly(LRE,LRPOS.PC,LRPOS.P700,650);
+      LRL.hole1=false; LRL.f.fill1=true; [...LRL.trail].reverse().find(t=>t.k==="II").path.push("P700"); LRL.busy=false; lrDraw();
+      return labSay("전자를 잃은 <b>P700⁺</b>가 <b>광계 II에서 방출된 전자</b>를 받아 <b>환원</b>되었다. 정리: 물의 전자 → P680 → 전자전달계 → P700, 그리고 P700의 전자 → NADP⁺. 전자가 원래의 엽록소로 돌아가지 않고 한 방향으로 흐르므로 <b>비순환적 전자 흐름</b>이라 한다."+lrNextHint()+
+        ADVN("광계 II의 전자를 P700⁺까지 실어 오는 것은 플라스토시아닌이다."),"ok");
+    }
+    return;
   }
+  const e1=LRL.e1; if(!e1) return;
+  if(!LRL.cyc) return no(target==="ETC"?"<b>비순환적</b> 흐름에서는 광계 I의 전자가 전자전달계로 되돌아가지 않고 <b>NADP⁺</b>에게 간다. 되돌려 보내는 것은 <b>순환적</b> 흐름이다. NADP⁺를 놓자."
+    :"광계 I에서 나온 전자는 스트로마 쪽에서 <b>NADP⁺</b>에게 간다. 재료 선반의 NADP⁺를 끌어다 놓자.");
+  if(target!=="ETC") return no("순환적 흐름에서는 전자를 <b>전자전달계</b>로 되돌려 보낸다. 전자를 광계 II와 광계 I 사이의 전자전달계에 놓자.");
+  LRL.busy=true; LRL.e1=null; lrDraw();
+  await lrFly(LRE,LRPOS.FD,LRPOS.PQ,700); const pump=lrPump(3,400);
+  await lrFly(LRE,LRPOS.PQ,LRPOS.B6F,500); await lrFly(LRE,LRPOS.B6F,LRPOS.PC,500); await lrFly(LRE,LRPOS.PC,LRPOS.P700,500); await pump;
+  [...LRL.trail].reverse().find(t=>t.k==="I").path.push("PQ","B6F","PC","P700"); LRL.hole1=false; LRL.f.cyc=true; LRL.busy=false; lrDraw();
+  return labSay("P700에서 방출된 전자가 1차 전자수용체와 전자전달계를 거쳐 <b>P700으로 다시 돌아왔다</b>(<b>순환적 전자 흐름</b>). 전자전달계를 지나는 동안 H⁺가 타이라코이드 내부로 능동수송되었으므로 <b>ATP는 만들 수 있다</b>. 하지만 전자가 NADP⁺로 가지 않으니 <b>NADPH는 생기지 않고</b>, 광계 II가 참여하지 않아 물이 분해되지 않으니 <b>O₂도 생기지 않는다</b>."+
+    (LRL.hp?" 쌓인 <b>H⁺</b>를 <b>ATP 합성효소</b>로 흐르게 해 ATP를 만들어 보자.":""),"ok");
 }
 async function lrFlow(){
   if(LRL.hp<=0) return labSay("타이라코이드 내부에 쌓인 H⁺가 없다. ATP 합성효소는 H⁺가 타이라코이드 내부에서 스트로마로 <b>흘러 나갈 때</b>의 에너지로 ATP를 만든다. 먼저 전자를 전달하자.","no");
@@ -3583,40 +3626,42 @@ async function lrFlow(){
   await wait(30); [...g.children].forEach(c=>c.style.transform="translateY(-250px)");
   await wait(900); const adp=LRL.svg.querySelector("#lrAdp"); adp.querySelector("rect").setAttribute("fill","var(--atp)"); adp.querySelector("text").textContent="ATP";
   await wait(Math.max(700,Math.round(n/3)*1100-900)); g.remove();
-  const before=LRL.atp; LRL.flowed+=n; const made=Math.max(1,Math.floor(LRL.flowed/4)-Math.floor((LRL.flowed-n)/4)); LRL.atp+=made; LRL.f.flow=true;
+  LRL.flowed+=n; const made=Math.max(1,Math.floor(LRL.flowed/4)-Math.floor((LRL.flowed-n)/4));
+  for(let i=0;i<made;i++) await lrFly(LRATP(0,0),[880,31],[446+Math.min(LRL.atp+i,5)*58,82],420);
+  LRL.atp+=made; LRL.f.flow=true;
   LRL.busy=false; lrDraw();
-  labSay("타이라코이드 내부의 H⁺가 농도 기울기를 따라 <b>ATP 합성효소</b>를 통해 스트로마로 흘러 나가며 효소를 돌렸다. 그 에너지로 스트로마의 <b>ADP와 Pᵢ가 결합해 ATP</b>가 되었다. 빛에너지로 만든 H⁺ 농도 기울기를 이용하므로 <b>광인산화</b>라고 한다. 원리는 마이토콘드리아의 화학삼투와 같다."+
-    (LRL.nadph&&!LRL.f.send?" 이제 만든 <b>ATP</b>와 <b>NADPH</b>를 <b>캘빈회로</b>로 보내자.":""),"ok");
+  labSay("타이라코이드 내부의 H⁺가 농도 기울기를 따라 <b>ATP 합성효소</b>를 통해 스트로마로 확산되며 효소를 돌렸다. 그 에너지로 스트로마의 <b>ADP와 Pᵢ가 결합해 ATP</b>가 되었다(<b>화학삼투</b>). 빛에너지로 만든 H⁺ 농도 기울기를 이용하므로 <b>광인산화</b>라고 한다. 원리는 마이토콘드리아의 산화적 인산화와 같다."+lrNextHint(),"ok");
 }
 async function lrSend(kind){
   const have=kind==="N"?LRL.nadph:LRL.atp;
   if(!have) return labSay(kind==="N"?"아직 만든 NADPH가 없다.":"아직 만든 ATP가 없다.","no");
   LRL.busy=true;
-  await lrFly(kind==="N"?`<rect x="-33" y="-15" width="66" height="30" rx="15" fill="var(--orange-soft)" stroke="#E0A46A" stroke-width="2"/><text y="5" text-anchor="middle" font-size="13" font-weight="800">NADPH</text>`:`<polygon points="${starPts(0,0,16,9.5,11)}" fill="var(--atp)" stroke="var(--atp-line)"/>`,kind==="N"?[453,59]:[436,98],[125,96],650);
+  await lrFly(kind==="N"?LRNADPH(0,0):LRATP(0,0),kind==="N"?[453,46]:[446,82],[125,90],650);
   if(kind==="N"){ LRL.sentN+=LRL.nadph; LRL.nadph=0; } else { LRL.sentA+=LRL.atp; LRL.atp=0; }
   if(LRL.sentA&&LRL.sentN) LRL.f.send=true;
   LRL.busy=false; lrDraw();
-  labSay(LRL.f.send?"<b>ATP</b>와 <b>NADPH</b>가 스트로마의 <b>캘빈회로</b>로 갔다. 캘빈회로는 ATP의 에너지와 NADPH의 전자로 CO₂를 고정해 포도당을 만든다. 쓰고 난 <b>ADP, Pᵢ, NADP⁺</b>는 다시 명반응으로 돌아와 재사용된다. 정리: <b>빛에너지 → 물의 전자 → ATP와 NADPH(화학 에너지) → 캘빈회로</b>."
+  labSay(LRL.f.send?"<b>ATP</b>와 <b>NADPH</b>가 스트로마의 <b>캘빈회로</b>로 갔다. 캘빈회로는 ATP의 에너지와 NADPH의 전자로 CO₂를 고정해 포도당을 만든다. 쓰고 난 <b>ADP, Pᵢ, NADP⁺</b>는 다시 명반응으로 돌아와 재사용된다. 정리: <b>빛에너지 → 물의 전자 → ATP와 NADPH(화학 에너지) → 캘빈회로</b>."+(LRL.f.cyc?"":" 아직 <b>순환적 전자 흐름</b>을 해 보지 않았다.")
     :(kind==="N"?"NADPH를 보냈다. <b>ATP</b>도 보내자.":"ATP를 보냈다. <b>NADPH</b>도 보내자."),"ok");
 }
 VIEW["ps-lr"].lab={
   vb:"0 0 1180 660",
   sub:"빛을 비추고 물을 분해해, 전자의 흐름으로 ATP와 NADPH를 만들어 보자",
-  legend:["noncyc","eflow","hplus","atp","redox"],
+  legend:["noncyc","cyc","eflow","hplus","atp","redox"],
   ctrl:`<button class="btn" id="lrLReset">처음부터</button>
-        <button class="btn adv-inline" id="lrLCyc" aria-pressed="false">심화: 순환적 전자 흐름</button>
+        <div class="seg" id="lrLPath"><button data-c="0">비순환적 전자 흐름</button><button data-c="1">순환적 전자 흐름</button></div>
         <label class="tog"><input type="checkbox" id="lrLAdv"> 심화 표기</label>`,
   init(svg){
     LRL.svg=svg; svg.classList.add("dragzone");
-    $("#lrLReset").onclick=()=>{ if(LRL.busy) return; lrReset(); lrDraw(); $("#lrLCyc").setAttribute("aria-pressed","false"); labSay("처음부터 다시 해 보자. <b>빛</b>을 <b>광계 II</b>에 비추자."); };
-    $("#lrLCyc").onclick=e=>{ if(LRL.busy) return; if(LRL.e&&!LRL.cyc) return labSay("지금 전자를 끝까지 보낸 뒤에 바꾸자.","no");
-      if(LRL.e&&LRL.cyc) return labSay("전자를 광계 I로 되돌린 뒤에 바꾸자.","no");
-      LRL.cyc=!LRL.cyc; e.target.setAttribute("aria-pressed",LRL.cyc); lrDraw();
-      labSay(LRL.cyc?"<b>순환적 전자 흐름</b>: 광계 I만 참여한다. <b>빛</b>을 <b>광계 I</b>에 비춰 보자.":"<b>비순환적 전자 흐름</b>으로 돌아왔다."); };
+    $("#lrLReset").onclick=()=>{ if(LRL.busy) return; lrReset(); lrDraw(); labSay("처음부터 다시 해 보자. <b>빛</b>을 <b>광계 II</b>에 비추자."); };
+    $$("#lrLPath button").forEach(b=>b.onclick=()=>{ if(LRL.busy) return; const want=b.dataset.c==="1"; if(want===LRL.cyc) return;
+      if(LRL.e||LRL.e1||LRL.hole1) return labSay(LRL.cyc?"전자를 <b>광계 I로 되돌려</b> P700의 빈자리를 채운 뒤에 바꾸자."
+        :"지금 이동 중인 전자를 끝까지 보내고 <b>P700의 빈자리</b>까지 채운 뒤에 바꾸자.","no");
+      LRL.cyc=want; lrDraw();
+      labSay(LRL.cyc?"<b>순환적 전자 흐름</b>: <b>광계 I만</b> 참여한다(광계 II는 흐리게 표시). <b>빛</b>을 <b>광계 I</b>에 비춰 보자."
+        :"<b>비순환적 전자 흐름</b>으로 돌아왔다. 광계 II와 광계 I이 모두 참여한다."+lrNextHint()); });
     const adv=$("#lrLAdv"); adv.checked=state.adv;
-    adv.onchange=()=>{ state.adv=adv.checked; document.body.classList.toggle("adv",state.adv); if(!state.adv&&LRL.cyc&&!LRL.e){ LRL.cyc=false; $("#lrLCyc").setAttribute("aria-pressed","false"); lrDraw(); } };
+    adv.onchange=()=>{ state.adv=adv.checked; document.body.classList.toggle("adv",state.adv); };
     document.body.classList.toggle("adv",state.adv);
-    $("#lrLCyc").setAttribute("aria-pressed",LRL.cyc);
     lrDraw();
     labSay(LRL.f.lit2?"이어서 해 보자.":"엽록체의 <b>타이라코이드막</b>이다. 재료 선반의 <b>빛</b>을 <b>광계 II</b>에 끌어다 놓아 시작하자.");
   }
