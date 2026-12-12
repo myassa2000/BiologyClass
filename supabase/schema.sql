@@ -93,6 +93,16 @@ begin
   end loop;
 end $$;
 
+-- ---------- 브라우저(Data API) 접근 권한 ----------
+-- 새 프로젝트에서 "Grant API access to new tables automatically"를 끈 경우에도 동작하도록
+-- 필요한 권한을 직접 줍니다. 실제로 누가 무엇을 할 수 있는지는 위의 RLS 정책이 정합니다.
+-- teachers 표에는 권한을 주지 않습니다.
+grant usage on schema public to anon, authenticated;
+grant select, insert on public.guestbook to anon;
+grant select, insert, update, delete on public.guestbook to authenticated;
+grant select on public.league_events, public.photos, public.materials, public.videos to anon;
+grant select, insert, update, delete on public.league_events, public.photos, public.materials, public.videos to authenticated;
+
 -- ---------- 파일 저장소 ----------
 insert into storage.buckets (id, name, public) values ('gallery', 'gallery', true) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public) values ('materials', 'materials', true) on conflict (id) do nothing;
