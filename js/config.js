@@ -11,7 +11,7 @@
    ===================================================================== */
 window.SITE_CONFIG = {
   supabaseUrl: "https://fdmsyknvyimtvbfrzabh.supabase.co",
-  supabaseAnonKey: "",  // 예: "eyJhbGciOi..."
+  supabaseAnonKey: "sb_publishable_uH5xAPHhJe7DkN17Opr4rw_xx9Nneqz",
   classes: 10,          // 반별 대항전: 2학년 1반 ~ 10반
   grade: 2
 };
