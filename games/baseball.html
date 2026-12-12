@@ -1,0 +1,467 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>숫자야구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=DotGothic16&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a classroom game projected on the board after class
+   IDEA a ballpark electronic scoreboard; every guess is one at-bat with S / B / O lamps
+   PICTURE the scoreboard itself: rows of amber LED digits and lit count lamps, filling the left half
+   COLOUR night-navy sky to grass ground, scoreboard green, amber LED, lamps yellow/green/red, infield clay panel, baseball-white keys
+   TYPE Black Han Sans display + Noto Sans KR text, DotGothic16 for LED digits
+   LAYOUT laptop: scoreboard left, clay pitching panel right, one screen; phone: header, board (scrolls), slots, keypad */
+:root{color-scheme:dark;--sky:#0a1630;--sky2:#0f2a3a;--grass:#0f3b25;--board:#0f3a2a;--cell:#06180f;--frame:#1b2026;--led:#ffcf4a;--s:#ffd23f;--b:#3ad884;--o:#ff5a4e;--off:#1a3a2b;--ink:#f1f4f8;--mute:#a9bccb;--clay:#a65b36;--clay2:#86452a;--ball:#fbf8f1;--stitch:#d6322d;--ta:#4f8cff;--tb:#e9eef5;--go:#ffbe1f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+html{background:#0f3b25}
+body{margin:0;color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;background:radial-gradient(60% 40% at 85% -6%,rgba(255,240,190,.22),transparent 70%),radial-gradient(50% 35% at 8% -8%,rgba(255,240,190,.14),transparent 70%),linear-gradient(var(--sky) 0,var(--sky2) 55%,var(--grass) 100%) fixed}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{cursor:default}
+button:focus-visible{outline:3px solid var(--led);outline-offset:2px}
+.gut{padding-left:max(3vw,16px,env(safe-area-inset-left,0px));padding-right:max(3vw,16px,env(safe-area-inset-right,0px))}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding-block:14px 10px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:38px;height:38px;flex:none}
+h1{margin:0;font:400 clamp(28px,3vw,38px)/1.05 'Black Han Sans',sans-serif;letter-spacing:-.01em}
+.modes{display:grid;grid-template-columns:repeat(4,auto);gap:4px;padding:4px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.1)}
+.modes button{border:0;background:none;padding:8px 14px;border-radius:9px;font-weight:700;font-size:15px;color:var(--mute);white-space:nowrap}
+.modes button.on{background:var(--led);color:#1b1404}
+.modes button.arm{background:var(--o);color:#fff}
+.tools{display:flex;gap:6px}
+.ghost{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}
+.ghost:hover{background:rgba(255,255,255,.14)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:clamp(14px,2vw,26px);padding-block:6px 18px}
+.board{display:flex;flex-direction:column;min-height:0;border:10px solid var(--frame);border-radius:16px;background:var(--board);background-image:radial-gradient(rgba(255,255,255,.045) 1px,transparent 1.3px);background-size:6px 6px;box-shadow:0 0 0 1px #2c333c,inset 0 0 40px rgba(0,0,0,.45)}
+.marq{margin:12px 14px 4px;padding:6px 14px;border-radius:8px;background:var(--cell);font:400 clamp(24px,2.8vw,34px)/1.2 'Black Han Sans',sans-serif;color:var(--led);text-shadow:0 0 12px rgba(255,207,74,.55);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.marq.k{color:var(--o);text-shadow:0 0 12px rgba(255,90,78,.5)}
+.bhead{display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 6px}
+.chip{border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700;background:rgba(0,0,0,.35);color:var(--ink);white-space:nowrap}
+.chip:empty{display:none}
+.chip.ta{background:var(--ta);color:#fff}.chip.tb{background:var(--tb);color:#111}
+.chip.rv{font-family:'DotGothic16',monospace;color:var(--led);letter-spacing:.12em}
+.cols,.row{display:grid;grid-template-columns:2.2em auto minmax(0,1fr) minmax(7.5em,auto);align-items:center;gap:14px;padding:0 14px}
+.cols{font-size:13px;color:var(--mute);padding-block:4px;border-bottom:1px solid rgba(255,255,255,.08)}
+#rows{list-style:none;margin:0;padding:0 0 8px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
+.row{min-height:52px;border-bottom:1px solid rgba(0,0,0,.25)}
+.row .no{font:400 22px 'DotGothic16',monospace;color:var(--mute);text-align:right}
+.led{display:flex;gap:5px}
+.led b{font:400 30px/1.25 'DotGothic16',monospace;color:var(--led);background:var(--cell);border-radius:5px;width:1.15em;text-align:center;text-shadow:0 0 8px rgba(255,207,74,.6)}
+.lamps{display:flex;flex-wrap:wrap;gap:4px 14px}
+.lg{display:inline-flex;align-items:center;gap:5px}
+.lg em{font:normal 700 13px 'Noto Sans KR';color:var(--mute);width:1em}
+.lg i{width:15px;height:15px;border-radius:50%;background:var(--off);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.lg.s i.on{background:var(--s);box-shadow:0 0 10px var(--s)}
+.lg.b i.on{background:var(--b);box-shadow:0 0 10px var(--b)}
+.lg.o i.on{background:var(--o);box-shadow:0 0 10px var(--o)}
+.fresh .lg i.on{animation:lamp .32s both}
+@keyframes lamp{from{background:var(--off);box-shadow:none;transform:scale(.55)}}
+.call{font-weight:900;font-size:17px;line-height:1.2}
+.call small{display:block;font-weight:500;font-size:13px;color:#ffb3ab}
+.call .cs{display:none}
+.row.hr{background:rgba(255,207,74,.14)}
+.row.hr .call{color:var(--led)}
+.row.ta{box-shadow:inset 5px 0 var(--ta)}.row.tb{box-shadow:inset 5px 0 var(--tb)}
+.row.empty{opacity:.42}
+.row.next{opacity:.9;background:rgba(255,255,255,.04)}
+.row.next .no{color:var(--led)}
+.row.next .led b{color:#c9a13a}
+.bfoot{padding:8px 14px 10px;font-size:14px;color:var(--mute);border-top:1px solid rgba(255,255,255,.08)}
+.panel{border-radius:18px;background:linear-gradient(170deg,var(--clay),var(--clay2));box-shadow:inset 0 0 0 3px rgba(255,255,255,.75),inset 0 0 0 7px var(--clay2),0 12px 30px rgba(0,0,0,.35);padding:clamp(14px,2vw,24px);overflow:auto;display:flex;flex-direction:column}
+#play,#cpu{display:flex;flex-direction:column;gap:clamp(10px,1.5vh,16px);flex:1}
+.who{margin:0;text-align:center;font-weight:900;font-size:18px}
+.pill{border-radius:999px;padding:2px 12px}
+.pill.ta{background:var(--ta);color:#fff}.pill.tb{background:var(--tb);color:#111}
+.slots{display:flex;justify-content:center;align-items:flex-start;gap:clamp(8px,1vw,12px)}
+.slot{flex:0 0 auto;width:clamp(56px,min(7vw,10vh),86px);height:calc(clamp(56px,min(7vw,10vh),86px)*4/3);border-radius:12px;background:var(--cell);border:3px solid #24432f;display:grid;place-items:center;font:400 clamp(38px,min(5vw,7vh),60px)/1 'DotGothic16',monospace;color:var(--led);text-shadow:0 0 14px rgba(255,207,74,.6);position:relative}
+.slot.cur{border-color:var(--led)}
+.slot.cur::after{content:'';position:absolute;left:22%;right:22%;bottom:12%;height:4px;border-radius:2px;background:var(--led);animation:blink 1s steps(2) infinite}
+.slot .rv{opacity:.45}
+@keyframes blink{50%{opacity:0}}
+.msg{margin:0;min-height:1.5em;text-align:center;font-weight:700;font-size:16px}
+.msg.warn{color:#ffe08a}
+.pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.2vw,14px);width:100%;max-width:min(440px,56vh);margin:0 auto}
+.key{aspect-ratio:1;border-radius:50%;border:0;position:relative;overflow:hidden;background:radial-gradient(circle at 34% 28%,#fff 0 28%,#efe9dc 62%,#d6ccb6);color:#14223a;font:400 clamp(26px,min(3.2vw,5vh),40px)/1 'Black Han Sans',sans-serif;box-shadow:0 5px 0 rgba(60,25,10,.55);transition:transform .08s}
+.key::before,.key::after{content:'';position:absolute;top:6%;bottom:6%;width:42%;border-radius:50%;pointer-events:none}
+.key::before{left:-24%;border-right:2px dashed var(--stitch)}
+.key::after{right:-24%;border-left:2px dashed var(--stitch)}
+.key:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 rgba(60,25,10,.55)}
+.key:disabled{opacity:.28;box-shadow:none}
+.key.m1{color:#a99e8a}
+.key.m1 span{text-decoration:line-through 3px var(--stitch)}
+.key.m2{box-shadow:0 5px 0 rgba(60,25,10,.55),inset 0 0 0 4px var(--led)}
+.act{display:grid;grid-template-columns:1fr 2fr;gap:10px;width:100%;max-width:min(440px,56vh);margin:0 auto}
+.del,.go{border:0;border-radius:14px;min-height:52px;font-weight:900;font-size:18px}
+.del{background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.25)}
+.go{background:var(--go);color:#2a1800;font:400 24px 'Black Han Sans',sans-serif;box-shadow:0 5px 0 #a8730a}
+.go:active:not(:disabled){transform:translateY(3px);box-shadow:0 2px 0 #a8730a}
+.go:disabled,.del:disabled{opacity:.45;box-shadow:none}
+.memo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.memo>span{font-size:14px;font-weight:700}
+#memo{display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.mt{width:34px;height:38px;border-radius:8px;border:0;background:#f4ecdc;color:#3a2414;font-weight:900;font-size:17px;position:relative}
+.mt.m1{background:#5c2f1c;color:#c79a82}
+.mt.m1::after{content:'✕';position:absolute;inset:0;display:grid;place-items:center;color:#ff8f84;font-size:22px}
+.mt.m2{background:var(--led);color:#2a1800;box-shadow:inset 0 0 0 2px #fff}
+.tools2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:auto}
+.tools2 button,.mini{border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.22);border-radius:10px;padding:8px 14px;font-weight:700;font-size:15px}
+.tools2 button:disabled{opacity:.45}
+.tools2 button.arm,.mini.arm{background:var(--o);border-color:var(--o)}
+.steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:440px;margin:0 auto}
+.step{border-radius:14px;background:rgba(0,0,0,.25);padding:10px;text-align:center}
+.step>span{display:block;font-weight:900;margin-bottom:6px}
+.step.s>span{color:var(--s)}.step.b>span{color:var(--b)}
+.step div{display:flex;align-items:center;justify-content:center;gap:10px}
+.step button{width:48px;height:48px;border-radius:50%;border:0;background:var(--ball);color:#14223a;font-size:26px;font-weight:900}
+.step output{font:400 40px/1 'DotGothic16',monospace;color:var(--led);min-width:1.2em}
+.ready{margin:auto;text-align:center;max-width:430px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.ready h2{margin:0;font:400 32px/1.1 'Black Han Sans',sans-serif}
+.ready p{margin:0}
+.ready .go{padding:0 36px}
+.note{margin:0;text-align:center;font-size:14px;opacity:.85}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(3,8,18,.72)}
+.card{width:min(560px,100%);max-height:calc(100svh - 32px);overflow:auto;border-radius:18px;background:#13233a;border:1px solid #2b4362;padding:22px clamp(16px,3vw,28px);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h2{margin:0 0 10px;font:400 28px/1.1 'Black Han Sans',sans-serif}
+.card h3{margin:16px 0 6px;font-size:17px}
+.card p,.card li{color:#d7e1ea}
+.card ul{padding-left:1.2em;margin:6px 0}
+.card .row2{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.ex{display:grid;grid-template-columns:auto auto 1fr;gap:6px 14px;align-items:center;background:var(--board);border-radius:12px;padding:12px 14px;margin:8px 0}
+.ex .led b{font-size:24px}
+.ex .t{font-weight:900}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid #35507a;background:#0d1a2d;border-radius:10px;padding:9px 14px;font-weight:700}
+.seg button.on{background:var(--led);color:#1b1404;border-color:var(--led)}
+.hl{display:flex;flex-direction:column;gap:8px}
+.hl button{text-align:left;border:1px solid #35507a;background:#0d1a2d;border-radius:12px;padding:12px 14px}
+.hl button b{display:block;font-size:17px}
+.hl button span{color:var(--mute);font-size:14px}
+.hl button:disabled{opacity:.4}
+.primary{border:0;border-radius:12px;background:var(--go);color:#2a1800;font-weight:900;padding:10px 20px}
+.res{text-align:center}
+.res h2{font-size:clamp(48px,9vw,76px);color:var(--led);text-shadow:0 0 24px rgba(255,207,74,.5);margin:4px 0 6px}
+.res.k h2{color:var(--o);text-shadow:0 0 24px rgba(255,90,78,.45)}
+.res .led{justify-content:center;margin:10px 0}
+.res .led b{font-size:40px}
+.fly{position:relative;height:90px;width:260px;margin:0 auto}
+.fly i{position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:var(--ball);box-shadow:inset -3px -3px 0 #d9cfba;offset-path:path('M10 80 Q130 -50 250 30');animation:fly 1.2s cubic-bezier(.2,.7,.3,1) both}
+.fly::before{content:'';position:absolute;inset:0;background:no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 90'%3E%3Cpath d='M22 92 Q142 -38 262 42' fill='none' stroke='%23ffcf4a' stroke-width='2' stroke-dasharray='3 7' opacity='.6'/%3E%3C/svg%3E")}
+.res.k .fly{display:none}
+@keyframes fly{from{offset-distance:0%;transform:scale(.5)}to{offset-distance:100%;transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.fly i,.fresh .lg i.on,.slot.cur::after{animation:none}.fly i{offset-distance:100%}}
+@media (max-width:900px){
+ html,body{height:auto}
+ main{flex:none;grid-template-columns:minmax(0,1fr)}
+ #rows{flex:0 0 auto;max-height:40svh}
+ .panel{overflow:visible}
+ .pad,.act{max-width:440px}
+}
+@media (max-width:600px){
+ .top{gap:8px}
+ .modes{grid-template-columns:repeat(2,minmax(0,1fr));width:100%;order:3}
+ .modes button{padding:8px 6px;font-size:14px}
+ .cols,.row{grid-template-columns:1.6em auto minmax(0,1fr) auto;gap:8px;padding:0 8px}
+ .board{border-width:7px}
+ .led b{font-size:22px}
+ .lg i{width:11px;height:11px}
+ .lg{gap:3px}.lamps{gap:3px 8px}
+ .call .cl{display:none}.call .cs{display:inline}
+ .call{font-size:15px}.call small{font-size:12px}
+ #rows{max-height:34svh}
+ .memo{flex-direction:column;gap:6px;width:100%}
+ #memo{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;width:100%}
+ .mt{width:auto}
+ .row{min-height:42px}
+}
+</style>
+</head><body>
+
+<header class="top gut">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="#fbf8f1"/><path d="M9.5 7.5c5.5 6.5 5.5 18.5 0 25M30.5 7.5c-5.5 6.5-5.5 18.5 0 25" fill="none" stroke="#d6322d" stroke-width="2" stroke-dasharray="2.2 2.4"/></svg>
+    <h1>숫자야구</h1>
+  </div>
+  <nav class="modes" id="modes" aria-label="게임 방식">
+    <button data-mode="solo">혼자 도전</button><button data-mode="team">팀 대결</button><button data-mode="teacher">선생님 출제</button><button data-mode="cpu">컴퓨터가 맞혀요</button>
+  </nav>
+  <div class="tools"><button class="ghost" id="bSet">설정</button><button class="ghost" id="bRule">규칙</button></div>
+</header>
+
+<main class="gut">
+  <section class="board" aria-label="전광판">
+    <div class="marq" id="marq">플레이 볼!</div>
+    <div class="bhead"><span class="chip" id="cInn"></span><span class="chip" id="cTurn"></span><span class="chip rv" id="cRev"></span><span class="chip" id="cCnt"></span></div>
+    <div class="cols"><span></span><span>던진 수</span><span>판정</span><span>결과</span></div>
+    <ol id="rows"></ol>
+    <div class="bfoot" id="bfoot"></div>
+  </section>
+
+  <section class="panel">
+    <div id="play">
+      <p class="who" id="who"></p>
+      <div class="slots" id="slots"></div>
+      <p class="msg" id="msg" aria-live="polite"></p>
+      <div class="pad" id="pad"></div>
+      <div class="act"><button class="del" id="bDel">지우기</button><button class="go" id="bGo">던지기!</button></div>
+      <div class="memo" id="memoWrap"><span>메모판</span><div id="memo"></div></div>
+      <div class="tools2"><button id="bHint">힌트 3</button><button id="bNew">새 게임</button><button id="bGive">정답 보기</button></div>
+    </div>
+    <div id="cpu" hidden></div>
+  </section>
+</main>
+
+<div class="modal" id="mRule" hidden><div class="card">
+  <h2>숫자야구 규칙</h2>
+  <p>비밀 숫자는 <b>서로 다른 숫자</b> 3개(또는 4개)로 되어 있어요. 숫자를 던지면 전광판에 판정이 켜져요.</p>
+  <ul>
+    <li><b style="color:var(--s)">스트라이크(S)</b>: 숫자와 자리가 모두 맞아요.</li>
+    <li><b style="color:var(--b)">볼(B)</b>: 숫자는 들어 있지만 자리가 달라요.</li>
+    <li><b style="color:var(--o)">아웃(O)</b>: 맞는 숫자가 하나도 없어요.</li>
+  </ul>
+  <h3>예시: 비밀 숫자가 3 1 7일 때</h3>
+  <div class="ex">
+    <span class="led"><b>1</b><b>3</b><b>7</b></span><span class="t">1 스트라이크 2 볼</span><span>7은 자리까지, 1과 3은 숫자만 맞아요.</span>
+    <span class="led"><b>7</b><b>2</b><b>0</b></span><span class="t">1 볼</span><span>7만 들어 있어요.</span>
+    <span class="led"><b>4</b><b>5</b><b>6</b></span><span class="t">아웃</span><span>4, 5, 6은 모두 없어요.</span>
+    <span class="led"><b>3</b><b>1</b><b>7</b></span><span class="t" style="color:var(--led)">홈런!</span><span>모든 자리를 맞혔어요.</span>
+  </div>
+  <h3>게임 방식</h3>
+  <ul>
+    <li><b>혼자 도전</b>: 컴퓨터가 낸 숫자를 정해진 기회 안에 맞혀요. 반 전체가 함께 해도 좋아요.</li>
+    <li><b>팀 대결</b>: 청팀과 백팀이 번갈아 던져요. 먼저 홈런을 친 팀이 이겨요. 힌트는 팀마다 2개예요.</li>
+    <li><b>선생님 출제</b>: 선생님이 비밀 숫자를 정하고 학생들이 맞혀요.</li>
+    <li><b>컴퓨터가 맞혀요</b>: 학생들이 종이에 숫자를 적고, 컴퓨터의 추측에 판정을 알려 줘요.</li>
+  </ul>
+  <h3>메모판과 힌트</h3>
+  <ul>
+    <li>메모판 숫자를 누르면 <b>✕(없음)</b> → <b>○(있음)</b> → 빈칸 순서로 바뀌어요. 숫자 공에도 함께 표시돼요.</li>
+    <li>앞의 단서와 맞지 않는 수를 던지면 전광판에 알려 줘요. 왜 그런지 함께 이야기해 보세요.</li>
+    <li>키보드 숫자, Backspace, Enter로도 할 수 있어요.</li>
+  </ul>
+  <div class="row2"><button class="primary" data-close>알겠어요</button></div>
+</div></div>
+
+<div class="modal" id="mSet" hidden><div class="card">
+  <h2>설정</h2>
+  <h3>자릿수</h3><div class="seg" id="sN"></div>
+  <h3>숫자 0</h3><div class="seg" id="sZ"></div>
+  <h3>기회</h3><div class="seg" id="sL"></div>
+  <p class="note" style="text-align:left;margin-top:12px">바꾸면 지금 방식으로 새 게임을 시작해요.</p>
+  <div class="row2"><button class="mini" data-close>취소</button><button class="primary" id="sOk">적용하고 새 게임</button></div>
+</div></div>
+
+<div class="modal" id="mHint" hidden><div class="card">
+  <h2 id="hT">힌트</h2>
+  <div class="hl" id="hL"></div>
+  <div class="row2"><button class="mini" data-close>닫기</button></div>
+</div></div>
+
+<div class="modal" id="mRes" hidden><div class="card res" id="resC">
+  <div class="fly"><i></i></div>
+  <h2 id="resT">홈런!</h2>
+  <p id="resS"></p>
+  <div class="led" id="resA"></div>
+  <div class="row2" style="justify-content:center"><button class="mini" data-close>전광판 보기</button><button class="primary" id="resAgain">한 판 더</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const KEY='number-baseball-v1';
+let REC={best:{},games:0,wins:0},SET={n:3,z:true,lim:'normal'};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r){Object.assign(REC,r.rec||{});Object.assign(SET,r.set||{})}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({rec:REC,set:SET}))}catch(e){}};
+const TEAM={a:'청팀',b:'백팀'};
+const MODE={solo:'혼자 도전',team:'팀 대결',teacher:'선생님 출제',cpu:'컴퓨터가 맞혀요'};
+const BASE={3:10,4:12};
+const limOf=(n,l)=>l==='free'?0:BASE[n]+(l==='easy'?4:0);
+const DIG=z=>z?'0123456789':'123456789';
+const CODES={};
+function codes(n,z){const k=n+''+z;if(CODES[k])return CODES[k];const ds=DIG(z),out=[];(function r(p){if(p.length===n){out.push(p);return}for(const d of ds)if(!p.includes(d))r(p+d)})('');return CODES[k]=out}
+function judge(a,g){let s=0,b=0;for(let i=0;i<g.length;i++){if(a[i]===g[i])s++;else if(a.includes(g[i]))b++}return[s,b]}
+const fits=(c,rows)=>rows.every(r=>{const[s,b]=judge(c,r.g);return s===r.s&&b===r.b});
+function randCode(n,z){const d=[...DIG(z)];for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d.slice(0,n).join('')}
+const callTxt=(s,b,n)=>s===n?'홈런!':s+b===0?'아웃':[s?s+' 스트라이크':'',b?b+' 볼':''].filter(Boolean).join(' ');
+const shortTxt=(s,b,n)=>s===n?'홈런':s+b===0?'아웃':(s?s+'S':'')+(s&&b?' ':'')+(b?b+'B':'');
+function pickGuess(C,n,z){
+  if(C.length<=2)return C[0];
+  const pool=C.length>300?C:codes(n,z),inC=new Set(C),cnt=new Int16Array(50);
+  let best=C[0],bw=1e9,bin=true;
+  for(const g of pool){cnt.fill(0);let w=0;
+    for(const c of C){const[s,b]=judge(c,g);const v=++cnt[s*10+b];if(v>w){w=v;if(w>bw)break}}
+    const ic=inC.has(g);
+    if(w<bw||(w===bw&&ic&&!bin)){bw=w;best=g;bin=ic}}
+  return best}
+let cc={k:'',v:null};
+function cands(){const k=G.n+''+G.z+G.rows.map(r=>r.g+r.s+r.b).join();if(cc.k!==k)cc={k,v:codes(G.n,G.z).filter(c=>fits(c,G.rows))};return cc.v}
+
+let G=null,fresh=-1;
+const hk=()=>G.mode==='team'?G.turn:'a';
+const say=(t,w)=>{G.msg=t;G.mt=w?'warn':''};
+function newGame(mode){
+  mode=mode||(G&&G.mode)||'solo';
+  const n=SET.n,z=SET.z;
+  G={mode,n,z,limit:mode==='cpu'?0:limOf(n,SET.lim),secret:'',rows:[],cur:'',turn:'a',hints:mode==='team'?{a:2,b:2}:{a:3},rev:{},excl:[],memo:Array(10).fill(0),over:false,result:'',phase:mode==='teacher'?'secret':mode==='cpu'?'ready':'play',cg:'',cs:0,cb:0,cnt:null,msg:'',mt:'',newBest:false};
+  if(mode==='solo'||mode==='team')G.secret=randCode(n,z);
+  say(mode==='team'?'청팀부터 시작! 한 번씩 번갈아 던져요.':mode==='teacher'?'학생들이 보지 않게 비밀 숫자를 눌러 주세요.':mode==='solo'?`서로 다른 숫자 ${n}개를 골라 던져 보세요.`:'');
+  closeModals();render()}
+
+function press(d){if(G.over||!(G.phase==='play'||G.phase==='secret'))return;if(G.cur.length>=G.n||G.cur.includes(d)||(d==='0'&&!G.z))return;G.cur+=d;say('');render()}
+function del(){if(G.cur&&!G.over){G.cur=G.cur.slice(0,-1);render()}}
+function pitch(){
+  if(G.over){newGame();return}
+  if(G.cur.length<G.n){say(`숫자 ${G.n}개를 골라 주세요.`,1);render();return}
+  if(G.phase==='secret'){G.secret=G.cur;G.cur='';G.phase='play';say('출제 완료! 이제 학생들이 맞힐 차례예요.');render();return}
+  if(G.rows.some(r=>r.g===G.cur)){say('이미 던진 숫자예요. 다른 숫자로!',1);render();return}
+  const[s,b]=judge(G.secret,G.cur);
+  const bad=!fits(G.cur,G.rows);
+  G.rows.push({g:G.cur,s,b,t:G.mode==='team'?G.turn:'',bad});G.cur='';G.cnt=null;fresh=G.rows.length-1;
+  if(s===G.n){finish('win');return}
+  if(G.limit&&G.rows.length>=G.limit){finish('lose');return}
+  if(G.mode==='team'){G.turn=G.turn==='a'?'b':'a';say(`${callTxt(s,b,G.n)}! 이제 ${TEAM[G.turn]} 차례예요.`)}
+  else say(callTxt(s,b,G.n)+(bad?' (앞 단서와 맞지 않는 수였어요)':''));
+  render()}
+function finish(kind){
+  G.over=true;G.result=kind;G.cur='';
+  if((G.mode==='solo'||G.mode==='teacher')&&kind!=='give'){REC.games++;if(kind==='win'){REC.wins++;const k=G.n+(G.z?'':'n'),p=REC.best[k];G.newBest=G.mode==='solo'&&(!p||G.rows.length<p);if(G.newBest)REC.best[k]=G.rows.length}save()}
+  say(kind==='win'?'홈런! 정답이에요.':kind==='cpu'?'컴퓨터가 맞혔어요.':'경기 끝! 정답을 확인해 보세요.');
+  render();setTimeout(showResult,kind==='give'?0:G.n*2*140+250)}
+
+function noPool(){return[...DIG(G.z)].filter(d=>!G.secret.includes(d)&&!G.excl.includes(d))}
+function hintOk(id){if(id==='pos')return Object.keys(G.rev).length<G.n-1;if(id==='no')return noPool().length>0;return true}
+const HINTS=[['pos','자리 하나 공개','비밀 숫자 중 하나를 그 자리와 함께 알려 줘요.'],['no','없는 숫자 2개','정답에 없는 숫자 2개를 메모판에 ✕로 표시해요.'],['cnt','남은 후보 수','지금까지의 판정으로 가능한 수가 몇 개인지 알려 줘요.']];
+function useHint(id){
+  const k=hk();if(G.over||G.phase!=='play'||G.hints[k]<=0||!hintOk(id))return;G.hints[k]--;
+  if(id==='pos'){const free=[...Array(G.n).keys()].filter(i=>!(i in G.rev));const i=free[Math.floor(Math.random()*free.length)];G.rev[i]=G.secret[i];G.memo[+G.secret[i]]=2;say(`힌트: ${i+1}번째 자리 숫자는 ${G.secret[i]}`)}
+  if(id==='no'){const p=noPool();const pick=[];while(pick.length<2&&p.length)pick.push(p.splice(Math.floor(Math.random()*p.length),1)[0]);pick.forEach(d=>{G.excl.push(d);G.memo[+d]=1});say(`힌트: 정답에 없는 숫자 ${pick.join(', ')}`)}
+  if(id==='cnt'){G.cnt=codes(G.n,G.z).filter(c=>fits(c,G.rows)&&Object.entries(G.rev).every(([i,d])=>c[i]===d)&&G.excl.every(d=>!c.includes(d))).length;say(`힌트: 지금까지의 단서로 가능한 수는 ${G.cnt}개`)}
+  closeModals();render()}
+
+function lamps(k,v,n,a,off){let h=`<span class="lg ${k}"><em>${k.toUpperCase()}</em>`;for(let j=0;j<n;j++)h+=`<i class="${j<v?'on':''}"${a&&j<v?` style="animation-delay:${(off+j)*140}ms"`:''}></i>`;return h+'</span>'}
+function renderBoard(){
+  const R=G.rows,n=G.n,cpu=G.mode==='cpu';
+  const lim=G.limit||Math.max(R.length+(G.over?0:1),cpu?7:10);
+  let h='';
+  for(let i=0;i<Math.max(lim,R.length);i++){const r=R[i];
+    if(!r){const nx=i===R.length&&!G.over&&G.phase!=='secret'&&G.phase!=='ready';const ds=nx?(cpu?G.cg:G.cur):'';
+      h+=`<li class="row empty${nx?' next':''}"><span class="no">${i+1}</span><span class="led">${Array.from({length:n},(_,j)=>`<b>${ds[j]||'-'}</b>`).join('')}</span><span class="lamps">${lamps('s',0,n)}${lamps('b',0,n)}${lamps('o',0,1)}</span><span class="call"></span></li>`;continue}
+    const a=i===fresh;
+    h+=`<li class="row${r.t?' t'+r.t:''}${a?' fresh':''}${r.s===n?' hr':''}"><span class="no">${i+1}</span><span class="led">${[...r.g].map(d=>`<b>${d}</b>`).join('')}</span><span class="lamps">${lamps('s',r.s,n,a,0)}${lamps('b',r.b,n,a,r.s)}${lamps('o',r.s+r.b?0:1,1,a,0)}</span><span class="call"><span class="cl">${callTxt(r.s,r.b,n)}</span><span class="cs">${shortTxt(r.s,r.b,n)}</span>${r.bad?'<small>앞 단서와 안 맞아요</small>':''}</span></li>`}
+  const box=$('#rows');box.innerHTML=h;
+  const tgt=box.querySelector('.fresh')||box.querySelector('.next');
+  if(tgt){const top=tgt.offsetTop-box.offsetTop,bt=top+tgt.offsetHeight;if(bt>box.scrollTop+box.clientHeight||top<box.scrollTop)box.scrollTop=Math.max(0,bt-box.clientHeight+8)}
+  fresh=-1;
+  const last=R[R.length-1],m=$('#marq');
+  m.className='marq'+(G.over&&G.result!=='win'&&G.result!=='cpu'?' k':'');
+  m.textContent=G.over?(G.result==='win'?(G.mode==='team'?TEAM[last.t]+' 홈런!':'홈런!'):G.result==='cpu'?'컴퓨터 홈런!':G.mode==='team'?'무승부':'삼진 아웃'):G.phase==='secret'?'출제 중…':G.phase==='ready'?'타자 준비 중':last?callTxt(last.s,last.b,n):'플레이 볼!';
+  const used=R.length;
+  $('#cInn').textContent=cpu?`컴퓨터 추측 ${used}번`:G.limit?`남은 기회 ${Math.max(0,G.limit-used)}번`:`던진 횟수 ${used}번`;
+  const ct=$('#cTurn');ct.className='chip'+(G.mode==='team'&&!G.over?' t'+G.turn:'');ct.textContent=G.mode==='team'&&!G.over?TEAM[G.turn]+' 차례':'';
+  $('#cRev').textContent=Object.keys(G.rev).length?'공개 '+Array.from({length:n},(_,i)=>G.rev[i]||'?').join(' '):'';
+  $('#cCnt').textContent=cpu&&G.phase==='cpu'?`남은 후보 ${cands().length}개`:G.cnt!=null?`가능한 수 ${G.cnt}개`:'';
+  const bk=REC.best[n+(G.z?'':'n')];
+  $('#bfoot').textContent=cpu?'컴퓨터는 남은 후보를 가장 많이 줄일 수 있는 수를 골라요.':G.mode==='team'?`청팀 ${R.filter(r=>r.t==='a').length}번 · 백팀 ${R.filter(r=>r.t==='b').length}번 던짐 · 힌트 청팀 ${G.hints.a}개, 백팀 ${G.hints.b}개`:`최고 기록 (${n}자리${G.z?'':', 0 없이'}): ${bk?bk+'번 만에':'아직 없음'}`}
+
+function renderPlay(){
+  const sec=G.phase==='secret',n=G.n;
+  $('#who').innerHTML=sec?'비밀 숫자 정하기':G.over?'경기 끝':G.mode==='team'?`<span class="pill t${G.turn}">${TEAM[G.turn]}</span> 던질 차례`:'이번에 던질 숫자';
+  $('#slots').innerHTML=Array.from({length:n},(_,i)=>{const d=G.cur[i];const c=d?(sec?'●':d):(!sec&&G.rev[i]&&!G.over?`<span class="rv">${G.rev[i]}</span>`:'');return`<span class="slot${i===G.cur.length&&!G.over?' cur':''}">${c}</span>`}).join('');
+  const ms=$('#msg');ms.textContent=G.msg;ms.className='msg'+(G.mt?' '+G.mt:'');
+  $('#pad').innerHTML=[...'1234567890'].map(d=>{const off=G.over||(d==='0'&&!G.z)||G.cur.includes(d);const mm=sec?0:G.memo[+d];return`<button class="key${mm?' m'+mm:''}" data-d="${d}"${off?' disabled':''} aria-label="${d}"><span>${d}</span></button>`}).join('');
+  $('#bGo').textContent=G.over?'한 판 더':sec?'출제하기':'던지기!';
+  $('#bDel').disabled=G.over||!G.cur;
+  $('#memoWrap').hidden=sec;
+  $('#memo').innerHTML=[...DIG(G.z)].sort().map(d=>`<button class="mt m${G.memo[+d]}" data-m="${d}" aria-label="메모 ${d}">${d}</button>`).join('');
+  const hb=$('#bHint');hb.textContent=`힌트 ${G.hints[hk()]}`;hb.disabled=G.over||sec||G.hints[hk()]<=0;
+  $('#bGive').disabled=G.over||sec}
+
+function renderCpu(){
+  const box=$('#cpu');
+  if(G.phase==='ready'){box.innerHTML=`<div class="ready"><h2>이번엔 컴퓨터가 타자!</h2><p>종이에 <b>서로 다른 숫자 ${G.n}개</b>를 몰래 적어 주세요. ${G.z?'0도 쓸 수 있어요.':'0은 빼고 1~9만 써요.'}</p><p>컴퓨터가 숫자를 던지면 스트라이크와 볼이 몇 개인지 알려 주면 돼요.</p><button class="go" data-act="cpuStart">다 적었어요</button></div>`;return}
+  const st=(k,l)=>`<div class="step ${k}"><span>${l}</span><div><button data-act="dec" data-k="${k}" aria-label="${l} 빼기">−</button><output>${G['c'+k]}</output><button data-act="inc" data-k="${k}" aria-label="${l} 더하기">+</button></div></div>`;
+  box.innerHTML=`<p class="who">컴퓨터의 추측</p><div class="slots">${Array.from({length:G.n},(_,i)=>`<span class="slot">${G.cg?G.cg[i]:'?'}</span>`).join('')}</div><p class="msg${G.mt?' '+G.mt:''}" aria-live="polite">${G.msg}</p>${G.over?'':`<div class="steps">${st('s','스트라이크')}${st('b','볼')}</div>`}<div class="act"><button class="del" data-act="undo"${G.rows.length?'':' disabled'}>되돌리기</button><button class="go" data-act="${G.over?'again':'send'}"${!G.over&&!G.cg?' disabled':''}>${G.over?'한 판 더':'판정 알려주기'}</button></div><p class="note">판정을 잘못 알려 줬다면 되돌리기로 고칠 수 있어요.</p>`}
+
+function cpuNext(){
+  const C=cands();
+  if(!C.length){G.cg='';say('앞의 판정 중에 잘못된 것이 있어요. 되돌리기로 고쳐 주세요.',1);render();return}
+  G.cg='';say('컴퓨터가 생각하는 중…');render();
+  setTimeout(()=>{if(G.mode!=='cpu')return;G.cg=C.length===1?C[0]:pickGuess(C,G.n,G.z);say(C.length===1?'이제 알 것 같아요!':'판정을 알려 주세요.');render()},380)}
+function cpuSend(){
+  const{cs:s,cb:b,n}=G;
+  if(s+b>n||(s===n-1&&b===1)){say('그런 판정은 나올 수 없어요. 다시 세어 보세요.',1);render();return}
+  G.rows.push({g:G.cg,s,b});fresh=G.rows.length-1;G.cs=G.cb=0;
+  if(s===n){G.secret=G.cg;finish('cpu');return}
+  cpuNext()}
+
+function render(){
+  document.querySelectorAll('#modes button').forEach(b=>{b.classList.toggle('on',b.dataset.mode===G.mode);if(!b.classList.contains('arm'))b.textContent=MODE[b.dataset.mode]});
+  renderBoard();
+  const cpu=G.mode==='cpu';$('#play').hidden=cpu;$('#cpu').hidden=!cpu;
+  cpu?renderCpu():renderPlay()}
+
+function showResult(){
+  if(!G.over)return;
+  const n=G.rows.length,w=G.result,last=G.rows[n-1];let t,s,k=false;
+  if(w==='win'){if(G.mode==='team'){t=TEAM[last.t]+' 홈런!';s=`${n}번째 타석에서 ${TEAM[last.t]}이 정답을 맞혔어요.`}else{t='홈런!';s=`${n}번 만에 맞혔어요.`+(G.newBest?' 새 최고 기록이에요!':'')}}
+  else if(w==='cpu'){t='컴퓨터 홈런!';s=`컴퓨터가 ${n}번 만에 맞혔어요. 다음엔 컴퓨터를 더 오래 버티게 해 보세요.`}
+  else{k=true;t=G.mode==='team'?'무승부':'삼진 아웃';s=w==='give'?'정답을 공개했어요.':'기회를 모두 썼어요. 정답은 이거였어요.'}
+  $('#resC').className='card res'+(k?' k':'');$('#resT').textContent=t;$('#resS').textContent=s;
+  $('#resA').innerHTML=[...G.secret].map(d=>`<b>${d}</b>`).join('');
+  const f=document.querySelector('.fly');const c=f.cloneNode(true);f.replaceWith(c);
+  open('#mRes')}
+
+function open(id){closeModals();const m=$(id);m.hidden=false;const b=m.querySelector('.primary,button');b&&b.focus({preventScroll:true});m.querySelector('.card').scrollTop=0}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.hidden=true)}
+const anyOpen=()=>[...document.querySelectorAll('.modal')].some(m=>!m.hidden);
+function armed(btn,fn,label){if(btn.classList.contains('arm')){btn.classList.remove('arm');clearTimeout(btn._t);btn.textContent=btn._o;fn();return}btn._o=btn.textContent;btn.classList.add('arm');btn.textContent=label||'정말요?';btn._t=setTimeout(()=>{btn.classList.remove('arm');btn.textContent=btn._o},2600)}
+
+let T=null;
+function renderSet(){
+  const seg=(id,opts,key)=>{$(id).innerHTML=opts.map(([v,l])=>`<button data-sk="${key}" data-sv="${v}" class="${String(T[key])===String(v)?'on':''}">${l}</button>`).join('')};
+  seg('#sN',[[3,'3자리'],[4,'4자리']],'n');
+  seg('#sZ',[[true,'0 포함 (0~9)'],[false,'0 빼기 (1~9)']],'z');
+  seg('#sL',[['normal',`기본 ${BASE[T.n]}번`],['easy',`넉넉하게 ${BASE[T.n]+4}번`],['free','무제한']],'lim')}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');
+  if(!t){if(e.target.classList.contains('modal'))closeModals();return}
+  if(t.dataset.close!==undefined){closeModals();return}
+  if(t.dataset.mode){const m=t.dataset.mode;if(m===G.mode&&!t.classList.contains('arm'))return;if(G.rows.length&&!G.over)armed(t,()=>newGame(m),'새로 시작?');else newGame(m);return}
+  if(t.dataset.d){press(t.dataset.d);return}
+  if(t.dataset.m){const d=+t.dataset.m;G.memo[d]=(G.memo[d]+1)%3;render();return}
+  if(t.dataset.sk){const k=t.dataset.sk,v=t.dataset.sv;T[k]=k==='n'?+v:k==='z'?v==='true':v;renderSet();return}
+  const a=t.dataset.act;
+  if(a==='cpuStart'){G.phase='cpu';G.cg=randCode(G.n,G.z);say('첫 공이에요! 판정을 알려 주세요.');render();return}
+  if(a==='inc'||a==='dec'){const k='c'+t.dataset.k;G[k]=Math.max(0,Math.min(G.n,G[k]+(a==='inc'?1:-1)));say('');render();return}
+  if(a==='send'){if(G.cg)cpuSend();return}
+  if(a==='again'){newGame();return}
+  if(a==='undo'){const r=G.rows.pop();if(!r)return;G.over=false;G.result='';G.cg=r.g;G.cs=r.s;G.cb=r.b;say('마지막 판정을 취소했어요. 다시 알려 주세요.');closeModals();render();return}
+  if(a==='hint'){useHint(t.dataset.h);return}
+  switch(t.id){
+    case'bDel':del();break;
+    case'bGo':pitch();break;
+    case'bNew':if(G.rows.length&&!G.over)armed(t,()=>newGame());else newGame();break;
+    case'bGive':armed(t,()=>finish('give'),'정말 볼까요?');break;
+    case'bHint':{const k=hk();$('#hT').textContent=(G.mode==='team'?TEAM[k]+' ':'')+`힌트 (${G.hints[k]}개 남음)`;$('#hL').innerHTML=HINTS.map(([id,ti,d])=>`<button data-act="hint" data-h="${id}"${hintOk(id)?'':' disabled'}><b>${ti}</b><span>${d}</span></button>`).join('');open('#mHint');break}
+    case'bRule':open('#mRule');break;
+    case'bSet':T={...SET};renderSet();open('#mSet');break;
+    case'sOk':SET={...T};save();newGame();break;
+    case'resAgain':newGame();break;
+  }});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModals();return}
+  if(anyOpen()||e.ctrlKey||e.metaKey||e.altKey||G.mode==='cpu')return;
+  if(/^[0-9]$/.test(e.key)){press(e.key);e.preventDefault()}
+  else if(e.key==='Backspace'){del();e.preventDefault()}
+  else if(e.key==='Enter'){pitch();e.preventDefault()}});
+
+window.__nb={get G(){return G},newGame,pickGuess,codes,judge,cands};
+const H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(()=>({G}));
+const start=d=>{if(d&&d.G&&Array.isArray(d.G.rows)){G=d.G;render();if(G.mode==='cpu'&&G.phase==='cpu'&&!G.cg&&!G.over)cpuNext()}else newGame('solo')};
+H&&H.ready?H.ready(start):start((H&&H.data)||{});
+}
+</script>
+
+<script src="../js/backlink.js"></script>
+</body></html>

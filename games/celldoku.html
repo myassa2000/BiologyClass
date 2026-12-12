@@ -1,0 +1,414 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>세포도쿠</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a cute logic puzzle app for biology students, in the style of the pastel hamster sudoku apps
+   IDEA a cell under the microscope laid out as a sudoku tray: each coloured box is one cell, each piece a smiling organelle
+   PICTURE the board itself, pastel boxes filled with hand-drawn organelle characters, base-pair bonds and transport arrows between cells
+   COLOUR warm cream ground, teal brand band, six pastel cell tints, coral for mistakes
+   TYPE Jua display + Noto Sans KR text
+   LAYOUT laptop: board left, rule card + organelle palette + tools right; phone: header, short rule, board, palette, tools */
+:root{color-scheme:light;--bg:#fbf0de;--card:#fffaf1;--ink:#3b2f2a;--mute:#86766b;--teal:#2fb3a0;--teal2:#23917f;--coral:#f0625a;--line:#ead9bf;--sel:#ff9f1c}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:'Jua',sans-serif;font-weight:400;margin:0;line-height:1.1}
+.top{display:flex;align-items:center;gap:12px;padding-block:14px 8px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo svg{width:40px;height:40px}
+.logo h1{font-size:clamp(28px,3vw,36px);color:var(--teal2)}
+.stat{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:var(--card);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.pill b{font-family:'Jua';font-weight:400;font-size:18px;color:var(--teal2)}
+.ib{border:0;background:var(--teal);color:#fff;border-radius:12px;padding:8px 14px;font-weight:700;font-size:15px;box-shadow:0 3px 0 var(--teal2)}
+.ib.w{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.game{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:clamp(16px,3vw,36px);align-items:start;padding-block:8px 32px}
+.bwrap{position:relative;width:min(100%,calc(100svh - 120px),640px);margin:0 auto}
+.board{position:relative;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--g,6px);padding:var(--g,6px);background:#f3e2c4;border-radius:22px;box-shadow:0 6px 0 #e4cda6}
+.cell{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:var(--bx);padding:0;display:grid;place-items:center;transition:transform .08s}
+.cell.giv{box-shadow:inset 0 0 0 3px rgba(90,60,30,.18)}
+.cell.giv::before{content:'';position:absolute;left:7%;top:7%;width:16%;height:16%;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 3px #6b4a2e}
+.cell.emp::after{content:'';position:absolute;inset:24%;border:3px dashed rgba(255,255,255,.75);border-radius:50%}
+.cell.emp.sel::after{border-color:var(--sel)}
+.cell.hl{box-shadow:inset 0 0 0 999px rgba(255,255,255,.26)}
+.cell.same{box-shadow:inset 0 0 0 4px rgba(255,255,255,.95)}
+.cell.sel{box-shadow:inset 0 0 0 4px var(--sel),0 0 0 2px #fff;z-index:2}
+.cell.bad{box-shadow:inset 0 0 0 4px var(--coral)}
+.cell.bad .spr{animation:wob .4s}
+.cell .spr{width:84%;height:84%}
+.cell.pop .spr{animation:pop .28s}
+@keyframes pop{from{transform:scale(.4)}}
+@keyframes wob{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
+.memo{position:absolute;inset:6%;display:grid;grid-template-columns:repeat(var(--mc,2),1fr);gap:1px}
+.memo svg{width:100%;height:100%;opacity:.85}
+.mk{position:absolute;z-index:3;transform:translate(-50%,-50%);pointer-events:none;display:grid;place-items:center}
+.mk.pr{width:30px;height:16px;border-radius:8px;background:#fff;border:2px solid #7c6a5c}
+.mk.pr.v{width:16px;height:30px}
+.mk.pr i{display:block;background:#7c6a5c;border-radius:2px}
+.mk.pr.h{flex-direction:column}
+.mk.ar{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid #7c6a5c}
+.mk.ar svg{width:16px;height:16px}
+.mk.bad{border-color:var(--coral);background:#ffe3e0}
+.side{display:flex;flex-direction:column;gap:14px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px}
+.rule h2{font-size:22px;color:var(--teal2);margin-bottom:6px}
+.rule ul{margin:0;padding-left:1.1em}
+.rule li{margin:2px 0}
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:8px;font-weight:700;font-size:14px}
+.legend svg{width:30px;height:30px}
+.pal{display:grid;grid-template-columns:repeat(var(--pc,3),minmax(0,1fr));gap:8px}
+.pb{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:8px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line)}
+.pb svg{width:clamp(40px,5vw,54px);height:clamp(40px,5vw,54px)}
+.pb span{font-weight:700;font-size:13px;line-height:1.2;text-align:center;word-break:keep-all}
+.pb small{font-family:'Jua';color:var(--mute);font-size:13px}
+.pb.done{opacity:.4}
+.pb.cur{border-color:var(--teal);background:#e6f7f3}
+.pb:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tb{border:0;border-radius:14px;background:var(--card);border:2px solid var(--line);padding:8px 4px;font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line)}
+.tb svg{width:24px;height:24px}
+.tb.on{background:var(--teal);color:#fff;border-color:var(--teal2)}
+.tb:disabled{opacity:.4}
+.guide{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 14px}
+.steps{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+.steps span{font-weight:700;font-size:13px;padding:3px 10px;border-radius:999px;background:#f3e7d3;color:var(--mute)}
+.steps span.on{background:var(--sel);color:#fff}
+.steps i{font-style:normal;color:var(--mute);font-weight:700}
+.guide p{margin:0;font-size:15px}
+.guide.memoing{background:#f1ebff;border-color:#c9b6f5}
+.guide.memoing .steps span.on{background:#8b6be0}
+.guide.nudge{animation:nudge .5s}
+@keyframes nudge{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.pal.memoing .pb{border-style:dashed;border-color:#b49cf0;background:#faf7ff}
+.pal.memoing .pb small::before{content:'후보 · '}
+.how{display:flex;align-items:flex-start;justify-content:center;gap:4px;background:#fff4d6;border-radius:16px;padding:12px 8px;margin:6px 0}
+.how .st{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1 1 0;max-width:116px;text-align:center;font-size:13px;font-weight:700;line-height:1.35;word-break:keep-all}
+.how .ar{align-self:center;margin-top:-30px;font-weight:900;color:var(--mute)}
+.how .no{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sel);color:#fff;font-size:12px;margin-right:3px}
+.how.mm .no{background:#8b6be0}
+.mock{position:relative;width:62px;height:62px;border-radius:14px;background:#5fcfb8;display:grid;place-items:center}
+.mock.e::after{content:'';position:absolute;inset:24%;border:3px dashed rgba(255,255,255,.8);border-radius:50%}
+.mock.s{box-shadow:inset 0 0 0 4px var(--sel)}
+.mock.s.e::after{border-color:var(--sel)}
+.mock>svg{width:84%;height:84%}
+.mock.b{background:var(--card);border:2px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.mock.b>svg{width:70%;height:70%}
+.mock.t{background:var(--teal);width:auto;height:auto;padding:6px 10px;color:#fff;font-size:13px;border-radius:12px}
+.mm .mock.b{border-style:dashed;border-color:#b49cf0;background:#faf7ff}
+.tip{background:#e6f7f3;border-radius:12px;padding:8px 12px;font-size:14px;margin-top:6px}
+.info{background:#fff4d6;border-radius:14px;padding:10px 14px;font-size:15px;min-height:3.2em}
+.info b{color:var(--teal2)}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(60,40,20,.45)}
+.mc{width:min(640px,100%);max-height:calc(100svh - 32px);overflow:auto;background:var(--card);border-radius:22px;padding:22px clamp(16px,3vw,28px);box-shadow:0 8px 0 #e4cda6}
+.mc h2{font-size:28px;color:var(--teal2);margin-bottom:8px}
+.mc h3{font-size:20px;margin:14px 0 6px}
+.row2{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.lvgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.lv{border:2px solid var(--line);background:#fff;border-radius:12px;padding:6px 0 4px;font-family:'Jua';font-size:18px;display:flex;flex-direction:column;align-items:center;line-height:1}
+.lv small{font-size:11px;color:#f5a623;letter-spacing:-1px;min-height:12px}
+.lv.cur{border-color:var(--teal);background:#e6f7f3}
+.lv.clr{background:#fff7e6}
+.chh{display:flex;align-items:baseline;gap:8px;justify-content:space-between}
+.chh span{color:var(--mute);font-size:14px}
+.win{text-align:center}
+.win .stars{font-size:46px;letter-spacing:6px;color:#f5a623}
+.win .stars i{font-style:normal;color:#e6d6bd}
+.win .wspr{display:flex;justify-content:center;gap:4px;margin:6px 0}
+.win .wspr svg{width:54px;height:54px;animation:pop .4s both}
+.fact{background:#e6f7f3;border-radius:14px;padding:10px 14px;text-align:left;margin-top:10px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-weight:700;font-size:15px;z-index:30;max-width:calc(100% - 32px);text-align:center}
+@media(prefers-reduced-motion:reduce){.cell .spr,.win .wspr svg{animation:none!important}}
+@media(max-width:860px){#guide{order:1}#pal{order:2}.tools{order:3}#info{order:4}#rule{order:5}.game{grid-template-columns:minmax(0,1fr)}.bwrap{width:min(100%,560px)}.side{max-width:560px;width:100%;margin:0 auto}.rule ul{font-size:15px}}
+@media(max-width:600px){.top{gap:8px}.logo h1{font-size:26px}.stat{order:3;width:100%}.board{border-radius:16px}.cell{border-radius:10px}.mk.pr{width:22px;height:12px}.mk.pr.v{width:12px;height:22px}.mk.ar{width:20px;height:20px}.mk.ar svg{width:12px;height:12px}.tb{font-size:13px}}
+</style>
+</head><body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<g id="fc"><ellipse cx="-9" cy="0" rx="3.6" ry="4.4" fill="#3b2a24"/><ellipse cx="9" cy="0" rx="3.6" ry="4.4" fill="#3b2a24"/><circle cx="-7.8" cy="-1.6" r="1.3" fill="#fff"/><circle cx="10.2" cy="-1.6" r="1.3" fill="#fff"/><ellipse cx="-15" cy="6" rx="4" ry="2.4" fill="#ff8fa3" opacity=".7"/><ellipse cx="15" cy="6" rx="4" ry="2.4" fill="#ff8fa3" opacity=".7"/><path d="M-4 5 Q0 9 4 5" fill="none" stroke="#3b2a24" stroke-width="2" stroke-linecap="round"/></g>
+<symbol id="s-nuc" viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="#c3aaf7" stroke="#7e5bd6" stroke-width="4"/><circle cx="66" cy="36" r="10" fill="#8f6be0" opacity=".55"/><g fill="#7e5bd6"><circle cx="22" cy="40" r="2.6"/><circle cx="30" cy="80" r="2.6"/><circle cx="78" cy="70" r="2.6"/><circle cx="50" cy="16" r="2.6"/></g><use href="#fc" x="46" y="58"/></symbol>
+<symbol id="s-mit" viewBox="0 0 100 100"><g transform="rotate(-18 50 52)"><ellipse cx="50" cy="52" rx="44" ry="28" fill="#ffb066" stroke="#e5731d" stroke-width="4"/><ellipse cx="50" cy="52" rx="36" ry="20" fill="#ffd9a8"/><path d="M15 52 C19 52 19 36 24 36 S28 68 33 68 S38 36 43 36 S48 68 53 68 S58 36 63 36 S68 68 73 68 S78 52 85 52" fill="none" stroke="#f0a35a" stroke-width="4" stroke-linecap="round"/></g><circle cx="50" cy="50" r="15" fill="#ffd9a8"/><use href="#fc" x="50" y="50"/></symbol>
+<symbol id="s-chl" viewBox="0 0 100 100"><ellipse cx="50" cy="52" rx="43" ry="30" fill="#7fd98a" stroke="#2f9e44" stroke-width="4"/><g fill="#2f9e44"><rect x="14" y="44" width="14" height="5" rx="2.5"/><rect x="14" y="51" width="14" height="5" rx="2.5"/><rect x="14" y="58" width="14" height="5" rx="2.5"/><rect x="72" y="44" width="14" height="5" rx="2.5"/><rect x="72" y="51" width="14" height="5" rx="2.5"/><rect x="72" y="58" width="14" height="5" rx="2.5"/><rect x="43" y="68" width="14" height="5" rx="2.5"/><rect x="43" y="75" width="14" height="4" rx="2"/></g><use href="#fc" x="50" y="48"/></symbol>
+<symbol id="s-rib" viewBox="0 0 100 100"><ellipse cx="50" cy="34" rx="26" ry="17" fill="#e8a5c9" stroke="#b5598b" stroke-width="4"/><ellipse cx="50" cy="64" rx="38" ry="25" fill="#f3c0dc" stroke="#b5598b" stroke-width="4"/><use href="#fc" x="50" y="66"/></symbol>
+<symbol id="s-gol" viewBox="0 0 100 100"><g fill="none" stroke-linecap="round"><path d="M18 26 Q50 12 82 26" stroke="#1c7ed6" stroke-width="13"/><path d="M18 26 Q50 12 82 26" stroke="#8cc8ff" stroke-width="7"/><path d="M12 46 Q50 30 88 46" stroke="#1c7ed6" stroke-width="14"/><path d="M12 46 Q50 30 88 46" stroke="#a5d4ff" stroke-width="8"/><path d="M12 68 Q50 52 88 68" stroke="#1c7ed6" stroke-width="14"/><path d="M12 68 Q50 52 88 68" stroke="#a5d4ff" stroke-width="8"/></g><circle cx="88" cy="84" r="7" fill="#a5d4ff" stroke="#1c7ed6" stroke-width="3"/><circle cx="12" cy="86" r="5" fill="#a5d4ff" stroke="#1c7ed6" stroke-width="3"/><use href="#fc" x="50" y="44" transform="translate(0 0)"/></symbol>
+<symbol id="s-vac" viewBox="0 0 100 100"><path d="M50 12 C78 12 90 34 88 54 C86 78 70 90 50 90 C26 90 12 76 12 54 C12 30 24 12 50 12Z" fill="#bfe3ff" stroke="#4dabf7" stroke-width="4"/><ellipse cx="34" cy="30" rx="9" ry="5" fill="#fff" opacity=".85" transform="rotate(-30 34 30)"/><use href="#fc" x="50" y="56"/></symbol>
+<symbol id="s-er" viewBox="0 0 100 100"><g fill="none" stroke-linecap="round"><path d="M14 34 q12 -16 24 0 t24 0 t24 0" stroke="#e0a100" stroke-width="15"/><path d="M14 34 q12 -16 24 0 t24 0 t24 0" stroke="#ffe27a" stroke-width="9"/><path d="M14 66 q12 -16 24 0 t24 0 t24 0" stroke="#e0a100" stroke-width="15"/><path d="M14 66 q12 -16 24 0 t24 0 t24 0" stroke="#ffe27a" stroke-width="9"/></g><g fill="#9775fa"><circle cx="20" cy="22" r="3.5"/><circle cx="44" cy="42" r="3.5"/><circle cx="68" cy="22" r="3.5"/><circle cx="86" cy="42" r="3.5"/><circle cx="20" cy="84" r="3.5"/><circle cx="56" cy="84" r="3.5"/><circle cx="84" cy="76" r="3.5"/></g><use href="#fc" x="50" y="52"/></symbol>
+<symbol id="s-ves" viewBox="0 0 100 100"><circle cx="50" cy="52" r="32" fill="#ffd0d0" stroke="#f06565" stroke-width="5" stroke-dasharray="3 3"/><circle cx="50" cy="52" r="26" fill="#ffe3e3"/><g fill="#f08c00"><circle cx="34" cy="40" r="4"/><circle cx="68" cy="42" r="3.5"/><circle cx="62" cy="72" r="4"/><circle cx="36" cy="70" r="3"/></g><use href="#fc" x="50" y="54"/></symbol>
+<symbol id="s-mem" viewBox="0 0 100 100"><rect x="8" y="36" width="84" height="32" rx="6" fill="#ffe6ef"/><g stroke="#c2255c" stroke-width="2.4"><path d="M16 30v18M30 30v18M44 30v18M58 30v18M72 30v18M86 30v18M16 56v18M30 56v18M44 56v18M58 56v18M72 56v18M86 56v18"/></g><g fill="#f783ac" stroke="#c2255c" stroke-width="2.5"><circle cx="16" cy="26" r="7"/><circle cx="30" cy="26" r="7"/><circle cx="44" cy="26" r="7"/><circle cx="58" cy="26" r="7"/><circle cx="72" cy="26" r="7"/><circle cx="86" cy="26" r="7"/><circle cx="16" cy="78" r="7"/><circle cx="30" cy="78" r="7"/><circle cx="44" cy="78" r="7"/><circle cx="58" cy="78" r="7"/><circle cx="72" cy="78" r="7"/><circle cx="86" cy="78" r="7"/></g><rect x="30" y="41" width="40" height="22" rx="11" fill="#ffe6ef"/><use href="#fc" x="50" y="50" transform="translate(0 0)"/></symbol>
+<symbol id="s-A" viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="78" rx="22" fill="#ff8a8a" stroke="#e03131" stroke-width="4"/><text x="50" y="76" text-anchor="middle" font-family="Jua,sans-serif" font-size="46" fill="#fff" stroke="#c92a2a" stroke-width="2" paint-order="stroke">A</text><use href="#fc" x="50" y="32" transform="translate(0 0)"/></symbol>
+<symbol id="s-T" viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="78" rx="22" fill="#ffd95a" stroke="#e0a100" stroke-width="4"/><text x="50" y="76" text-anchor="middle" font-family="Jua,sans-serif" font-size="46" fill="#fff" stroke="#c48c00" stroke-width="2" paint-order="stroke">T</text><use href="#fc" x="50" y="32"/></symbol>
+<symbol id="s-G" viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="78" rx="22" fill="#7bd88a" stroke="#2f9e44" stroke-width="4"/><text x="50" y="76" text-anchor="middle" font-family="Jua,sans-serif" font-size="46" fill="#fff" stroke="#2b8a3e" stroke-width="2" paint-order="stroke">G</text><use href="#fc" x="50" y="32"/></symbol>
+<symbol id="s-C" viewBox="0 0 100 100"><rect x="10" y="12" width="80" height="78" rx="22" fill="#74c0fc" stroke="#1c7ed6" stroke-width="4"/><text x="50" y="76" text-anchor="middle" font-family="Jua,sans-serif" font-size="46" fill="#fff" stroke="#1864ab" stroke-width="2" paint-order="stroke">C</text><use href="#fc" x="50" y="32"/></symbol>
+</defs></svg>
+
+<header class="gut"><div class="wrap top">
+  <div class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-mit"/></svg><h1>세포도쿠</h1></div>
+  <div class="stat"><span class="pill">레벨 <b id="hLv">1</b></span><span class="pill" id="hCh"></span><span class="pill">남은 칸 <b id="hLeft">0</b></span><span class="pill">⏱ <b id="hTime">0:00</b></span></div>
+  <button class="ib w" id="bLevels">레벨 선택</button><button class="ib" id="bRules">규칙</button>
+</div></header>
+
+<main class="gut"><div class="wrap game">
+  <div class="bwrap"><div class="board" id="board"></div></div>
+  <div class="side">
+    <section class="rule" id="rule"></section>
+    <div class="guide" id="guide" aria-live="polite"></div>
+    <div class="pal" id="pal"></div>
+    <div class="tools">
+      <button class="tb" id="tMemo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/></svg>메모</button>
+      <button class="tb" id="tErase"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 20h10M5 14l7-9 7 5-6 8H8z"/></svg>지우기</button>
+      <button class="tb" id="tUndo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>되돌리기</button>
+      <button class="tb" id="tHint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/></svg><span id="hintN">힌트 3</span></button>
+    </div>
+    <p class="info" id="info"></p>
+  </div>
+</div></main>
+
+<div class="modal" id="mLv" hidden><div class="mc"><h2>레벨 선택</h2><div id="lvBody"></div><div class="row2"><button class="ib w" data-close>닫기</button></div></div></div>
+<div class="modal" id="mRule" hidden><div class="mc" id="ruleBody"></div></div>
+<div class="modal" id="mWin" hidden><div class="mc win" id="winBody"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const ITEMS={
+  nuc:['핵','유전 물질(DNA)이 들어 있어 세포의 생명 활동을 조절해요.'],
+  mit:['미토콘드리아','세포 호흡으로 생명 활동에 필요한 에너지(ATP)를 만들어요.'],
+  chl:['엽록체','빛에너지로 광합성을 해서 포도당을 만들어요. 식물 세포에 있어요.'],
+  rib:['리보솜','유전 정보에 따라 아미노산을 연결해 단백질을 합성해요.'],
+  gol:['골지체','단백질을 가공하고 포장해서 분비 소포에 담아 보내요.'],
+  vac:['액포','물, 양분, 노폐물을 저장해요. 성숙한 식물 세포에서 아주 커요.'],
+  er:['소포체','리보솜에서 만든 단백질을 받아 골지체 쪽으로 운반해요.'],
+  ves:['소포','막으로 싸인 작은 주머니로, 단백질을 담아 옮겨요.'],
+  mem:['세포막','세포를 둘러싸고 물질 출입을 조절해요. 분비 소포가 합쳐지면 단백질이 밖으로 나가요.'],
+  A:['A 아데닌','타이민(T)과 2개의 수소 결합으로 짝을 지어요.'],
+  T:['T 타이민','아데닌(A)과 2개의 수소 결합으로 짝을 지어요.'],
+  G:['G 구아닌','사이토신(C)과 3개의 수소 결합으로 짝을 지어요.'],
+  C:['C 사이토신','구아닌(G)과 3개의 수소 결합으로 짝을 지어요.']};
+const SETS={org4:['nuc','mit','chl','rib'],dna:['A','T','G','C'],org6:['nuc','mit','chl','rib','gol','vac'],path:['nuc','rib','er','gol','ves','mem']};
+const CH=[
+  {name:'세포 소기관 입문',from:1,to:20,n:4,set:'org4',v:'',ex:[2,0],md:0},
+  {name:'DNA 염기쌍',from:21,to:45,n:4,set:'dna',v:'pair',ex:[3,0],md:[.95,.55]},
+  {name:'세포 소기관 마스터',from:46,to:85,n:6,set:'org6',v:'',ex:[4,0],md:0},
+  {name:'단백질 이동 경로',from:86,to:125,n:6,set:'path',v:'arrow',ex:[3,0],md:[.6,.35]},
+  {name:'최종 시험',from:126,to:150,n:6,set:'path',v:'arrow',ex:[0,0],md:[.32,.22]}];
+const MAXLV=150;
+const BOX=['#ff9e96','#5fcfb8','#ffd257','#8ea6f7','#c59cf2','#ffad66'];
+const FACTS=['미토콘드리아와 엽록체는 자신만의 DNA와 리보솜을 가지고 있어요.','사람 몸의 세포는 약 37조 개라고 알려져 있어요.','DNA에서 A의 양은 T와, G의 양은 C와 같아요. 이것을 샤가프 법칙이라고 해요.','리보솜은 막으로 싸여 있지 않은 세포 소기관이에요.','동물 세포에는 엽록체와 세포벽이 없어요.','골지체는 이탈리아 과학자 카밀로 골지의 이름에서 따왔어요.','분비 단백질은 리보솜 → 소포체 → 골지체 → 소포 → 세포막 순서로 이동해요.','G–C 쌍은 수소 결합이 3개라서 A–T 쌍보다 더 단단히 붙어 있어요.'];
+const $=s=>document.querySelector(s);
+
+/* ---------- puzzle engine ---------- */
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const geo={};
+function G_(n){if(geo[n])return geo[n];const br=2,bc=n/2,units=[],peers=[],box=[];
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)box.push(Math.floor(r/br)*(n/bc)+Math.floor(c/bc));
+  for(let r=0;r<n;r++)units.push([...Array(n)].map((_,c)=>r*n+c));
+  for(let c=0;c<n;c++)units.push([...Array(n)].map((_,r)=>r*n+c));
+  for(let b=0;b<n;b++)units.push(box.map((x,i)=>x===b?i:-1).filter(i=>i>=0));
+  for(let i=0;i<n*n;i++){const s=new Set();units.forEach(u=>{if(u.includes(i))u.forEach(j=>j!==i&&s.add(j))});peers.push([...s])}
+  return geo[n]={n,box,units,peers}}
+const bitc=x=>{let c=0;while(x){x&=x-1;c++}return c};
+const lowb=x=>x&-x;
+const hib=x=>{let b=1;while(x>1){x>>=1;b<<=1}return b};
+const idx=b=>31-Math.clz32(b);
+const COMP=m=>((m&1)<<1)|((m&2)>>1)|((m&4)<<1)|((m&8)>>1); // A<->T, G<->C
+function propagate(c,P){
+  const g=G_(P.n),full=(1<<P.n)-1;let ch=true;
+  while(ch){ch=false;
+    for(let i=0;i<c.length;i++){if(!c[i])return false;if(bitc(c[i])===1){for(const p of g.peers[i])if(c[p]&c[i]){c[p]&=~c[i];if(!c[p])return false;ch=true}}}
+    for(const u of g.units){for(let v=1;v<=full;v<<=1){let cnt=0,last=-1;for(const i of u)if(c[i]&v){cnt++;last=i}if(!cnt)return false;if(cnt===1&&c[last]!==v){c[last]=v;ch=true}}}
+    for(const m of P.marks){const a=m.a,b=m.b,oa=c[a],ob=c[b];
+      if(m.t==='p2'||m.t==='p3'){const mask=m.t==='p2'?3:12;c[a]&=mask&COMP(c[b]);c[b]&=mask&COMP(c[a])}
+      else{c[a]&=hib(c[b])-1;c[b]&=~((lowb(c[a])<<1)-1)}
+      if(!c[a]||!c[b])return false;if(c[a]!==oa||c[b]!==ob)ch=true}}
+  return true}
+function initC(P,vals){const full=(1<<P.n)-1;return vals.map(v=>v>=0?1<<v:full)}
+function logicSolves(P,vals){const c=initC(P,vals);return propagate(c,P)&&c.every(x=>bitc(x)===1)}
+function countSol(P,c,lim){if(!propagate(c,P))return 0;let bi=-1,bc=99;for(let i=0;i<c.length;i++){const k=bitc(c[i]);if(k>1&&k<bc){bc=k;bi=i}}if(bi<0)return 1;let tot=0;for(let m=c[bi];m;m&=m-1){const d=c.slice();d[bi]=lowb(m);tot+=countSol(P,d,lim-tot);if(tot>=lim)break}return tot}
+function chOf(lv){return CH.find(c=>lv>=c.from&&lv<=c.to)}
+function makeLevel(lv){
+  const ch=chOf(lv),n=ch.n,R=rng(lv*9973+17),g=G_(n),t=(lv-ch.from)/Math.max(1,ch.to-ch.from);
+  const fill=()=>{const v=Array(n*n).fill(-1);const go=i=>{if(i===n*n)return true;const used=new Set(g.peers[i].map(p=>v[p]));const opts=[...Array(n).keys()].filter(k=>!used.has(k));for(let k=opts.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[opts[k],opts[j]]=[opts[j],opts[k]]}for(const o of opts){v[i]=o;if(go(i+1))return true}v[i]=-1;return false};go(0);return v};
+  const compAdj=v=>{let k=0;for(let i=0;i<n*n;i++){if(i%n<n-1&&(v[i]^1)===v[i+1])k++;if(i+n<n*n&&(v[i]^1)===v[i+n])k++}return k};
+  let sol=fill();if(ch.v==='pair')for(let k=0;k<30&&compAdj(sol)<6;k++)sol=fill();const marks=[];
+  if(ch.v){const p=ch.md[0]+(ch.md[1]-ch.md[0])*t;
+    for(let r=0;r<n;r++)for(let c=0;c<n;c++)for(const[dr,dc]of[[0,1],[1,0]]){const r2=r+dr,c2=c+dc;if(r2>=n||c2>=n)continue;const a=r*n+c,b=r2*n+c2;
+      if(ch.v==='pair'){const x=sol[a],y=sol[b];if((x^1)===y&&R()<p)marks.push({a,b,t:x<2?'p2':'p3'})}
+      else if(R()<p){marks.push(sol[a]<sol[b]?{a,b,t:'ar'}:{a:b,b:a,t:'ar'})}}}
+  if(ch.v==='pair'&&marks.length<4){for(let a=0;a<n*n&&marks.length<4;a++)for(const b of[a+1,a+n]){if(b>=n*n||(b===a+1&&b%n===0))continue;const x=sol[a],y=sol[b];if((x^1)===y&&!marks.some(m=>m.a===a&&m.b===b))marks.push({a,b,t:x<2?'p2':'p3'})}}
+  const P={lv,ch,n,set:SETS[ch.set],sol,marks};
+  let vals=sol.slice();const order=[...Array(n*n).keys()];for(let k=order.length-1;k>0;k--){const j=Math.floor(R()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
+  for(const i of order){const keep=vals[i];vals[i]=-1;if(!logicSolves(P,vals))vals[i]=keep}
+  const removed=order.filter(i=>vals[i]<0);let extra=Math.round(ch.ex[0]*(1-t)+ch.ex[1]*t);
+  for(const i of removed){if(extra<=0)break;if(R()<.5){vals[i]=sol[i];extra--}}
+  P.giv=vals.map(v=>v>=0);return P}
+
+/* ---------- state ---------- */
+const KEY='cell-doku-v2';
+let REC={stars:{},lv:1,saves:{}};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)REC=Object.assign(REC,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(REC))}catch(e){}};
+let P=null,S=null,pop=-1,toastT=0;
+function startLevel(lv,resume){
+  P=makeLevel(lv);REC.lv=lv;
+  const sv=resume||REC.saves[lv];
+  S=sv&&sv.val&&sv.val.length===P.n*P.n?sv:{val:P.sol.map((v,i)=>P.giv[i]?v:-1),memo:Array(P.n*P.n).fill(0),sel:-1,memoMode:false,hints:3,used:0,undo:[],time:0,done:false};
+  S.cur=S.cur??-1;save();closeModals();render();info()}
+function persist(){if(!S.done){REC.saves={[P.lv]:S}}else delete REC.saves[P.lv];save()}
+const nm=k=>ITEMS[P.set[k]][0];
+const use=(k,cls='')=>`<svg class="${cls}" viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${P.set[k]}"/></svg>`;
+
+function conflicts(){const n=P.n,g=G_(n),bad=new Set();
+  for(const u of g.units){const seen={};for(const i of u){const v=S.val[i];if(v<0)continue;(seen[v]=seen[v]||[]).push(i)}for(const k in seen)if(seen[k].length>1)seen[k].forEach(i=>bad.add(i))}
+  const bm=new Set();P.marks.forEach((m,k)=>{const x=S.val[m.a],y=S.val[m.b];if(x<0||y<0)return;const ok=m.t==='ar'?x<y:(m.t==='p2'?x<2:x>=2)&&(x^1)===y;if(!ok){bm.add(k);bad.add(m.a);bad.add(m.b)}});
+  return{bad,bm}}
+
+function render(){
+  const n=P.n,g=G_(n),{bad,bm}=conflicts(),sel=S.sel,sv=sel>=0?S.val[sel]:-1;
+  const b=$('#board');b.style.setProperty('--n',n);b.style.setProperty('--g',n===4?'7px':'5px');const bc=n/2,sp=n===4?'7px':'6px';
+  const tc=[],tr=[];for(let k=0;k<n;k++){tc.push('minmax(0,1fr)');tr.push('auto');if(k<n-1&&(k+1)%bc===0)tc.push(sp);if(k<n-1&&(k+1)%2===0)tr.push(sp)}b.style.gridTemplateColumns=tc.join(' ');b.style.gridTemplateRows=tr.join(' ');
+  const sr=sel>=0?Math.floor(sel/n):-1,sc=sel>=0?sel%n:-1;
+  b.innerHTML=S.val.map((v,i)=>{const r=Math.floor(i/n),c=i%n;let cl='cell';if(P.giv[i])cl+=' giv';if(v<0&&!S.memo[i])cl+=' emp';
+    if(sel>=0&&(r===sr||c===sc||g.box[i]===g.box[sel]))cl+=' hl';if(sv>=0&&v===sv&&i!==sel)cl+=' same';if(i===sel)cl+=' sel';if(bad.has(i)&&!P.giv[i])cl+=' bad';if(i===pop)cl+=' pop';
+    let inner='';if(v>=0)inner=use(v,'spr');else if(S.memo[i]){inner=`<span class="memo" style="--mc:${n===4?2:3}">${[...Array(n).keys()].map(k=>S.memo[i]&(1<<k)?use(k):'<span></span>').join('')}</span>`}
+    return`<button class="${cl}" data-i="${i}" style="--bx:${BOX[g.box[i]]};grid-column:${c+1+Math.floor(c/(n/2))};grid-row:${r+1+Math.floor(r/2)}" aria-label="${r+1}행 ${c+1}열 ${v>=0?nm(v):'빈칸'}">${inner}</button>`}).join('')+P.marks.map((m,k)=>mkHTML(m,k,bm.has(k))).join('');
+  pop=-1;placeMarks();
+  $('#hLv').textContent=P.lv;$('#hLeft').textContent=S.val.filter(v=>v<0).length;$('#hCh').textContent=`${CH.indexOf(P.ch)+1}장 ${P.ch.name}`;
+  const cnt=[...Array(n).keys()].map(k=>S.val.filter(v=>v===k).length);
+  $('#pal').style.setProperty('--pc',n===4?4:3);
+  $('#pal').innerHTML=P.set.map((id,k)=>`<button class="pb${cnt[k]>=n?' done':''}${sv===k?' cur':''}" data-k="${k}">${use(k)}<span>${ITEMS[id][0]}</span><small>${k+1} · ${n-cnt[k]}개 남음</small></button>`).join('');
+  $('#pal').classList.toggle('memoing',S.memoMode);$('#tMemo').classList.toggle('on',S.memoMode);$('#tMemo').lastChild.textContent=S.memoMode?'메모 켜짐':'메모';guide();
+  $('#hintN').textContent=`힌트 ${S.hints}`;$('#tHint').disabled=S.done||S.hints<=0;$('#tUndo').disabled=!S.undo.length||S.done;
+  renderRule()}
+function mkHTML(m,k,bad){const n=P.n,ra=Math.floor(m.a/n),ca=m.a%n,rb=Math.floor(m.b/n),cb=m.b%n,hz=ra===rb;
+  if(m.t==='ar'){const dir=hz?(cb>ca?0:180):(rb>ra?90:270);return`<span class="mk ar${bad?' bad':''}" data-mk="${k}"><svg viewBox="0 0 16 16" style="transform:rotate(${dir}deg)"><path d="M3 8h9M8 4l4 4-4 4" fill="none" stroke="${bad?'#f0625a':'#7c6a5c'}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`}
+  const bars=m.t==='p2'?2:3;const bar=hz?'width:3px;height:70%':'height:3px;width:70%';
+  return`<span class="mk pr ${hz?'v':''}${bad?' bad':''}" data-mk="${k}" style="display:flex;flex-direction:${hz?'row':'column'};gap:2px;justify-content:center;align-items:center">${('<i style="'+bar+'"></i>').repeat(bars)}</span>`}
+function placeMarks(){const b=$('#board'),br=b.getBoundingClientRect();
+  b.querySelectorAll('.mk').forEach(el=>{const m=P.marks[+el.dataset.mk];const A=b.children[m.a].getBoundingClientRect(),B=b.children[m.b].getBoundingClientRect();
+    el.style.left=((A.left+A.right+B.left+B.right)/4-br.left)+'px';el.style.top=((A.top+A.bottom+B.top+B.bottom)/4-br.top)+'px'})}
+function renderRule(){
+  const n=P.n,ch=P.ch,lg=P.set.map((id,k)=>`${use(k)}`).join('');
+  let h=`<h2>${CH.indexOf(ch)+1}장 · ${ch.name}</h2><ul><li>가로줄, 세로줄, 같은 색 세포(${n===4?'2×2':'2×3'}) 안에 ${n}가지가 <b>하나씩</b> 들어가요.</li>`;
+  if(ch.v==='pair')h+=`<li><b>‖</b> 두 줄로 이어진 두 칸은 <b>A–T</b>(수소 결합 2개), <b>⫴</b> 세 줄은 <b>G–C</b>(수소 결합 3개) 짝이에요.</li>`;
+  if(ch.v==='arrow')h+=`<li>화살표는 단백질이 이동하는 방향이에요. 화살표 앞쪽 칸이 <b>더 나중 단계</b>예요.</li>`;
+  h+=`<li>왼쪽 위에 동그라미 표시가 있는 칸은 처음부터 주어진 <b>단서</b>예요. 점선 빈칸을 채워 보세요.</li></ul>`;
+  if(ch.v==='arrow')h+=`<div class="legend">${P.set.map((id,k)=>`${use(k)}<span>${ITEMS[id][0]}</span>`).join('<span>→</span>')}</div>`;
+  else if(ch.v==='pair')h+=`<div class="legend">${use(0)}${use(1)}<span>A = T</span><span style="width:12px"></span>${use(2)}${use(3)}<span>G ≡ C</span></div>`;
+  $('#rule').innerHTML=h}
+function guide(){const el=$('#guide'),i=S.sel,emp=i>=0&&!P.giv[i]&&S.val[i]<0,mine=i>=0&&!P.giv[i]&&S.val[i]>=0,nm=P.set[0]==='A'?'염기':'소기관',ob=nm==='염기'?'염기를':'소기관을';
+  el.classList.toggle('memoing',S.memoMode);
+  const st=(a,b)=>`<div class="steps"><span class="${a?'on':''}">① 칸 고르기</span><i>→</i><span class="${b?'on':''}">② ${S.memoMode?'후보 '+nm+' 누르기':nm+' 누르기'}</span></div>`;
+  let h;
+  if(S.done)h=`<p>완성했어요! 레벨 선택에서 다음 레벨에 도전해 보세요.</p>`;
+  else if(S.memoMode)h=emp?st(0,1)+`<p><b>메모 중</b>이에요. 이 칸에 들어갈 수 있는 ${ob} <b>모두</b> 눌러 작게 적어 두세요. 다시 누르면 그 후보만 지워져요. 답이 하나로 좁혀지면 <b>메모</b> 버튼을 눌러 끄고 넣으세요.</p>`
+    :st(1,0)+`<p><b>메모 중</b>이에요. 후보를 적어 둘 <b>점선 빈칸</b>을 먼저 눌러 주세요.</p>`;
+  else if(emp)h=st(0,1)+`<p>주황 테두리 칸이 골라졌어요. 이제 아래에서 넣을 ${ob} 누르면 <b>이 칸에 들어가요</b>.</p>`;
+  else if(mine)h=st(0,1)+`<p>내가 넣은 칸이에요. 다른 ${ob} 누르면 <b>바뀌고</b>, 같은 걸 한 번 더 누르면 <b>빠져요</b>.</p>`;
+  else if(i>=0)h=st(1,0)+`<p>동그라미 표시가 있는 칸은 <b>단서</b>라서 바꿀 수 없어요. <b>점선 빈칸</b>을 골라 주세요.</p>`;
+  else h=st(1,0)+`<p>먼저 판에서 채우고 싶은 <b>점선 빈칸</b>을 누르세요. 그다음 아래 ${ob} 누르면 그 칸에 들어가요.</p>`;
+  el.innerHTML=h}
+function nudge(t){toast(t);const g=$('#guide');g.classList.remove('nudge');void g.offsetWidth;g.classList.add('nudge')}
+function info(t){const el=$('#info');if(t){el.innerHTML=t;return}const k=S.sel>=0&&S.val[S.sel]>=0?S.val[S.sel]:-1;
+  if(k>=0){const id=P.set[k];el.innerHTML=`<b>${ITEMS[id][0]}</b> ${ITEMS[id][1]}`}else el.innerHTML=S.done?'완성! 다음 레벨에 도전해 보세요.':'키보드로도 할 수 있어요: 방향키로 칸 이동, 숫자 1~'+P.n+'로 넣기, M은 메모, Backspace는 지우기.'}
+
+/* ---------- actions ---------- */
+function place(k){
+  const i=S.sel;if(S.done)return;if(i<0){nudge('먼저 판에서 넣을 빈칸을 눌러 주세요');return}if(P.giv[i]){nudge('단서 칸은 바꿀 수 없어요. 점선 빈칸을 골라 주세요');return}
+  if(S.memoMode&&S.val[i]<0){S.undo.push({i,v:S.val[i],m:S.memo[i]});S.memo[i]^=1<<k;render();persist();return}
+  S.undo.push({i,v:S.val[i],m:S.memo[i]});
+  if(S.val[i]===k){S.val[i]=-1}else{S.val[i]=k;S.memo[i]=0;pop=i;
+    const g=G_(P.n);for(const p of g.peers[i])if(S.memo[p]&(1<<k))S.memo[p]&=~(1<<k)}
+  if(S.undo.length>200)S.undo.shift();
+  render();info();checkWin();persist()}
+function erase(){const i=S.sel;if(S.done||i<0||P.giv[i]||(S.val[i]<0&&!S.memo[i]))return;S.undo.push({i,v:S.val[i],m:S.memo[i]});S.val[i]=-1;S.memo[i]=0;render();info();persist()}
+function undo(){const u=S.undo.pop();if(!u||S.done)return;S.val[u.i]=u.v;S.memo[u.i]=u.m;S.sel=u.i;render();info();persist()}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,2600)}
+function hint(){
+  if(S.done||S.hints<=0)return;
+  const wrong=S.val.map((v,i)=>v>=0&&!P.giv[i]&&v!==P.sol[i]?i:-1).filter(i=>i>=0);
+  if(wrong.length){S.hints--;S.used++;wrong.forEach(i=>{S.val[i]=-1});S.sel=wrong[0];render();info(`힌트: 정답과 다른 칸 <b>${wrong.length}개</b>를 지웠어요. 다시 생각해 볼까요?`);persist();return}
+  // one-step deduction from the current board
+  const n=P.n,g=G_(n),full=(1<<n)-1,c=S.val.map(v=>v>=0?1<<v:full);
+  for(let i=0;i<c.length;i++)if(S.val[i]<0){for(const p of g.peers[i])if(S.val[p]>=0)c[i]&=~(1<<S.val[p])}
+  for(const m of P.marks){const tight=d=>{};if(m.t==='ar'){if(S.val[m.b]>=0)c[m.a]&=(1<<S.val[m.b])-1;if(S.val[m.a]>=0&&S.val[m.b]<0)c[m.b]&=~((2<<S.val[m.a])-1)}else{const mask=m.t==='p2'?3:12;c[m.a]&=mask;c[m.b]&=mask;if(S.val[m.b]>=0)c[m.a]&=1<<(S.val[m.b]^1);if(S.val[m.a]>=0)c[m.b]&=1<<(S.val[m.a]^1)}}
+  let pick=-1,why='';
+  for(let i=0;i<c.length&&pick<0;i++)if(S.val[i]<0&&bitc(c[i])===1){pick=i;why='가로줄, 세로줄, 세포'+(P.marks.length?', 표시':'')+'를 보면 여기에 들어갈 수 있는 건 하나뿐이에요.'}
+  if(pick<0){const names=['가로줄','세로줄','세포'];g.units.some((u,ui)=>{for(let k=0;k<n;k++){const cand=u.filter(i=>S.val[i]<0&&c[i]&(1<<k));if(cand.length===1&&!u.some(i=>S.val[i]===k)){pick=cand[0];why=`이 ${names[Math.floor(ui/n)]}에서 ${nm(k)}이(가) 갈 수 있는 곳은 여기뿐이에요.`;return true}}return false})}
+  if(pick<0){const empty=S.val.map((v,i)=>v<0?i:-1).filter(i=>i>=0);pick=empty.sort((x,y)=>bitc(c[x])-bitc(c[y]))[0];why='가장 후보가 적은 칸의 답을 알려 줄게요.'}
+  if(pick<0)return;
+  S.hints--;S.used++;S.undo.push({i:pick,v:S.val[pick],m:S.memo[pick]});S.val[pick]=P.sol[pick];S.memo[pick]=0;S.sel=pick;pop=pick;
+  render();info(`힌트: ${why} → <b>${nm(P.sol[pick])}</b>`);checkWin();persist()}
+function checkWin(){
+  if(!S.val.every((v,i)=>v===P.sol[i]))return;
+  S.done=true;S.sel=-1;const st=S.used===0?3:S.used===1?2:1;REC.stars[P.lv]=Math.max(REC.stars[P.lv]||0,st);delete REC.saves[P.lv];save();render();info();
+  const tm=fmt(S.time);
+  $('#winBody').innerHTML=`<h2>세포 완성!</h2><div class="wspr">${P.set.map((_,k)=>use(k)).join('')}</div><div class="stars">${'★'.repeat(st)}<i>${'★'.repeat(3-st)}</i></div><p>레벨 ${P.lv} · ${tm} · 힌트 ${S.used}개</p><div class="fact"><b>생명과학 한 조각</b><br>${FACTS[P.lv%FACTS.length]}</div><div class="row2" style="justify-content:center"><button class="ib w" data-close>보드 보기</button>${P.lv<MAXLV?`<button class="ib" id="bNext">다음 레벨</button>`:''}</div>`;
+  setTimeout(()=>{$('#mWin').hidden=false;const b=$('#bNext');b&&b.focus({preventScroll:true})},450)}
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+setInterval(()=>{if(P&&S&&!S.done&&document.visibilityState==='visible'&&$('#mWin').hidden){S.time+=1;$('#hTime').textContent=fmt(S.time);if(S.time%10===0)persist()}},1000);
+
+function renderLevels(){
+  $('#lvBody').innerHTML=CH.map((c,ci)=>{const cl=[];for(let l=c.from;l<=c.to;l++)cl.push(l);const done=cl.filter(l=>REC.stars[l]).length;
+    return`<h3 class="chh">${ci+1}장 ${c.name}<span>${c.n}×${c.n} · ${done}/${cl.length} 완료</span></h3><div class="lvgrid">${cl.map(l=>`<button class="lv${l===P.lv?' cur':''}${REC.stars[l]?' clr':''}" data-lv="${l}">${l}<small>${'★'.repeat(REC.stars[l]||0)}</small></button>`).join('')}</div>`}).join('')}
+function renderRuleModal(){
+  const u=id=>`<svg viewBox="0 0 100 100" aria-hidden="true"><use href="#s-${id}"/></svg>`;
+  $('#ruleBody').innerHTML=`<h2>세포도쿠 규칙</h2><p>스도쿠처럼 <b>가로줄, 세로줄, 같은 색 세포</b>에 같은 것이 두 번 들어가면 안 돼요. 모든 칸을 채우면 완성!</p>
+  <h3>소기관 넣는 방법</h3>
+  <div class="how"><div class="st"><div class="mock e s"></div><div><span class="no">1</span>판에서 <b>빈칸</b>을 먼저 누르기</div></div><span class="ar">→</span>
+  <div class="st"><div class="mock b">${u('mit')}</div><div><span class="no">2</span>아래 목록에서 <b>소기관</b> 누르기</div></div><span class="ar">→</span>
+  <div class="st"><div class="mock s">${u('mit')}</div><div><span class="no">3</span>고른 칸에 <b>쏙!</b></div></div></div>
+  <p style="font-size:14px;margin:4px 0 0">소기관부터 누르면 빈칸을 먼저 고르라는 안내가 떠요. 꼭 <b>칸 → 소기관</b> 순서예요. 잘못 넣었으면 같은 소기관을 한 번 더 누르거나 <b>지우기</b>를 누르세요.</p>
+  <h3>메모 쓰는 방법</h3>
+  <p style="margin:0 0 4px">한 칸에 들어갈 수 있는 게 아직 두세 개라면, 후보를 적어 두고 나중에 좁혀 가요.</p>
+  <div class="how mm"><div class="st"><div class="mock t">메모 켜짐</div><div><span class="no">1</span><b>메모</b> 버튼을 눌러 켜기 (초록색)</div></div><span class="ar">→</span>
+  <div class="st"><div class="mock e s"></div><div><span class="no">2</span>후보를 적을 <b>빈칸</b> 고르기</div></div><span class="ar">→</span>
+  <div class="st"><div class="mock s"><span class="memo" style="--mc:2">${u('nuc')}${u('rib')}<span></span><span></span></span></div><div><span class="no">3</span>후보 소기관을 <b>여러 개</b> 누르면 작게 적혀요</div></div></div>
+  <div class="tip">후보가 하나만 남으면 <b>메모를 다시 눌러 끄고</b> 그 소기관을 넣으세요. 소기관을 넣으면 같은 줄과 같은 세포에 적어 둔 같은 메모는 <b>자동으로 지워져요</b>.</div>
+  <h3>1장 · 3장 세포 소기관</h3><p>4×4는 핵·미토콘드리아·엽록체·리보솜, 6×6은 골지체·액포까지 6가지를 배치해요.</p>
+  <h3>2장 DNA 염기쌍</h3><p>두 칸 사이에 <b>두 줄</b> 표시가 있으면 그 두 칸은 A와 T, <b>세 줄</b> 표시가 있으면 G와 C예요. 수소 결합 개수와 같아요.</p>
+  <h3>4장 · 5장 단백질 이동 경로</h3><p>분비 단백질이 만들어져 세포 밖으로 나가는 순서: 핵(유전 정보) → 리보솜 → 소포체 → 골지체 → 소포 → 세포막. 화살표 꼬리 쪽 칸이 머리 쪽 칸보다 <b>앞 단계</b>예요.</p>
+  <h3>도구</h3><p><b>지우기</b>는 고른 칸을 비우고, <b>되돌리기</b>는 바로 전 동작을 취소해요. <b>힌트</b>는 레벨마다 3번이고, 틀린 칸이 있으면 먼저 그 칸을 지워 줘요. 힌트 없이 풀면 별 3개!</p>
+  <div class="row2"><button class="ib" data-close>시작하기</button></div>`}
+function closeModals(){document.querySelectorAll('.modal').forEach(m=>m.hidden=true)}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');
+  if(!t){if(e.target.classList.contains('modal'))closeModals();return}
+  if(t.dataset.close!==undefined){closeModals();return}
+  if(t.dataset.i!==undefined){S.sel=+t.dataset.i;render();info();return}
+  if(t.dataset.k!==undefined){place(+t.dataset.k);return}
+  if(t.dataset.lv){startLevel(+t.dataset.lv);return}
+  switch(t.id){
+    case'tMemo':S.memoMode=!S.memoMode;render();toast(S.memoMode?'메모 켜짐: 누르는 것이 후보로 작게 적혀요':'메모 꺼짐: 누르는 것이 칸에 바로 들어가요');break;
+    case'tErase':erase();break;case'tUndo':undo();break;case'tHint':hint();break;
+    case'bLevels':renderLevels();$('#mLv').hidden=false;break;
+    case'bRules':renderRuleModal();$('#mRule').hidden=false;break;
+    case'bNext':startLevel(P.lv+1);break}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeModals();return}
+  if([...document.querySelectorAll('.modal')].some(m=>!m.hidden)||!S)return;
+  const n=P.n;
+  if(/^[1-9]$/.test(e.key)&&+e.key<=n){place(+e.key-1);e.preventDefault()}
+  else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){erase();e.preventDefault()}
+  else if(e.key==='m'||e.key==='M'){$('#tMemo').click()}
+  else if(e.key.startsWith('Arrow')){let i=S.sel<0?0:S.sel,r=Math.floor(i/n),c=i%n;if(e.key==='ArrowUp')r=(r+n-1)%n;if(e.key==='ArrowDown')r=(r+1)%n;if(e.key==='ArrowLeft')c=(c+n-1)%n;if(e.key==='ArrowRight')c=(c+1)%n;S.sel=r*n+c;render();info();e.preventDefault()}
+  else if((e.ctrlKey||e.metaKey)&&e.key==='z'){undo();e.preventDefault()}});
+const ro=new ResizeObserver(()=>P&&placeMarks());ro.observe($('#board'));
+
+window.__cd={makeLevel,logicSolves,countSol,initC,CH,MAXLV,startLevel,get P(){return P},get S(){return S}};
+const H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(()=>({lv:P&&P.lv,S}));
+const boot=d=>{if(d&&d.lv&&d.S)startLevel(d.lv,d.S);else{const first=!REC.stars[1]&&!REC.saves[REC.lv];startLevel(REC.lv||1);if(first){renderRuleModal();$('#mRule').hidden=false}}};
+H&&H.ready?H.ready(boot):boot((H&&H.data)||{});
+}
+</script>
+
+<script src="../js/backlink.js"></script>
+</body></html>

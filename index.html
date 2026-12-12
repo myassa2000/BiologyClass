@@ -3,18 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>생명과학 시뮬레이션</title>
-<meta name="description" content="세포, 물질대사, 유전, 진화를 직접 조작하며 탐구하는 생명과학 인터랙티브 시뮬레이션 모음">
+<title>쨉쌤의 과학 수업</title>
+<meta name="description" content="쨉쌤의 생명과학 수업 공간: 시뮬레이션, 수업 게임, 추천 영상, 자료실, 사진첩, 방명록, 반별 대항전">
 <link rel="preload" href="fonts/Pretendard-ExtraBold.subset.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css">
 <link rel="stylesheet" href="css/index.css">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
+<div id="site-nav"></div>
+
 <header>
   <div class="wrap">
-    <h1>생명과학 시뮬레이션</h1>
-    <p>직접 누르고 바꿔 보며 생명 현상을 탐구해 보세요. 슬라이드를 누르면 시뮬레이션이 열립니다.</p>
+    <p class="eyebrow">광덕고등학교 생명과학</p>
+    <h1>쨉쌤의 과학 수업</h1>
+    <p>수업 시간에 쓰는 시뮬레이션과 게임, 개념 영상, 수업 자료가 모두 여기 있어요. 언제든 들어와서 직접 눌러 보고, 방명록에 한 줄 남기고 가세요.</p>
+    <nav class="tiles" aria-label="바로가기">
+      <a class="tile t1" href="#sims"><b>시뮬레이션</b><span>직접 조작하며 탐구하기</span></a>
+      <a class="tile t2" href="games.html"><b>게임</b><span>수업 게임 · 쉬는 시간 게임</span></a>
+      <a class="tile t3" href="videos.html"><b>추천 영상</b><span>단원별 개념 영상</span></a>
+      <a class="tile t4" href="materials.html"><b>자료실</b><span>수업 자료 내려받기</span></a>
+      <a class="tile t5" href="gallery.html"><b>사진첩</b><span>우리 수업 사진</span></a>
+      <a class="tile t1" href="guestbook.html"><b>방명록</b><span>다녀간 흔적 남기기</span></a>
+      <a class="tile t2" href="league.html"><b>반별 대항전</b><span>2학년 1~10반 순위</span></a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div id="sims" style="scroll-margin-top:72px;padding-top:20px">
+    <h2 style="font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.035em">시뮬레이션</h2>
+    <p style="color:var(--ink-2);margin-top:6px">슬라이드를 누르면 시뮬레이션이 열립니다.</p>
     <nav class="jump" aria-label="주제 바로가기">
       <a href="#cell" class="t1">세포와 구성 물질</a>
       <a href="#meta" class="t2">효소와 물질대사</a>
@@ -22,9 +43,6 @@
       <a href="#evo" class="t4">진화와 분류</a>
     </nav>
   </div>
-</header>
-
-<main class="wrap">
 
   <section id="cell" class="t1">
     <h2>세포와 구성 물질</h2>
@@ -140,12 +158,8 @@
 
 </main>
 
-<footer>
-  <div class="wrap foot">
-    <span>ⓒ 이재빈, 광덕고등학교 · 도움: 용용</span>
-    <span>시뮬레이션은 PC와 태블릿 화면에 맞춰 제작되었습니다.</span>
-  </div>
-</footer>
+<div id="site-foot"></div>
+<script src="js/site.js"></script>
 
 </body>
 </html>

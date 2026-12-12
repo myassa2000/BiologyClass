@@ -1,0 +1,401 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>교실 탐정단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--board:#1e3a2f;--line:rgba(243,240,230,.3);--chalk:#f3f0e6;--dim:#bccabf;--yel:#ffd95a;--pink:#ff93ad;--blue:#93d4ff;--orange:#ffb46b;--scene:#ff7b6b;--paper:#fbf6e9;--ink:#2b2420;--ink2:#6b5f55;--red:#d9443b;--cs:clamp(48px,7vw,66px)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+[hidden]{display:none!important}
+body{background-color:var(--board);background-image:radial-gradient(1100px 600px at 12% 0%,rgba(255,255,255,.07),transparent 60%),radial-gradient(900px 500px at 92% 100%,rgba(255,255,255,.05),transparent 60%);color:var(--chalk);font:18px/1.6 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.pad{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.top{background:linear-gradient(#a8703f,#7b4c28);border-bottom:4px solid #5a381c;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-block:10px;padding-top:calc(10px + env(safe-area-inset-top,0px));margin-top:calc(-1*env(safe-area-inset-top,0px))}
+.brand{display:flex;align-items:center;gap:10px;font:26px/1 Jua,sans-serif;color:#fff6e2;margin-right:auto}
+.brand svg{width:34px;height:34px}
+.tbtn{background:#fff6e2;color:var(--ink);border:0;border-radius:10px;padding:8px 14px;font:17px Jua,sans-serif;min-height:44px;box-shadow:0 3px 0 #5a381c}
+.tbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #5a381c}
+.tbtn.warn{background:#ffd2c8;color:#7a1d12}
+.play{display:grid;grid-template-columns:minmax(0,1fr);gap:26px;padding-block:22px 30px;max-width:1400px;margin:0 auto}
+@media(min-width:1000px){.play{grid-template-columns:minmax(0,1fr) auto;align-items:start}.right{position:sticky;top:14px}}
+.chip{display:inline-block;font:16px Jua,sans-serif;color:var(--yel);border:2px dashed rgba(255,217,90,.6);border-radius:8px;padding:2px 10px}
+h1{font:clamp(32px,4.2vw,46px)/1.1 Jua,sans-serif;margin:12px 0 6px}
+.story{font:23px/1.45 Gaegu,cursive;color:var(--dim);margin:0;max-width:44em}
+.scene{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font:21px Jua,sans-serif;color:var(--scene);border:3px solid var(--scene);border-radius:12px;padding:4px 14px}
+.liar{margin-top:12px;background:rgba(255,147,173,.14);border:2px solid var(--pink);border-radius:10px;padding:8px 14px;font:18px Jua,sans-serif;color:var(--pink)}
+.sec{font:22px Jua,sans-serif;margin:26px 0 12px}
+.sus{display:flex;flex-wrap:wrap;gap:16px 14px}
+.card{position:relative;flex:0 1 118px;background:var(--paper);color:var(--ink);border-radius:6px;padding:14px 8px 10px;text-align:center;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.card::before{content:"";position:absolute;top:-7px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--mg,#e0483f);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.card svg{width:68px;height:68px;display:block;margin:0 auto}
+.card .nm{font:22px/1.2 Jua,sans-serif;display:block}
+.tr{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:6px;min-height:22px}
+.tr span{font-size:14px;border-radius:999px;padding:0 8px;background:#ffe2b8;color:#6a3d00}
+.card.caught{outline:4px solid var(--red);outline-offset:3px}
+ol.clues,ul.says{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.clues li,.says li{display:flex;gap:12px;align-items:flex-start;padding:8px 10px;border-radius:10px;cursor:pointer;transition:background .15s,opacity .15s}
+.clues li:hover,.says li:hover{background:rgba(255,255,255,.06)}
+.clues p,.says p{margin:0;font-size:21px;line-height:1.5}
+.num{flex:none;width:34px;height:34px;border:2px solid var(--chalk);border-radius:50%;display:grid;place-items:center;font:18px Jua,sans-serif}
+li.done{opacity:.35}
+li.done .num{background:var(--chalk);color:var(--board)}
+li.hl{background:rgba(255,217,90,.16);outline:2px solid var(--yel);opacity:1}
+.says svg{width:48px;height:48px;flex:none}
+.says b.who{display:block;font:17px Jua,sans-serif;color:var(--yel);font-weight:400}
+.e-n{color:var(--yel)}.e-loc{color:var(--blue)}.e-tr{color:var(--orange)}.e-sc{color:var(--scene)}
+.clues b,.says p b{font-weight:700}
+.tip{font-size:15px;color:var(--dim);margin:10px 0 0}
+.right{display:grid;gap:14px;justify-items:start}
+.gwrap{overflow-x:auto;max-width:100%;padding:10px;border:3px solid rgba(243,240,230,.18);border-radius:14px;background:rgba(0,0,0,.12)}
+table.grid{border-collapse:collapse}
+.grid th{font-weight:400}
+.grid th.ch{width:var(--cs);padding:0 2px 8px;vertical-align:bottom;font:16px/1.15 Jua,sans-serif;text-align:center}
+.grid th.ch .ic{display:block;font-size:26px;line-height:1.2}
+.grid th.ch.crime{color:var(--scene)}
+.grid th.ch.crime .badge{display:block;font-size:13px;background:var(--scene);color:#3a0d08;border-radius:6px;margin:3px auto 0;width:max-content;padding:0 6px}
+.grid th.rh{text-align:left;padding:0 12px 0 0;white-space:nowrap;font:20px Jua,sans-serif}
+.grid th.rh svg{width:36px;height:36px;vertical-align:middle;margin-right:6px}
+.grid td{padding:0}
+.grid td.cell{width:var(--cs);height:var(--cs);border:2px solid var(--line);text-align:center;vertical-align:middle;cursor:pointer;font:700 calc(var(--cs)*.7)/1 Gaegu,cursive;user-select:none;-webkit-tap-highlight-color:transparent}
+.grid td.cell:hover{background:rgba(255,255,255,.1)}
+.grid td.cell.crime{background:rgba(255,123,107,.12)}
+.cell.m1::after{content:"✕";color:var(--pink)}
+.cell.m2::after{content:"○";color:var(--yel)}
+.cell.flash{animation:fl 1.1s 3}
+.grid th.hr{color:var(--yel)}
+@keyframes fl{50%{background:rgba(255,217,90,.5)}}
+.hintbox{font:22px/1.4 Gaegu,cursive;border:2px dashed rgba(243,240,230,.4);border-radius:12px;padding:10px 14px;min-height:58px;max-width:560px;width:100%}
+.hintbox b{color:var(--yel)}
+.tray{position:sticky;bottom:0;z-index:15;background:linear-gradient(#a8703f,#7b4c28);border-top:4px solid #5a381c;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.btn{border:0;border-radius:10px;padding:8px 18px;min-height:48px;font:19px Jua,sans-serif;background:#fff6e2;color:var(--ink);box-shadow:0 3px 0 #4a2d14}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #4a2d14}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.hint{background:var(--yel)}
+.btn.go{background:var(--pink);color:#3d0b18;margin-left:auto;font-size:21px;padding-inline:26px}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,18,14,.74);display:grid;place-items:center;padding:16px}
+.sheet{background:var(--paper);color:var(--ink);border-radius:14px;width:100%;max-width:640px;max-height:calc(100vh - 32px);overflow:auto;padding:22px clamp(16px,3vw,28px);box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.sheet.wide{max-width:980px}
+.sheet h2{font:30px/1.15 Jua,sans-serif;margin:0 0 10px}
+.pick{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.opt{display:flex;flex-direction:column;align-items:center;border:3px solid #d9cfbd;background:#fff;border-radius:14px;padding:8px 14px;font:20px Jua,sans-serif;color:var(--ink);min-width:96px}
+.opt svg{width:64px;height:64px}
+.opt:hover{border-color:var(--red)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px;align-items:center}
+.row .btn{box-shadow:0 3px 0 #b8ab95}
+.msg{font:20px Jua,sans-serif;color:var(--red);margin:6px 0 0;min-height:1.4em;text-align:center}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.win{text-align:center}
+.win svg.big{width:140px;height:140px;display:block;margin:6px auto}
+.win .stars{font-size:46px;letter-spacing:6px;color:#f2b300}
+.win .stars i{font-style:normal;color:#d9cfbd}
+.did{font:25px/1.4 Gaegu,cursive;margin:4px 0}
+.chap{margin-top:20px}
+.chap h3{font:22px Jua,sans-serif;margin:0}
+.chap p{margin:2px 0 10px;color:var(--ink2);font-size:15px}
+.lvls{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:8px}
+.lv{border:2px solid #ddd2bd;background:#fff;border-radius:10px;padding:5px 0 3px;font:18px/1.1 Jua,sans-serif;color:var(--ink)}
+.lv small{display:block;font-size:11px;color:#f2b300;letter-spacing:1px;min-height:13px}
+.lv.ok{background:#e4f4e6;border-color:#9ccfa3}
+.lv.cur{border-color:var(--red);outline:2px solid var(--red)}
+.rules li{margin-bottom:8px}
+.prog{font:17px Jua,sans-serif;color:var(--ink2)}
+@media(max-width:600px){.story{font-size:21px}.clues p,.says p{font-size:19px}.tray{gap:8px;padding-block:8px}.btn{padding:6px 12px;font-size:17px;min-height:44px}.btn.go{font-size:18px;padding-inline:16px}.brand{font-size:22px}.tbtn{padding:6px 10px;font-size:15px}.sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:14px 8px}.card{padding:12px 4px 8px}.card svg{width:48px;height:48px}.card .nm{font-size:18px}.grid th.rh{font-size:17px}.grid th.rh svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head><body>
+
+<header class="top pad">
+  <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="16" cy="16" r="11" fill="#dff3ff" stroke="#fff6e2" stroke-width="4"/><path d="M24 24l11 11" stroke="#fff6e2" stroke-width="6" stroke-linecap="round"/></svg>교실 탐정단</div>
+  <button class="tbtn" id="bRules">규칙</button>
+  <button class="tbtn" id="bList">사건 목록</button>
+  <button class="tbtn warn" id="bGive">정답 공개</button>
+</header>
+
+<main class="play pad">
+  <section>
+    <span class="chip" id="cChip">사건 #1</span>
+    <h1 id="cTitle">사건 파일을 펼치는 중…</h1>
+    <p class="story" id="cStory"></p>
+    <div class="scene" id="cScene"></div>
+    <div id="cLiar"></div>
+    <h2 class="sec">용의자</h2>
+    <div class="sus" id="sus"></div>
+    <div id="clues"></div>
+    <p class="tip">다 쓴 단서는 누르면 흐리게 표시돼요.</p>
+  </section>
+  <section class="right">
+    <h2 class="sec" style="margin:0">누가 어디에 있었을까?</h2>
+    <div class="gwrap" id="gwrap"></div>
+    <div class="hintbox" id="hintbox"></div>
+  </section>
+</main>
+
+<div class="tray pad">
+  <button class="btn hint" id="bHint">힌트 3</button>
+  <button class="btn" id="bUndo">되돌리기</button>
+  <button class="btn" id="bClear">표 지우기</button>
+  <button class="btn go" id="bAccuse">범인 지목!</button>
+</div>
+
+<div class="modal" id="mAcc" hidden><div class="sheet" id="accSheet" style="text-align:center">
+  <h2>범인은 누구일까요?</h2>
+  <div class="pick" id="accBody"></div>
+  <p class="msg" id="accMsg"></p>
+  <div class="row"><button class="btn" data-close>조금 더 생각할래요</button></div>
+</div></div>
+
+<div class="modal" id="mWin" hidden><div class="sheet win" id="winBody"></div></div>
+
+<div class="modal" id="mList" hidden><div class="sheet wide">
+  <div class="row" style="justify-content:space-between;margin-top:0"><h2 style="margin:0">사건 목록</h2><span class="prog" id="prog"></span><button class="btn" data-close>닫기</button></div>
+  <div id="listBody"></div>
+</div></div>
+
+<div class="modal" id="mRules" hidden><div class="sheet">
+  <h2>탐정 규칙</h2>
+  <ul class="rules">
+    <li>친구들은 모두 <b>서로 다른 장소</b>에 한 명씩 있었어요.</li>
+    <li>단서를 읽고 표에 <b>✕</b>(아니다)와 <b>○</b>(맞다)를 채워요. 칸을 누를 때마다 ✕ → ○ → 빈칸으로 바뀌어요.</li>
+    <li><b>사건 현장</b>에 있던 친구가 바로 범인이에요!</li>
+    <li>"A 아니면 B"는 둘 중 한 명(한 곳)이 맞다는 뜻이에요.</li>
+    <li><b>거짓말 사건</b>에서는 범인만 거짓말을 하고, 나머지 친구들은 모두 진실을 말해요.</li>
+    <li>힌트는 사건마다 3번. 힌트 없이, 한 번에 맞히면 별 3개!</li>
+  </ul>
+  <div class="row"><button class="btn" data-close>알겠어요</button></div>
+</div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const STORE='classroom-detective-v2';
+const HINTS=3;
+function rng(seed){let s=seed>>>0;return()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(r,a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function fin(w){const ch=w.charCodeAt(w.length-1);return ch>=0xAC00&&ch<=0xD7A3?(ch-0xAC00)%28:0}
+function jo(w,t){const f=fin(w);const m={은:['은','는'],이:['이','가'],을:['을','를'],이나:['이나','나'],이다:['이었다','였다']}[t];return f?m[0]:m[1]}
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{}}catch(e){return{}}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(store))}catch(e){}}
+
+const ANIMALS=[
+ {id:'fox',name:'노을',kind:'여우',c:'#f08a3c',mg:'#3a7bd5'},
+ {id:'bear',name:'두부',kind:'곰',c:'#a87250',mg:'#e0483f'},
+ {id:'rabbit',name:'콩떡',kind:'토끼',c:'#f1ebe2',mg:'#2fa36b'},
+ {id:'cat',name:'나비',kind:'고양이',c:'#9aa3b5',mg:'#f2b300'},
+ {id:'dog',name:'보리',kind:'강아지',c:'#ddb07a',mg:'#8a4fd1'},
+ {id:'panda',name:'만두',kind:'판다',c:'#f6f6f2',mg:'#e0483f'},
+ {id:'frog',name:'퐁당',kind:'개구리',c:'#74c46f',mg:'#3a7bd5'},
+ {id:'owl',name:'모과',kind:'부엉이',c:'#9b7cc4',mg:'#f2b300'},
+ {id:'peng',name:'얼음',kind:'펭귄',c:'#34425a',mg:'#2fa36b'},
+ {id:'ham',name:'호떡',kind:'햄스터',c:'#f2c27e',mg:'#8a4fd1'}];
+function avatar(a,tr){
+ const c=a.c,dk='#2a2320';let back='',head=`<circle cx="32" cy="37" r="20" fill="${c}"/>`,face='',eyes=`<circle cx="25" cy="36" r="2.7" fill="${dk}"/><circle cx="39" cy="36" r="2.7" fill="${dk}"/>`,nose=`<ellipse cx="32" cy="43" rx="2.6" ry="1.9" fill="${dk}"/>`,gy=36,gr=5.6,gx=7,hy=0;
+ switch(a.id){
+ case'fox':back=`<path d="M14 31L15 6L31 19Z" fill="${c}"/><path d="M50 31L49 6L33 19Z" fill="${c}"/><path d="M18 22L18 12L25 18Z" fill="#fff3e6"/><path d="M46 22L46 12L39 18Z" fill="#fff3e6"/>`;face=`<path d="M13 40Q32 64 51 40Q44 50 32 50Q20 50 13 40Z" fill="#fff3e6"/>`;break;
+ case'bear':back=`<circle cx="15" cy="21" r="7.5" fill="${c}"/><circle cx="49" cy="21" r="7.5" fill="${c}"/><circle cx="15" cy="21" r="3.6" fill="#7a4d33"/><circle cx="49" cy="21" r="3.6" fill="#7a4d33"/>`;face=`<ellipse cx="32" cy="45" rx="8.5" ry="6.5" fill="#f0d6bd"/>`;break;
+ case'rabbit':back=`<ellipse cx="24" cy="13" rx="5.5" ry="14" fill="${c}"/><ellipse cx="40" cy="13" rx="5.5" ry="14" fill="${c}"/><ellipse cx="24" cy="14" rx="2.6" ry="10" fill="#f7b6c4"/><ellipse cx="40" cy="14" rx="2.6" ry="10" fill="#f7b6c4"/>`;face=`<circle cx="20" cy="44" r="3.2" fill="#f7b6c4"/><circle cx="44" cy="44" r="3.2" fill="#f7b6c4"/>`;nose=`<ellipse cx="32" cy="43" rx="2.4" ry="1.8" fill="#e07a92"/>`;hy=2;break;
+ case'cat':back=`<path d="M13 31L15 11L28 20Z" fill="${c}"/><path d="M51 31L49 11L36 20Z" fill="${c}"/><path d="M17 24L17 16L23 20Z" fill="#f2c1cc"/><path d="M47 24L47 16L41 20Z" fill="#f2c1cc"/>`;face=`<path d="M8 41h12M9 46l11-2M56 41H44M55 46l-11-2" stroke="${dk}" stroke-width="1.2"/>`;nose=`<path d="M29.5 42h5l-2.5 3z" fill="#e07a92"/>`;break;
+ case'dog':back=`<ellipse cx="14" cy="33" rx="6.5" ry="13" transform="rotate(18 14 33)" fill="#9c6b3c"/><ellipse cx="50" cy="33" rx="6.5" ry="13" transform="rotate(-18 50 33)" fill="#9c6b3c"/>`;face=`<ellipse cx="32" cy="45" rx="9" ry="7" fill="#f6dfc0"/><circle cx="40" cy="30" r="4" fill="#c58f55" opacity=".6"/>`;break;
+ case'panda':back=`<circle cx="16" cy="20" r="7" fill="#222"/><circle cx="48" cy="20" r="7" fill="#222"/>`;face=`<ellipse cx="24.5" cy="36" rx="5.5" ry="7" transform="rotate(25 24.5 36)" fill="#222"/><ellipse cx="39.5" cy="36" rx="5.5" ry="7" transform="rotate(-25 39.5 36)" fill="#222"/>`;eyes=`<circle cx="25" cy="35.5" r="2" fill="#fff"/><circle cx="39" cy="35.5" r="2" fill="#fff"/>`;break;
+ case'frog':head=`<ellipse cx="32" cy="40" rx="22" ry="17" fill="${c}"/>`;back=`<circle cx="20" cy="24" r="9" fill="${c}"/><circle cx="44" cy="24" r="9" fill="${c}"/>`;eyes=`<circle cx="20" cy="24" r="5.5" fill="#fff"/><circle cx="44" cy="24" r="5.5" fill="#fff"/><circle cx="21" cy="25" r="2.7" fill="${dk}"/><circle cx="45" cy="25" r="2.7" fill="${dk}"/>`;face=`<path d="M20 44Q32 53 44 44" stroke="${dk}" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="17" cy="42" r="3" fill="#f59ab0" opacity=".6"/><circle cx="47" cy="42" r="3" fill="#f59ab0" opacity=".6"/>`;nose='';gy=24;gx=12;gr=7;hy=-9;break;
+ case'owl':back=`<path d="M13 26L12 9L25 19Z" fill="${c}"/><path d="M51 26L52 9L39 19Z" fill="${c}"/>`;eyes=`<circle cx="24" cy="35" r="7" fill="#fff"/><circle cx="40" cy="35" r="7" fill="#fff"/><circle cx="24" cy="35" r="3.2" fill="${dk}"/><circle cx="40" cy="35" r="3.2" fill="${dk}"/>`;nose=`<path d="M29 41h6l-3 6z" fill="#f2a33a"/>`;face=`<path d="M20 50q12 6 24 0" stroke="#7c5fa6" stroke-width="2" fill="none"/>`;gx=8;gr=8.4;gy=35;break;
+ case'peng':face=`<ellipse cx="32" cy="40" rx="15" ry="13.5" fill="#fff"/>`;nose=`<path d="M28 41h8l-4 5z" fill="#f2a33a"/>`;break;
+ case'ham':back=`<circle cx="17" cy="21" r="5.5" fill="${c}"/><circle cx="47" cy="21" r="5.5" fill="${c}"/><circle cx="17" cy="21" r="2.8" fill="#f7b6c4"/><circle cx="47" cy="21" r="2.8" fill="#f7b6c4"/>`;face=`<ellipse cx="32" cy="46" rx="10" ry="7" fill="#fff4e3"/><circle cx="17" cy="44" r="4.2" fill="#f7a7a0"/><circle cx="47" cy="44" r="4.2" fill="#f7a7a0"/>`;nose=`<ellipse cx="32" cy="43" rx="2" ry="1.5" fill="#e07a92"/>`;break;}
+ const g=tr&&tr.g?`<g fill="rgba(255,255,255,.28)" stroke="#161616" stroke-width="2"><circle cx="${32-gx}" cy="${gy}" r="${gr}"/><circle cx="${32+gx}" cy="${gy}" r="${gr}"/></g><path d="M${32-gx+gr} ${gy}h${2*(gx-gr)}" stroke="#161616" stroke-width="2"/>`:'';
+ const h=tr&&tr.h?`<g transform="translate(0 ${hy})"><path d="M17 22Q18 5 32 5Q46 5 47 22Z" fill="#2f6fd0"/><path d="M17 18Q32 14 47 18v4Q32 18 17 22Z" fill="#ffd95a"/><ellipse cx="32" cy="22.5" rx="20" ry="3.6" fill="#1f4f9c"/></g>`:'';
+ return `<svg viewBox="0 0 64 64" aria-hidden="true">${back}${head}${face}${eyes}${nose}${g}${h}</svg>`;
+}
+
+const LOCS={교실:'🏫',급식실:'🍱',음악실:'🎹',도서관:'📚',과학실:'🔬',미술실:'🎨',체육관:'🏀',운동장:'⚽',방송실:'🎙️',보건실:'🩹',컴퓨터실:'💻','옥상 정원':'🌻'};
+const CASES=[
+['사라진 급식 푸딩','점심시간이 끝나자 선생님 몫의 딸기 푸딩이 감쪽같이 사라졌다. 빈 컵 하나만 남아 있었다.','급식실','푸딩을 몰래 먹었어요'],
+['마지막 초코우유','우유 상자에 딱 하나 남았던 초코우유가 사라졌다.','급식실','마지막 초코우유를 마셨어요'],
+['깨진 화분','선인장 화분이 바닥에 떨어져 있었다. 누군가 급히 흙을 쓸어 담은 흔적이 있다.','옥상 정원','화분을 깨뜨리고 몰래 치웠어요'],
+['칠판 위의 수수께끼 낙서','칠판 구석에 아무도 모르는 암호 같은 낙서가 그려져 있었다.','교실','칠판에 암호 낙서를 남겼어요'],
+['반쯤 먹은 생일 케이크','선생님 생일 케이크에 손가락 자국이 하나 나 있었다.','교실','케이크 크림을 몰래 찍어 먹었어요'],
+['피아노 위의 발자국','피아노 뚜껑 위에 작은 진흙 발자국이 찍혀 있었다.','음악실','진흙 묻은 발로 피아노 위를 걸었어요'],
+['사라진 리코더','수업 직전, 선생님의 리코더가 사라졌다.','음악실','리코더를 빌려 가서 연습했어요'],
+['거꾸로 꽂힌 책들','책장 한 칸의 책이 전부 거꾸로 꽂혀 있었다.','도서관','책을 모두 거꾸로 꽂았어요'],
+['미리 터진 화산','내일 하기로 한 화산 실험 모형이 벌써 거품을 뿜고 있었다.','과학실','화산 실험을 미리 해 봤어요'],
+['배부른 금붕어','어항 옆 금붕어 밥통이 텅 비어 있었다. 금붕어들 배만 빵빵하다.','과학실','금붕어에게 밥을 몽땅 줬어요'],
+['콧수염 난 명화','벽에 걸린 명화 포스터에 연필로 콧수염이 그려져 있었다.','미술실','포스터에 콧수염을 그렸어요'],
+['물감 무지개 대소동','물감 통들이 전부 뒤섞여 바닥에 무지개가 생겼다.','미술실','물감을 섞으며 놀았어요'],
+['사라진 농구공','새로 산 농구공 하나가 공 바구니에서 사라졌다.','체육관','농구공을 숨겨 두었어요'],
+['꼬인 줄넘기','줄넘기 스무 개가 하나로 꽁꽁 묶여 있었다.','체육관','줄넘기를 몽땅 묶어 버렸어요'],
+['운동장의 거대한 하트','아침에 운동장 한가운데 커다란 하트가 그려져 있었다.','운동장','운동장에 하트를 그렸어요'],
+['방송실의 수상한 노래','쉬는 시간에 학교 스피커에서 갑자기 동요가 흘러나왔다.','방송실','몰래 방송실에서 노래를 틀었어요'],
+['보건실 붕대 미라','인형이 붕대로 꽁꽁 감겨 미라가 되어 있었다.','보건실','인형을 붕대로 꽁꽁 감았어요'],
+['고양이 바탕화면','컴퓨터 화면이 전부 고양이 사진으로 바뀌어 있었다.','컴퓨터실','바탕화면을 고양이로 바꿨어요'],
+['사라진 방울토마토','정성껏 키우던 방울토마토가 하룻밤 새 모두 사라졌다.','옥상 정원','방울토마토를 따 먹었어요'],
+['사라진 마이크','방송 조회 직전, 마이크가 감쪽같이 없어졌다.','방송실','마이크로 노래 연습을 했어요']];
+
+const CHAPTERS=[
+ {from:1,to:40,name:'견습 탐정',N:3,tier:1,desc:'용의자 3명'},
+ {from:41,to:90,name:'꼬마 형사',N:4,tier:2,desc:'용의자 4명'},
+ {from:91,to:130,name:'명탐정',N:5,tier:2,desc:'용의자 5명'},
+ {from:131,to:170,name:'거짓말 탐지기',N:3,tier:2,liar:true,desc:'용의자 3명 · 범인은 거짓말을 해요'},
+ {from:171,to:200,name:'전설의 탐정',N:4,tier:2,liar:true,desc:'용의자 4명 · 범인은 거짓말을 해요'}];
+const MAXLV=200;
+const chapterOf=lv=>CHAPTERS.findIndex(c=>lv>=c.from&&lv<=c.to);
+const WEIGHTS={1:{pos:1.5,neg:3,orSelf:2,orWho:2,trait:1.5,none:1.5},2:{pos:0,neg:2,orSelf:3,orWho:3,trait:2,none:2}};
+const TR={g:{who:'<b class="e-tr">안경</b>을 쓴 친구',on:'<b class="e-tr">안경</b>을 쓰고 있었다.',off:'<b class="e-tr">안경</b>을 쓰지 않았다.'},
+          h:{who:'<b class="e-tr">모자</b>를 쓴 친구',on:'<b class="e-tr">모자</b>를 쓰고 있었다.',off:'<b class="e-tr">모자</b>를 쓰지 않았다.'}};
+const PERMS={};
+function perms(n){if(PERMS[n])return PERMS[n];const out=[],a=[...Array(n).keys()];(function rec(k){if(k===n){out.push(a.slice());return}for(let i=k;i<n;i++){[a[k],a[i]]=[a[i],a[k]];rec(k+1);[a[k],a[i]]=[a[i],a[k]]}})(0);
+ const inv=out.map(p=>{const w=[];p.forEach((x,s)=>w[x]=s);return w});return PERMS[n]={P:out,W:inv}}
+
+function makeLevel(lv){
+ const ch=CHAPTERS[chapterOf(lv)],r=rng(lv*7919+101),N=ch.N,Wt=WEIGHTS[ch.tier];
+ const cs=CASES[Math.floor(r()*CASES.length)];
+ const an=shuffle(r,ANIMALS).slice(0,N);
+ let traits;const varies=t=>traits.some(x=>x[t])&&traits.some(x=>!x[t]);
+ do{traits=an.map(()=>({g:r()<.45,h:r()<.45}))}while(!(varies('g')&&varies('h')));
+ const names=[cs[2],...shuffle(r,Object.keys(LOCS).filter(k=>k!==cs[2])).slice(0,N-1)];
+ const places=shuffle(r,names).map(l=>({label:l,icon:LOCS[l]}));
+ const crime=places.findIndex(p=>p.label===cs[2]);
+ const {P,W}=perms(N),C=P.length,R=[...Array(N).keys()];
+ const NM=s=>`<b class="e-n">${an[s].name}</b>`,NS=s=>NM(s)+jo(an[s].name,'은');
+ const PL=x=>`<b class="${x===crime?'e-sc':'e-loc'}">${places[x].label}</b>`;
+ for(let attempt=0;attempt<30;attempt++){
+  const sol=Math.floor(r()*C),cul=W[sol][crime];
+  const pool=[];const add=(k,html,t)=>pool.push({k,html,t,truth:t(sol)});
+  for(const s of R)for(const x of R){add('pos',`${NS(s)} ${PL(x)}에 있었다.`,i=>P[i][s]===x);add('neg',`${NS(s)} ${PL(x)}에 없었다.`,i=>P[i][s]!==x)}
+  for(const s of R)for(const x of R)for(const y of R)if(x<y){const[a,b]=r()<.5?[x,y]:[y,x];add('orSelf',`${NS(s)} ${PL(a)}${jo(places[a].label,'이나')} ${PL(b)} 중 한 곳에 있었다.`,i=>P[i][s]===x||P[i][s]===y)}
+  for(const x of R)for(const p of R)for(const q of R)if(p<q){const[a,b]=r()<.5?[p,q]:[q,p];add('orWho',`${PL(x)}에 있던 친구는 ${NM(a)} 아니면 ${NM(b)}${jo(an[b].name,'이다')}.`,i=>W[i][x]===p||W[i][x]===q)}
+  for(const t of['g','h']){const hold=R.filter(s=>traits[s][t]);for(const x of R){
+   for(const pol of[true,false])add('trait',`${PL(x)}에 있던 친구는 ${pol?TR[t].on:TR[t].off}`,i=>traits[W[i][x]][t]===pol);
+   add('none',`${TR[t].who}는 아무도 ${PL(x)}에 없었다.`,i=>hold.every(s=>P[i][s]!==x))}}
+  const seen=new Set(),uniq=pool.filter(c=>!seen.has(c.html)&&seen.add(c.html));
+  const order=arr=>arr.map(c=>({c,k:-Math.log(r()||1e-9)/(Wt[c.k]||1e-6)})).filter(e=>Wt[e.c.k]>0).sort((a,b)=>a.k-b.k).map(e=>e.c);
+  let cur=[...Array(C).keys()];const chosen=[];let posN=0;
+  const apply=c=>{const nx=cur.filter(c.t);const red=nx.length<cur.length;cur=nx;return red};
+  if(ch.liar)for(const s of R){
+   const c=order(uniq.filter(c=>c.truth===(s!==cul)&&(c.k!=='pos'||r()<.4)))[0];const me=NM(s),nm=an[s].name;
+   let h=c.html.replace(/다\.$/,'어.');const subj=me+jo(nm,'은');
+   if(h.startsWith(subj))h='나는'+h.slice(subj.length);
+   h=h.split(me+jo(nm,'이다').replace(/다$/,'어')).join('나였어').split(me).join('나');
+   const inner=c.t,st={k:'say',who:s,html:h,t:i=>W[i][crime]===s?!inner(i):inner(i)};chosen.push(st);apply(st)}
+  for(const c of order(uniq.filter(c=>c.truth))){if(cur.length<=1)break;if(c.k==='pos'&&posN>=1)continue;if(apply(c)){chosen.push(c);if(c.k==='pos')posN++}}
+  if(cur.length!==1)continue;
+  const keep=chosen.slice();
+  for(const c of shuffle(r,chosen.filter(c=>c.k!=='say')).sort((a,b)=>(a.k==='pos'?0:1)-(b.k==='pos'?0:1))){const rest=keep.filter(x=>x!==c);if([...Array(C).keys()].filter(i=>rest.every(x=>x.t(i))).length===1)keep.splice(keep.indexOf(c),1)}
+  if(ch.tier>1&&keep.filter(c=>c.k!=='say').length<2&&attempt<25)continue;
+  const says=keep.filter(c=>c.k==='say').sort((a,b)=>a.who-b.who),list=shuffle(r,keep.filter(c=>c.k!=='say'));
+  const all=[...says,...list];all.forEach((c,b)=>c.bi=b);
+  const masks=[...Array(C).keys()].map(i=>all.reduce((m,c,b)=>c.t(i)?m:m|(1<<b),0));
+  return{lv,ch,N,an,traits,places,crime,cs,sol,perm:P[sol],cul,says,list,all,masks,P};
+ }
+ throw new Error('generation failed '+lv);
+}
+
+let Z=null,st=null;
+const store=load();store.best=store.best||{};
+const fresh=lv=>({lv,marks:{},hints:HINTS,used:0,wrong:0,done:{},finished:false,undo:[]});
+const snap=()=>({...st,undo:[]});
+window.claude?.hot?.snapshot?.(()=>({st:snap()}));
+function persist(){store.cur=snap();save()}
+function startLevel(lv,prev){lv=Math.max(1,Math.min(MAXLV,lv|0||1));Z=makeLevel(lv);st=prev&&prev.lv===lv?{...fresh(lv),...prev,undo:[]}:fresh(lv);store.last=lv;persist();render()}
+const truthAt=(i,c)=>Z.P[i][Math.floor(c/Z.N)]===c%Z.N;
+const solTruth=c=>Z.perm[Math.floor(c/Z.N)]===c%Z.N;
+const clueLabel=c=>c.k==='say'?`${Z.an[c.who].name}의 말`:`단서 ${Z.list.indexOf(c)+1}번`;
+
+function render(){
+ const ci=chapterOf(Z.lv);
+ $('#cChip').textContent=`사건 #${Z.lv} · ${Z.ch.name}`;
+ $('#cTitle').textContent=Z.cs[0];$('#cStory').textContent=Z.cs[1];
+ $('#cScene').textContent=`사건 현장: ${Z.places[Z.crime].icon} ${Z.places[Z.crime].label}`;
+ $('#cLiar').innerHTML=Z.ch.liar?'<div class="liar">거짓말 사건! 범인만 거짓말을 하고, 나머지 친구들은 모두 진실을 말해요.</div>':'';
+ $('#sus').innerHTML=Z.an.map((a,s)=>{const t=Z.traits[s],rot=((s*37+Z.lv*11)%5-2)*.7;
+  return `<div class="card" data-s="${s}" style="--mg:${a.mg};transform:rotate(${rot}deg)">${avatar(a,t)}<span class="nm">${a.name}</span><span class="tr">${t.g?'<span>안경</span>':''}${t.h?'<span>모자</span>':''}</span></div>`}).join('');
+ let h='';
+ if(Z.says.length)h+=`<h2 class="sec">친구들의 말</h2><ul class="says">`+Z.says.map(c=>`<li data-ci="${c.bi}">${avatar(Z.an[c.who],Z.traits[c.who])}<div><b class="who">${Z.an[c.who].name}</b><p>“${c.html}”</p></div></li>`).join('')+'</ul>';
+ if(Z.list.length)h+=`<h2 class="sec">단서</h2><ol class="clues">`+Z.list.map((c,n)=>`<li data-ci="${c.bi}"><span class="num">${n+1}</span><p>${c.html}</p></li>`).join('')+'</ol>';
+ $('#clues').innerHTML=h;
+ let g='<table class="grid"><thead><tr><th></th>'+Z.places.map((p,x)=>`<th class="ch${x===Z.crime?' crime':''}" data-c="${x}"><span class="ic">${p.icon}</span>${p.label}${x===Z.crime?'<span class="badge">사건 현장</span>':''}</th>`).join('')+'</tr></thead><tbody>';
+ Z.an.forEach((a,s)=>{g+=`<tr><th class="rh" data-r="${s}">${avatar(a,Z.traits[s])}${a.name}</th>`+Z.places.map((_,x)=>`<td class="cell${x===Z.crime?' crime':''}" data-i="${s*Z.N+x}"></td>`).join('')+'</tr>'});
+ $('#gwrap').innerHTML=g+'</tbody></table>';
+ say(Z.ch.liar?'누구 말이 서로 부딪히는지 찾아보세요. 거짓말을 한 친구가 범인!':`단서를 하나씩 읽고 표에 <b>✕</b>와 <b>○</b>를 채워요. <b>${Z.places[Z.crime].label}</b>에 있던 친구가 범인!`);
+ paint();
+}
+function paint(){
+ document.querySelectorAll('.cell').forEach(td=>{const m=st.marks[td.dataset.i]||0;td.classList.toggle('m1',m===1);td.classList.toggle('m2',m===2)});
+ document.querySelectorAll('[data-ci]').forEach(li=>li.classList.toggle('done',!!st.done[li.dataset.ci]));
+ document.querySelectorAll('.card').forEach(c=>c.classList.toggle('caught',st.finished&&+c.dataset.s===Z.cul));
+ $('#bHint').textContent=`힌트 ${st.hints}`;$('#bHint').disabled=st.hints<=0||st.finished;
+ $('#bUndo').disabled=!st.undo.length||st.finished;$('#bClear').disabled=st.finished;$('#bAccuse').disabled=st.finished;$('#bGive').disabled=st.finished;
+}
+function say(h){$('#hintbox').innerHTML=h}
+
+function pushUndo(){st.undo.push(JSON.stringify(st.marks));if(st.undo.length>150)st.undo.shift()}
+function setMark(i,v){const N=Z.N,s=Math.floor(i/N),x=i%N;if(v)st.marks[i]=v;else delete st.marks[i];
+ if(v===2)for(let k=0;k<N;k++){if(k!==x&&!st.marks[s*N+k])st.marks[s*N+k]=1;if(k!==s&&!st.marks[k*N+x])st.marks[k*N+x]=1}}
+$('#gwrap').addEventListener('click',e=>{const td=e.target.closest('.cell');if(!td||st.finished)return;const i=+td.dataset.i;pushUndo();setMark(i,((st.marks[i]||0)+1)%3);persist();paint()});
+let hov=[];
+$('#gwrap').addEventListener('pointerover',e=>{const td=e.target.closest('.cell');hov.forEach(x=>x.classList.remove('hr'));hov=[];if(!td)return;const i=+td.dataset.i;
+ hov=[...document.querySelectorAll(`[data-r="${Math.floor(i/Z.N)}"],[data-c="${i%Z.N}"]`)];hov.forEach(x=>x.classList.add('hr'))});
+$('#clues').addEventListener('click',e=>{const li=e.target.closest('[data-ci]');if(!li)return;const k=li.dataset.ci;if(st.done[k])delete st.done[k];else st.done[k]=1;li.classList.remove('hl');persist();paint()});
+$('#bUndo').onclick=()=>{if(!st.undo.length)return;st.marks=JSON.parse(st.undo.pop());persist();paint()};
+function twoStep(btn,label,fn){let armed=false,tm;btn.addEventListener('click',()=>{if(btn.disabled)return;if(!armed){armed=true;btn.dataset.l=btn.textContent;btn.textContent=label;tm=setTimeout(()=>{armed=false;btn.textContent=btn.dataset.l},3000);return}clearTimeout(tm);armed=false;btn.textContent=btn.dataset.l;fn()})}
+twoStep($('#bClear'),'정말 지울까요?',()=>{pushUndo();st.marks={};persist();paint();say('표를 지웠어요. 되돌리기로 다시 살릴 수 있어요.')});
+twoStep($('#bGive'),'정말 공개?',()=>win(true));
+
+function flash(i){const el=document.querySelector(`.cell[data-i="${i}"]`);if(!el)return;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function cellName(i){const s=Math.floor(i/Z.N),x=i%Z.N;return `${Z.an[s].name}${jo(Z.an[s].name,'은')} ${Z.places[x].label}에`}
+$('#bHint').onclick=()=>{
+ if(st.hints<=0||st.finished)return;
+ const N=Z.N,cells=N*N;
+ const bad=Object.keys(st.marks).map(Number).filter(c=>solTruth(c)!==(st.marks[c]===2));
+ document.querySelectorAll('li.hl').forEach(x=>x.classList.remove('hl'));
+ if(bad.length){pushUndo();bad.forEach(c=>delete st.marks[c]);st.hints--;st.used++;persist();paint();bad.forEach(flash);say(`<b>틀린 표시 ${bad.length}개</b>를 찾아서 지웠어요. 깜빡인 칸을 다시 생각해 보세요.`);return}
+ const ml=Object.keys(st.marks).map(Number);
+ const ok=Z.masks.map((_,i)=>i).filter(i=>ml.every(c=>truthAt(i,c)===(st.marks[c]===2)));
+ const scan=test=>{const set=ok.filter(i=>test(Z.masks[i]));if(!set.length)return null;let best=null;
+  for(let c=0;c<cells;c++){if(st.marks[c])continue;const t=set.filter(i=>truthAt(i,c)).length;const v=t===set.length?true:t===0?false:null;if(v===null)continue;const sc=(v?2:1)+(c%N===Z.crime?.5:0);if(!best||sc>best.sc)best={c,v,sc}}return best};
+ let found=null;const nb=Z.all.length;
+ for(let b=0;b<nb;b++){const f=scan(m=>!(m>>b&1));if(f&&(!found||f.sc>found.sc))found={...f,cl:[b]}}
+ if(!found)for(let a=0;a<nb;a++)for(let b=a+1;b<nb;b++){const f=scan(m=>!(m>>a&1)&&!(m>>b&1));if(f&&(!found||f.sc>found.sc))found={...f,cl:[a,b]}}
+ if(!found){const free=[...Array(cells).keys()].filter(c=>!st.marks[c]);if(!free.length){say('표를 다 채웠어요! 이제 <b>범인 지목!</b>을 눌러 보세요.');return}const c=free.find(solTruth)??free[0];found={c,v:solTruth(c),cl:[]}}
+ pushUndo();setMark(found.c,found.v?2:1);st.hints--;st.used++;persist();paint();flash(found.c);
+ found.cl.forEach(b=>{const li=document.querySelector(`[data-ci="${b}"]`);if(li){li.classList.add('hl');li.classList.remove('done')}});
+ const from=found.cl.length?found.cl.map(b=>`<b>${clueLabel(Z.all[b])}</b>`).join('과 ')+(ml.length?'과 지금까지 채운 표':'')+'를 보면':'단서를 모두 합치면';
+ say(`${from} → ${cellName(found.c)} ${found.v?'<b>있었어요 ○</b>':'<b>없었어요 ✕</b>'}`);
+};
+
+$('#bAccuse').onclick=()=>{$('#accBody').innerHTML=Z.an.map((a,s)=>`<button class="opt" data-s="${s}">${avatar(a,Z.traits[s])}${a.name}</button>`).join('');$('#accMsg').textContent='';$('#mAcc').hidden=false};
+$('#accBody').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;
+ if(+b.dataset.s===Z.cul){$('#mAcc').hidden=true;win(false);return}
+ st.wrong++;persist();const sh=$('#accSheet');sh.classList.remove('shake');void sh.offsetWidth;sh.classList.add('shake');
+ $('#accMsg').textContent=`${Z.an[+b.dataset.s].name}${jo(Z.an[+b.dataset.s].name,'은')} 범인이 아니에요! 단서를 다시 살펴봐요.`});
+function win(revealed){
+ st.finished=true;const pen=st.used+st.wrong,stars=revealed?0:pen===0?3:pen<=2?2:1;
+ if(!revealed)store.best[Z.lv]=Math.max(store.best[Z.lv]||0,stars);
+ st.marks={};Z.perm.forEach((x,s)=>{for(let k=0;k<Z.N;k++)st.marks[s*Z.N+k]=k===x?2:1});persist();paint();
+ const a=Z.an[Z.cul];
+ $('#winBody').innerHTML=`<h2>${revealed?'정답 공개':'사건 해결!'}</h2>${avatar(a,Z.traits[Z.cul]).replace('<svg','<svg class="big"')}
+  <p style="font:34px Jua,sans-serif;margin:0;color:var(--red)">범인은 ${a.name}!</p>
+  <p class="did">${a.name}${jo(a.name,'이')} ${Z.places[Z.crime].label}에서 ${Z.cs[3]}.</p>
+  ${revealed?'<p>다음에는 꼭 직접 풀어 봐요!</p>':`<div class="stars">${'★'.repeat(stars)}<i>${'★'.repeat(3-stars)}</i></div><p>힌트 ${st.used}번 · 틀린 지목 ${st.wrong}번</p>`}
+  <div class="row"><button class="btn" data-close>표 보기</button>${Z.lv<MAXLV?`<button class="btn go" style="margin-left:0" id="bNext">다음 사건 #${Z.lv+1}</button>`:''}</div>`;
+ $('#mWin').hidden=false;const nx=$('#bNext');if(nx)nx.onclick=()=>{$('#mWin').hidden=true;go(Z.lv+1)};
+}
+
+$('#bList').onclick=()=>{const best=store.best,solved=Object.keys(best).length,stars=Object.values(best).reduce((a,b)=>a+b,0);
+ $('#prog').textContent=`해결 ${solved}/${MAXLV} · ★ ${stars}`;
+ $('#listBody').innerHTML=CHAPTERS.map((c,i)=>{let b='';for(let lv=c.from;lv<=c.to;lv++)b+=`<button class="lv${best[lv]!=null?' ok':''}${lv===Z.lv?' cur':''}" data-lv="${lv}">${lv}<small>${'★'.repeat(best[lv]||0)}</small></button>`;
+  return `<div class="chap"><h3>${i+1}단계 · ${c.name}</h3><p>사건 ${c.from}–${c.to} · ${c.desc}</p><div class="lvls">${b}</div></div>`}).join('');
+ $('#mList').hidden=false;$('#listBody .cur')?.scrollIntoView({block:'center'})};
+$('#listBody').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(!b)return;$('#mList').hidden=true;go(+b.dataset.lv)});
+$('#bRules').onclick=()=>{$('#mRules').hidden=false};
+document.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target.classList.contains('modal'))e.target.closest('.modal').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal').forEach(m=>m.hidden=true)});
+function go(lv){startLevel(lv);window.scrollTo({top:0,behavior:'smooth'})}
+
+window.__ctd={makeLevel,startLevel,get Z(){return Z},get st(){return st}};
+function boot(data){const prev=data&&data.st||store.cur;startLevel(prev?.lv||store.last||1,prev)}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+
+<script src="../js/backlink.js"></script>
+</body></html>

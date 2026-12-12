@@ -1,15 +1,25 @@
-# 생명과학 시뮬레이션 (BiologyClass)
+# 쨉쌤의 과학 수업 (BiologyClass)
 
-고등학교 생명과학 수업에서 쓰는 인터랙티브 시뮬레이션 모음입니다.
-학생이 직접 누르고 바꿔 보며 세포, 물질대사, 유전, 진화를 탐구할 수 있습니다.
+고등학교 생명과학 수업 공간입니다. 학생이 직접 누르고 바꿔 보며 세포, 물질대사, 유전, 진화를 탐구하는 시뮬레이션을 중심으로, 수업 게임, 단원별 추천 영상, 자료실, 사진첩, 방명록, 반별 대항전(2학년 1~10반)을 한곳에 모았습니다.
+
+| 페이지 | 내용 |
+|---|---|
+| [`index.html`](index.html) | 시작 페이지 + 시뮬레이션 목록 |
+| [`games.html`](games.html) | 과학 수업 게임, 쉬는 시간 게임 (`games/`) |
+| [`videos.html`](videos.html) | 단원·개념별 추천 영상 (목록은 `js/videos.js`) |
+| [`materials.html`](materials.html) | 자료실 (`materials/` + 선생님 업로드) |
+| [`gallery.html`](gallery.html) | 수업 사진첩 |
+| [`guestbook.html`](guestbook.html) | 방명록 |
+| [`league.html`](league.html) | 반별 대항전 |
+| [`admin.html`](admin.html) | 선생님 관리 (점수·사진·자료·영상 올리기) |
+
+방명록·사진첩·자료 업로드·대항전은 무료 Supabase에 저장합니다. 연결하기 전에는 기기 안에만 저장되는 데모 모드로 동작합니다. 설정 방법은 [`SETUP.md`](SETUP.md)에 있습니다.
 
 - 별도 설치나 서버 없이 **HTML 파일만으로 동작**합니다.
 - PC와 태블릿 화면에 맞춰 제작되었습니다.
 - 수업에서는 자료별 QR 코드로 각 페이지에 접속해 사용합니다.
 
 ## 시뮬레이션 목록
-
-시작 페이지는 [`index.html`](index.html)입니다.
 
 ### 세포와 구성 물질
 | 파일 | 내용 | 확인 문제 |
@@ -37,6 +47,17 @@
 |---|---|:---:|
 | [`RevSim.html`](RevSim.html) | 세대에 따른 대립유전자 빈도 변화 | |
 | [`Dis.html`](Dis.html) | 가상 생물 7종을 비교해 계통수 세우기, 새 생물 분류 | |
+
+### 게임 (`games/`)
+| 파일 | 내용 |
+|---|---|
+| [`games/celldoku.html`](games/celldoku.html) | 세포도쿠: 세포소기관 스도쿠 |
+| [`games/mito-escape.html`](games/mito-escape.html) | 마이토콘드리아 탈출: 피루브산 산화·시트르산 회로 방탈출 (`#room1`~`#room5`로 방 하나만 열기 가능) |
+| [`games/chosung.html`](games/chosung.html) | 초성퀴즈 |
+| [`games/doodle.html`](games/doodle.html) | 낙서 퀴즈 |
+| [`games/baseball.html`](games/baseball.html) | 숫자야구 |
+| [`games/detective.html`](games/detective.html) | 교실 탐정단 |
+| [`games/balance.html`](games/balance.html) | 극악 밸런스 게임 |
 
 ### 기타
 | 파일 | 내용 |

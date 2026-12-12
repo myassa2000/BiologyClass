@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>추천 영상 · 쨉쌤의 과학 수업</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.vlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.unitnav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.unitnav a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 16px;border-radius:var(--r-chip);border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-weight:700;font-size:var(--fs-s);text-decoration:none}
+.unitnav a:hover{border-color:var(--accent);color:var(--ink)}
+.pick{border-left:4px solid var(--c,var(--accent))}
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="wrap">
+  <header class="pagehead">
+    <p class="eyebrow">추천 영상</p>
+    <h1>개념 영상</h1>
+    <p>단원별로 개념을 다시 보고 싶을 때 쓰세요. 개념마다 한국어 영상과 영어(자막) 영상을 찾는 버튼이 있고, 선생님이 직접 보고 고른 영상은 맨 위에 모아 둡니다.</p>
+    <nav class="unitnav" id="unitnav" aria-label="단원 바로가기"><a href="#picks">선생님이 고른 영상</a></nav>
+  </header>
+
+  <section class="sec" id="picks">
+    <h2>선생님이 고른 영상</h2>
+    <p class="lead">선생님이 끝까지 보고 확인한 영상이에요.</p>
+    <div class="cards" id="pickList"></div>
+  </section>
+
+  <div id="units"></div>
+</main>
+
+<div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/videos.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async () => {
+  const E = DB.esc, U = window.VIDEO_UNITS, unitOf = id => U.find(u => u.id === id) || { name: "기타", t: "t5" };
+  const yt = q => "https://www.youtube.com/results?search_query=" + encodeURIComponent(q);
+  document.getElementById("unitnav").insertAdjacentHTML("beforeend", U.map(u => `<a href="#${u.id}">${E(u.name)}</a>`).join(""));
+  document.getElementById("units").innerHTML = U.map(u => `
+    <section class="sec ${u.t}" id="${u.id}">
+      <h2>${E(u.name)}</h2>
+      <div class="cards">${u.items.map(it => `
+        <div class="card">
+          <h3>${E(it.title)}</h3>
+          <p>${E(it.desc)}</p>
+          <div class="vlinks">
+            <a class="btn small" href="${yt(it.ko)}" target="_blank" rel="noopener">한국어 영상 찾기</a>
+            <a class="btn small" href="${yt(it.en)}" target="_blank" rel="noopener">영어 영상(자막)</a>
+            ${it.sim ? `<a class="btn small primary" href="${it.sim}">시뮬레이션</a>` : ""}
+          </div>
+        </div>`).join("")}</div>
+    </section>`).join("");
+
+  let picks = (window.VIDEO_PICKS || []).map(p => ({ ...p, static: true }));
+  try { picks = (await DB.list("videos", { order: "created_at.desc" })).concat(picks); } catch (e) { /* 저장소 오류여도 기본 목록은 보인다 */ }
+  const safeUrl = u => /^https:\/\//i.test(u || "") ? u : "#";
+  document.getElementById("pickList").innerHTML = picks.length ? picks.map(p => { const u = unitOf(p.unit); return `
+    <a class="card pick ${u.t}" href="${E(safeUrl(p.url))}" target="_blank" rel="noopener">
+      <span class="badge">${E(u.name)}</span>
+      <h3>${E(p.title)}</h3>
+      ${p.note ? `<p>${E(p.note)}</p>` : ""}
+      <span class="meta">유튜브에서 열기 ↗</span>
+    </a>`; }).join("") : '<p class="empty">아직 고른 영상이 없어요.</p>';
+})();
+</script>
+</body>
+</html>

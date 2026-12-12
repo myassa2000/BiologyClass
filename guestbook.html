@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>방명록 · 쨉쌤의 과학 수업</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.gb{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:820px){.gb{grid-template-columns:1fr}}
+.posts{display:grid;gap:12px}
+.post{background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-panel);padding:14px 16px}
+.post.hidden{opacity:.5;border-style:dashed}
+.post header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px}
+.post b{font-size:var(--fs-m)}
+.post .cls{font-size:var(--fs-xs);font-weight:700;padding:0 8px;border-radius:var(--r-chip);background:var(--accent-soft);color:var(--accent)}
+.post time{font-size:var(--fs-xs);color:var(--ink-3);margin-left:auto}
+.post p{white-space:pre-wrap;font-size:var(--fs-m)}
+.post .tools{display:flex;gap:6px;margin-top:8px}
+.count{font-size:var(--fs-xs);color:var(--ink-3);text-align:right}
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="wrap">
+  <header class="pagehead">
+    <p class="eyebrow">방명록</p>
+    <h1>다녀간 흔적 남기기</h1>
+    <p>오늘 수업은 어땠나요? 궁금한 점, 하고 싶은 말, 응원 한마디 모두 좋아요.</p>
+  </header>
+  <p class="note" id="demo-note" hidden></p>
+
+  <div class="gb">
+    <form class="panel form" id="form" autocomplete="off">
+      <div class="row">
+        <label class="field">이름(별명)<input name="name" maxlength="20" required placeholder="예: 광합성 장인"></label>
+        <label class="field">반<select name="class_no"><option value="">선택 안 함</option></select></label>
+      </div>
+      <label class="field">남길 말<textarea name="message" maxlength="300" required placeholder="300자까지 쓸 수 있어요."></textarea><span class="count" id="count">0 / 300</span></label>
+      <label class="field" style="position:absolute;left:-9999px" aria-hidden="true">비워 두세요<input name="website" tabindex="-1"></label>
+      <button class="btn primary" type="submit">남기기</button>
+      <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      <p style="font-size:var(--fs-xs);color:var(--ink-3)">실명, 전화번호 같은 개인 정보는 쓰지 마세요. 다른 사람을 불편하게 하는 글은 선생님이 지울 수 있어요.</p>
+    </form>
+    <div class="posts" id="list"><p class="empty">불러오는 중…</p></div>
+  </div>
+</main>
+
+<div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async () => {
+  const E = DB.esc, f = document.getElementById("form"), msg = document.getElementById("msg");
+  const N = DB.config.classes || 10, G = DB.config.grade || 2;
+  f.class_no.insertAdjacentHTML("beforeend", Array.from({ length: N }, (_, i) => `<option value="${i + 1}">${G}학년 ${i + 1}반</option>`).join(""));
+  f.message.addEventListener("input", () => (document.getElementById("count").textContent = `${f.message.value.length} / 300`));
+  const teacher = await DB.isTeacher();
+
+  async function load() {
+    const box = document.getElementById("list");
+    try {
+      const rows = await DB.list("guestbook", { order: "created_at.desc", limit: 200 });
+      box.innerHTML = rows.length ? rows.map(r => `
+        <article class="post${r.hidden ? " hidden" : ""}">
+          <header><b>${E(r.name)}</b>${r.class_no ? `<span class="cls">${G}-${r.class_no}</span>` : ""}<time>${E(DB.date(r.created_at))}</time></header>
+          <p>${E(r.message)}</p>
+          ${teacher ? `<div class="tools"><button class="btn small" data-hide="${r.id}" data-v="${r.hidden ? 0 : 1}">${r.hidden ? "다시 보이기" : "숨기기"}</button><button class="btn small danger" data-del="${r.id}">지우기</button></div>` : ""}
+        </article>`).join("") : '<p class="empty">첫 번째 글을 남겨 주세요!</p>';
+    } catch (e) { box.innerHTML = `<p class="empty">글을 불러오지 못했어요. (${E(e.message)})</p>`; }
+  }
+
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    if (f.website.value) return; // 자동 등록 방지
+    const last = +localStorage.getItem("jjab-gb-last") || 0;
+    if (Date.now() - last < 30000) { msg.textContent = "조금만 기다렸다가 다시 남겨 주세요. (30초)"; msg.className = "msg no"; return; }
+    const row = { name: f.name.value.trim().slice(0, 20), message: f.message.value.trim().slice(0, 300), class_no: f.class_no.value ? +f.class_no.value : null };
+    if (!row.name || !row.message) { msg.textContent = "이름과 남길 말을 모두 써 주세요."; msg.className = "msg no"; return; }
+    f.querySelector("button[type=submit]").disabled = true;
+    try {
+      await DB.insert("guestbook", row);
+      localStorage.setItem("jjab-gb-last", Date.now());
+      f.message.value = ""; document.getElementById("count").textContent = "0 / 300";
+      msg.textContent = "남겼어요. 고마워요!"; msg.className = "msg ok"; load();
+    } catch (err) { msg.textContent = err.message; msg.className = "msg no"; }
+    f.querySelector("button[type=submit]").disabled = false;
+  });
+
+  document.getElementById("list").addEventListener("click", async e => {
+    const h = e.target.closest("[data-hide]"), d = e.target.closest("[data-del]");
+    try {
+      if (h) { await DB.update("guestbook", +h.dataset.hide, { hidden: h.dataset.v === "1" }); load(); }
+      if (d && confirm("이 글을 지울까요? 되돌릴 수 없어요.")) { await DB.remove("guestbook", +d.dataset.del); load(); }
+    } catch (err) { alert(err.message); }
+  });
+  load();
+})();
+</script>
+</body>
+</html>

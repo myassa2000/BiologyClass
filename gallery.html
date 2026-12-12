@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사진첩 · 쨉쌤의 과학 수업</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.ph{margin:0;background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-panel);overflow:hidden;cursor:zoom-in;display:flex;flex-direction:column;padding:0;text-align:left;font:inherit;color:inherit}
+.ph img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--paper-2)}
+.ph span{padding:10px 12px;font-size:var(--fs-s);line-height:1.5}
+.ph small{display:block;color:var(--ink-3);font-size:var(--fs-xs)}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(15,18,17,.88);display:grid;grid-template-rows:1fr auto;place-items:center;padding:16px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:calc(100vh - 110px);border-radius:6px;object-fit:contain}
+.lb p{color:#fff;margin-top:10px;text-align:center}
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="wrap">
+  <header class="pagehead">
+    <p class="eyebrow">사진첩</p>
+    <h1>우리 수업 사진</h1>
+    <p>실험하고, 토론하고, 게임하던 순간들. 사진을 누르면 크게 볼 수 있어요.</p>
+  </header>
+  <p class="note" id="demo-note" hidden></p>
+  <div class="photos" id="list"><p class="empty">불러오는 중…</p></div>
+  <p style="margin-top:22px;font-size:var(--fs-xs);color:var(--ink-3)">사진에 나온 내 모습을 내리고 싶으면 언제든 선생님께 말해 주세요. 바로 내려 드립니다.</p>
+</main>
+
+<div class="lb" id="lb" hidden><img id="lbImg" alt=""><p id="lbCap"></p></div>
+
+<div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async () => {
+  const E = DB.esc, box = document.getElementById("list");
+  let rows = [];
+  try { rows = await DB.list("photos", { order: "created_at.desc", limit: 500 }); }
+  catch (e) { box.innerHTML = `<p class="empty">사진을 불러오지 못했어요. (${E(e.message)})</p>`; return; }
+  const safe = u => /^(https:\/\/|data:image\/)/i.test(u || "") ? u : "";
+  box.innerHTML = rows.length ? rows.map((r, i) => `
+    <button type="button" class="ph" data-i="${i}">
+      <img src="${E(safe(r.url))}" alt="${E(r.caption || "수업 사진")}" loading="lazy">
+      <span>${E(r.caption || "")}<small>${E(r.taken_on || DB.date(r.created_at))}${r.class_no ? ` · ${r.class_no}반` : ""}</small></span>
+    </button>`).join("") : '<p class="empty">아직 올라온 사진이 없어요.</p>';
+  const lb = document.getElementById("lb");
+  box.addEventListener("click", e => {
+    const b = e.target.closest(".ph"); if (!b) return; const r = rows[+b.dataset.i];
+    document.getElementById("lbImg").src = safe(r.url); document.getElementById("lbImg").alt = r.caption || "수업 사진";
+    document.getElementById("lbCap").textContent = r.caption || ""; lb.hidden = false;
+  });
+  lb.onclick = () => (lb.hidden = true);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") lb.hidden = true; });
+})();
+</script>
+</body>
+</html>

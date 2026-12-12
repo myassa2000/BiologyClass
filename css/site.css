@@ -1,0 +1,95 @@
+/* =====================================================================
+   쨉쌤의 과학 수업: 허브 페이지 공통 스타일
+   base.css의 토큰을 그대로 쓰고, 메뉴·카드·폼만 더한다.
+   ===================================================================== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-size:var(--fs-m);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;min-height:100vh;display:flex;flex-direction:column}
+main{flex:1}
+.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gutter)}
+a{color:var(--accent)}
+[hidden]{display:none!important}
+
+/* ---------- 윗줄 메뉴 ---------- */
+.sitebar{position:sticky;top:0;z-index:20;background:rgba(236,240,243,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.sitebar-in{display:flex;align-items:center;gap:8px 20px;min-height:58px;flex-wrap:wrap}
+.sitebrand{font-weight:800;font-size:var(--fs-l);letter-spacing:-.03em;color:var(--ink);text-decoration:none;margin-right:auto;display:inline-flex;align-items:center;min-height:var(--tap)}
+.sitelinks{display:flex;flex-wrap:wrap;gap:2px}
+.sitelinks a{display:inline-flex;align-items:center;min-height:var(--tap);padding:0 12px;border-radius:var(--r-btn);color:var(--ink-2);font-weight:600;font-size:var(--fs-s);text-decoration:none}
+.sitelinks a:hover{background:var(--paper-2);color:var(--ink)}
+.sitelinks a[aria-current="page"]{color:var(--accent);background:var(--accent-soft)}
+.sitemenu{display:none;border:1px solid var(--rule-2);background:var(--surface);border-radius:var(--r-btn);padding:0 14px;font-weight:700;font-size:var(--fs-s);color:var(--ink)}
+@media (max-width:860px){
+  .sitemenu{display:inline-flex;align-items:center}
+  .sitelinks{display:none;width:100%;padding-bottom:10px}
+  .sitelinks.open{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+
+/* ---------- 머리말 ---------- */
+.pagehead{padding:44px 0 26px}
+.pagehead h1{font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.035em;line-height:1.25}
+.pagehead p{margin-top:10px;max-width:46em;color:var(--ink-2)}
+.eyebrow{font-size:var(--fs-xs);font-weight:700;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+
+.note{margin:0 0 18px;padding:12px 16px;border-radius:var(--r-panel);background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--ink);font-size:var(--fs-s)}
+.note b{margin-right:6px}
+.note code{font-size:.95em;background:rgba(255,255,255,.6);padding:0 4px;border-radius:3px}
+
+/* ---------- 섹션과 카드 ---------- */
+.sec{padding:22px 0 12px;scroll-margin-top:72px}
+.sec>h2{font-size:var(--fs-xl);font-weight:800;letter-spacing:-.03em;line-height:1.3;margin-bottom:6px}
+.sec>.lead{color:var(--ink-2);font-size:var(--fs-s);margin-bottom:16px;max-width:46em}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-panel);padding:18px 20px;color:inherit;text-decoration:none;position:relative;transition:border-color .15s,transform .15s,box-shadow .15s}
+a.card:hover{border-color:var(--c,var(--accent));transform:translateY(-2px);box-shadow:0 4px 10px rgba(30,35,33,.08)}
+a.card:focus-visible{outline:2px solid var(--c,var(--accent));outline-offset:3px}
+.card h3{font-size:var(--fs-l);font-weight:800;letter-spacing:-.03em;line-height:1.35}
+.card p{font-size:var(--fs-s);color:var(--ink-2);line-height:1.62;flex:1}
+.card .meta{font-size:var(--fs-xs);color:var(--ink-3)}
+.badge{display:inline-flex;align-items:center;align-self:flex-start;font-size:var(--fs-xs);font-weight:700;padding:1px 9px;border-radius:var(--r-chip);background:var(--cs,var(--accent-soft));color:var(--c,var(--accent))}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:var(--fs-xs);font-weight:600;line-height:1.5;padding:1px 9px;border-radius:var(--r-chip);background:var(--paper-2);color:var(--ink-2)}
+.t1{--c:var(--stain-cell);--cs:var(--stain-cell-soft)}
+.t2{--c:var(--stain-meta);--cs:var(--stain-meta-soft)}
+.t3{--c:var(--stain-gene);--cs:var(--stain-gene-soft)}
+.t4{--c:var(--stain-evo);--cs:var(--stain-evo-soft)}
+.t5{--c:var(--eosin);--cs:var(--eosin-soft)}
+
+/* 홈의 큰 바로가기 */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;margin-top:26px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border-radius:var(--r-panel);background:var(--surface);border:1px solid var(--rule-2);text-decoration:none;color:var(--ink);border-top:4px solid var(--c);transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-2px);box-shadow:0 4px 10px rgba(30,35,33,.08)}
+.tile b{font-size:var(--fs-l);font-weight:800;letter-spacing:-.03em}
+.tile span{font-size:var(--fs-xs);color:var(--ink-2)}
+
+/* ---------- 폼 ---------- */
+.panel{background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-panel);padding:20px}
+.form{display:grid;gap:12px}
+.form .row{display:flex;flex-wrap:wrap;gap:12px}
+.form .row>*{flex:1 1 160px}
+.field{display:grid;gap:4px;font-size:var(--fs-s);font-weight:600;color:var(--ink-2)}
+.field input,.field select,.field textarea{font:inherit;font-size:var(--fs-m);font-weight:400;color:var(--ink);background:var(--surface);border:1px solid var(--control-line);border-radius:var(--r-btn);padding:9px 12px;min-height:var(--tap);width:100%}
+.field textarea{min-height:96px;resize:vertical}
+.field small{font-weight:400;color:var(--ink-3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:var(--tap);padding:0 18px;border-radius:var(--r-btn);border:1px solid var(--rule-2);background:var(--surface);color:var(--ink);font-weight:700;font-size:var(--fs-s);cursor:pointer;text-decoration:none}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{color:var(--no);border-color:var(--no-line)}
+.btn.small{min-height:34px;padding:0 10px;font-size:var(--fs-xs)}
+.btn:disabled{opacity:.5;cursor:default}
+.msg{font-size:var(--fs-s);min-height:1.4em}
+.msg.ok{color:var(--ok)}.msg.no{color:var(--no)}
+.empty{padding:28px;text-align:center;color:var(--ink-3);background:var(--surface);border:1px dashed var(--rule-2);border-radius:var(--r-panel)}
+
+/* ---------- 꼬리말 ---------- */
+#site-foot{margin-top:48px;border-top:1px solid var(--rule);padding:18px 0 34px;font-size:var(--fs-xs);color:var(--ink-3)}
+.foot{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap}
+.foot a{color:var(--ink-3)}
+
+@media (max-width:640px){
+  .pagehead{padding:28px 0 18px}
+  .pagehead h1{font-size:25px}
+  .cards{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){a.card,.tile{transition:none}a.card:hover,.tile:hover{transform:none}}
+
+/* 윗줄 메뉴가 붙어 있으므로 앵커로 이동할 때 그만큼 띄운다 */
+section[id],[id].sec{scroll-margin-top:72px}

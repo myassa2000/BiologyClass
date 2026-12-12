@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자료실 · 쨉쌤의 과학 수업</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.filter button{min-height:var(--tap);padding:0 16px;border-radius:var(--r-chip);border:1px solid var(--rule-2);background:var(--surface);color:var(--ink-2);font-weight:700;font-size:var(--fs-s);cursor:pointer}
+.filter button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="wrap">
+  <header class="pagehead">
+    <p class="eyebrow">자료실</p>
+    <h1>수업 자료</h1>
+    <p>수업 시간에 쓴 슬라이드, 학습지, 정리 자료를 모았어요. 단원을 골라 찾아보세요.</p>
+  </header>
+  <p class="note" id="demo-note" hidden></p>
+  <div class="filter" id="filter" role="group" aria-label="단원 고르기"></div>
+  <div class="cards" id="list"><p class="empty">불러오는 중…</p></div>
+</main>
+
+<div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async () => {
+  const E = DB.esc;
+  const UNITS = { basic: ["생명과학의 기초", "t1"], cellmeta: ["세포와 물질대사", "t2"], genetics: ["생물의 유전", "t3"], evo: ["진화와 분류", "t4"], etc: ["기타", "t5"] };
+  /* 저장소에 들어 있는 기본 자료 */
+  const BUILTIN = [
+    { title: "에너지대사의 균형", unit: "cellmeta", description: "1일 대사량의 구성, 에너지 섭취량과 소비량의 균형, 대사성 질환을 정리한 수업 슬라이드.", url: "materials/energy-balance.html", kind: "page" }
+  ];
+  let rows = [];
+  try { rows = await DB.list("materials", { order: "created_at.desc" }); }
+  catch (e) { document.getElementById("list").innerHTML = `<p class="empty">자료를 불러오지 못했어요. (${E(e.message)})</p>`; }
+  const all = rows.concat(BUILTIN);
+  let cur = "all";
+  const safe = u => /^(https:\/\/|data:|materials\/)/i.test(u || "") ? u : "#";
+  const label = r => r.kind === "link" ? "링크 열기 ↗" : r.kind === "page" ? "열기" : "내려받기";
+  function draw() {
+    const list = all.filter(r => cur === "all" || (r.unit || "etc") === cur);
+    document.getElementById("filter").innerHTML = [["all", "전체"], ...Object.entries(UNITS).map(([k, v]) => [k, v[0]])]
+      .map(([k, n]) => `<button type="button" data-u="${k}" aria-pressed="${k === cur}">${n}</button>`).join("");
+    document.getElementById("list").innerHTML = list.length ? list.map(r => {
+      const [un, t] = UNITS[r.unit] || UNITS.etc;
+      const ext = r.kind !== "page" && r.kind !== "link";
+      return `<a class="card ${t}" href="${E(safe(r.url))}" ${r.kind === "page" ? "" : 'target="_blank" rel="noopener"'} ${ext && r.filename ? `download="${E(r.filename)}"` : ""}>
+        <span class="badge">${E(un)}</span>
+        <h3>${E(r.title)}</h3>
+        ${r.description ? `<p>${E(r.description)}</p>` : ""}
+        <span class="meta">${r.created_at ? E(DB.date(r.created_at)) + " · " : ""}${label(r)}</span>
+      </a>`; }).join("") : '<p class="empty">이 단원에는 아직 자료가 없어요.</p>';
+  }
+  document.getElementById("filter").addEventListener("click", e => { const b = e.target.closest("[data-u]"); if (b) { cur = b.dataset.u; draw(); } });
+  draw();
+})();
+</script>
+</body>
+</html>

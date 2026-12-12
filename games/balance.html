@@ -1,0 +1,367 @@
+<!doctype html><html lang="ko"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>극악 밸런스 게임</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a noisy, fun class chat game on the projector
+   IDEA a real balance scale on a split red/blue game-show stage: each choice hangs from one pan and votes tip the beam
+   PICTURE the scale itself, beam + post + two hanging choice cards, tilting live as hands are counted
+   COLOUR left half coral, right half electric blue, white cards, ink beam, sunflower pivot and VS badge
+   TYPE Do Hyeon display + Noto Sans KR text
+   LAYOUT laptop: slim header with categories, the scale filling the stage, a white control dock under it; phone: same scale narrower, dock stacks */
+:root{color-scheme:light;--a:#ff5a4a;--a2:#e8412f;--b:#2f6bff;--b2:#1f55e0;--ink:#16171d;--paper:#fff;--sun:#ffd23c;--mute:#5f6472;--soft:rgba(255,255,255,.85)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:linear-gradient(90deg,var(--a) 0 50%,var(--b) 50% 100%)}
+body{margin:0;min-height:100%;color:#fff;font:16px/1.5 'Noto Sans KR',system-ui,sans-serif;overflow-x:clip;background:linear-gradient(90deg,var(--a) 0 50%,var(--b) 50% 100%)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.gut{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:'Do Hyeon',sans-serif;font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:16px 6px}
+.top h1{font-size:clamp(30px,3.4vw,42px);margin-right:auto;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{flex:none;border:0;border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px;background:rgba(0,0,0,.22);color:#fff;white-space:nowrap}
+.cats button.on{background:var(--paper);color:var(--ink)}
+.tbtn{border:2px solid rgba(255,255,255,.7);background:rgba(0,0,0,.12);border-radius:12px;padding:7px 14px;font-weight:700;font-size:15px}
+.tbtn:hover{background:rgba(0,0,0,.25)}
+.meta{display:flex;justify-content:space-between;gap:10px;font-weight:700;padding-top:6px;color:var(--soft);font-size:15px}
+.stage{position:relative;height:var(--sh,520px);margin-top:4px}
+.post{position:absolute;left:50%;top:44px;bottom:28px;width:16px;margin-left:-8px;background:var(--ink);border-radius:8px}
+.base{position:absolute;left:50%;bottom:6px;width:min(220px,40%);height:30px;transform:translateX(-50%);background:var(--ink);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);border-radius:6px}
+.beam{position:absolute;left:25%;right:25%;top:44px;height:16px;margin-top:-8px;background:var(--ink);border-radius:8px;transform:rotate(var(--deg,0deg));transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.beam::before,.beam::after{content:'';position:absolute;top:50%;width:18px;height:18px;margin-top:-9px;border-radius:50%;background:var(--sun);border:4px solid var(--ink)}
+.beam::before{left:-9px}.beam::after{right:-9px}
+.vs{position:absolute;left:50%;top:44px;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font:400 32px/1 'Do Hyeon',sans-serif;border:5px solid var(--ink);z-index:3}
+.pan{position:absolute;top:44px;width:min(40%,440px);transform:translate(-50%,var(--dy,0px));transition:transform .7s cubic-bezier(.3,1.5,.5,1);display:flex;flex-direction:column;align-items:center}
+.pan.l{left:25%}.pan.r{left:75%}
+.str{width:62%;height:46px;display:block;overflow:visible}
+.str path{fill:none;stroke:var(--ink);stroke-width:3;vector-effect:non-scaling-stroke}
+.card{width:100%;border:0;border-radius:20px;background:var(--paper);color:var(--ink);padding:clamp(14px,2vw,24px);text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;box-shadow:0 8px 0 rgba(0,0,0,.22);min-height:var(--ch,200px);transition:transform .1s}
+.card:active{transform:translateY(3px)}
+.card .tag{font:400 22px/1 'Do Hyeon',sans-serif;color:#fff;border-radius:10px;padding:5px 12px}
+.l .card .tag{background:var(--a)}.r .card .tag{background:var(--b)}
+.card .txt{font:400 clamp(22px,2.6vw,34px)/1.25 'Do Hyeon',sans-serif;word-break:keep-all;overflow-wrap:anywhere;flex:1;display:grid;place-items:center}
+.card .cnt{display:flex;align-items:baseline;gap:8px;font-weight:900}
+.card .cnt b{font:400 44px/1 'Do Hyeon',sans-serif}
+.l .card .cnt b{color:var(--a2)}.r .card .cnt b{color:var(--b2)}
+.card .cnt span{color:var(--mute);font-size:16px}
+.card .hint{font-size:13px;color:var(--mute)}
+.minus{margin-top:10px;border:0;border-radius:999px;background:rgba(0,0,0,.25);padding:6px 14px;font-weight:700;font-size:14px}
+.win .card{box-shadow:0 0 0 5px var(--sun),0 8px 0 rgba(0,0,0,.22)}
+.dock{background:var(--paper);color:var(--ink);border-radius:20px;padding:16px clamp(14px,2vw,22px);box-shadow:0 8px 0 rgba(0,0,0,.2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;margin-bottom:28px}
+.talk{display:flex;gap:12px;align-items:center;min-height:52px}
+.talk .lb{flex:none;font:400 20px/1 'Do Hyeon',sans-serif;border-radius:10px;padding:7px 12px;background:var(--ink);color:#fff}
+.talk .lb.tw{background:var(--sun);color:var(--ink)}
+.talk p{margin:0;font-size:18px;font-weight:700;word-break:keep-all}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.btn{border:2px solid var(--ink);background:#fff;border-radius:12px;padding:10px 16px;font-weight:900;font-size:16px;box-shadow:0 4px 0 var(--ink)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn:disabled{opacity:.35;box-shadow:none;cursor:default}
+.btn.y{background:var(--sun)}
+.btn.k{background:var(--ink);color:#fff}
+.btn.on{background:var(--ink);color:#fff}
+.modal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:rgba(10,10,20,.6)}
+.mcard{width:min(640px,100%);max-height:calc(100svh - 32px);overflow:auto;background:#fff;color:var(--ink);border-radius:20px;padding:22px clamp(16px,3vw,28px)}
+.mcard h2{font-size:32px;margin-bottom:10px}
+.mcard .row2{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}
+.f{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-weight:700}
+.f input{border:2px solid #d4d7e0;border-radius:12px;padding:12px 14px;font-size:17px;font-weight:500}
+.f.a input{border-color:var(--a)}.f.b input{border-color:var(--b)}
+.hl{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.hi{display:grid;grid-template-columns:minmax(0,1fr) 118px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eceef3;font-size:15px}
+.hi .x{text-align:right;word-break:keep-all}.hi .y{word-break:keep-all}
+.bar{display:flex;height:26px;border-radius:8px;overflow:hidden;font-weight:900;font-size:13px;color:#fff}
+.bar i{display:grid;place-items:center;font-style:normal;background:var(--a)}.bar i+i{background:var(--b)}
+.best{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 10px}
+.best div{border-radius:14px;background:#f3f4f8;padding:12px}
+.best b{display:block;font:400 20px 'Do Hyeon',sans-serif}
+.empty{color:var(--mute);padding:14px 0}
+@media(prefers-reduced-motion:reduce){.beam,.pan{transition:none}}
+@media(max-width:720px){.dock{grid-template-columns:minmax(0,1fr)}.btns{justify-content:flex-start}}
+@media(max-width:600px){
+ .top h1{width:100%}
+ .cats{flex-wrap:nowrap;overflow-x:auto;width:100%;padding-bottom:4px;scrollbar-width:none}
+ .pan{width:44%}
+ .card{border-radius:14px;padding:12px 10px;gap:6px}
+ .card .tag{font-size:17px}
+ .card .txt{font-size:19px}
+ .card .cnt b{font-size:32px}
+ .card .hint{display:none}
+ .vs{width:54px;height:54px;margin:-27px 0 0 -27px;font-size:24px;border-width:4px}
+ .talk{flex-direction:column;align-items:flex-start;gap:6px}
+ .talk p{font-size:16px}
+ .hi{grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);font-size:13px}
+ .best{grid-template-columns:1fr}
+}
+</style>
+</head><body>
+
+<header class="gut"><div class="wrap top">
+  <h1>극악 밸런스 게임</h1>
+  <div class="cats" id="cats"></div>
+  <button class="tbtn" id="bMake">직접 만들기</button>
+  <button class="tbtn" id="bLog">오늘의 기록</button>
+</div></header>
+
+<main class="gut"><div class="wrap">
+  <div class="meta"><span id="mNo"></span><span id="mCat"></span></div>
+  <div class="stage" id="stage">
+    <div class="post"></div><div class="base"></div>
+    <div class="beam" id="beam"></div>
+    <div class="pan l" id="panL"><svg class="str" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L3 46M50 0L97 46"/></svg><button class="card" data-v="0"><span class="tag">A</span><span class="txt" id="tA"></span><span class="cnt"><b id="nA">0</b><span id="pA"></span></span><span class="hint">눌러서 한 표 추가</span></button><button class="minus" data-m="0">− 1표</button></div>
+    <div class="pan r" id="panR"><svg class="str" viewBox="0 0 100 46" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0L3 46M50 0L97 46"/></svg><button class="card" data-v="1"><span class="tag">B</span><span class="txt" id="tB"></span><span class="cnt"><b id="nB">0</b><span id="pB"></span></span><span class="hint">눌러서 한 표 추가</span></button><button class="minus" data-m="1">− 1표</button></div>
+    <div class="vs">VS</div>
+  </div>
+  <section class="dock">
+    <div class="talk"><span class="lb" id="tLb">이야기</span><p id="tTx"></p></div>
+    <div class="btns">
+      <button class="btn" id="bHide">결과 숨기기</button>
+      <button class="btn y" id="bTwist">조건 추가!</button>
+      <button class="btn" id="bWhy">이유 말하기</button>
+      <button class="btn k" id="bNext">다음 질문</button>
+    </div>
+  </section>
+</div></main>
+
+<div class="modal" id="mMake" hidden><form class="mcard" id="fMake">
+  <h2>우리 반 밸런스 게임 만들기</h2>
+  <p style="margin:0;color:var(--mute)">둘 다 고르기 싫거나, 둘 다 너무 갖고 싶은 선택지일수록 재미있어요.</p>
+  <label class="f a">A 선택지<input id="iA" maxlength="40" placeholder="예: 평생 여름만 계속되기"></label>
+  <label class="f b">B 선택지<input id="iB" maxlength="40" placeholder="예: 평생 겨울만 계속되기"></label>
+  <label class="f">추가 조건 (없어도 돼요)<input id="iT" maxlength="60" placeholder="예: 단, 에어컨과 난로는 없다"></label>
+  <div class="row2"><button type="button" class="btn" data-close>취소</button><button class="btn y" type="submit">이 질문으로 하기</button></div>
+</form></div>
+
+<div class="modal" id="mLog" hidden><div class="mcard">
+  <h2>오늘의 기록</h2>
+  <div id="logBody"></div>
+  <div class="row2"><button class="btn" id="bClear">기록 지우기</button><button class="btn k" data-close>닫기</button></div>
+</div></div>
+
+<script>
+{
+const RAW=`#love|연애
+연락을 하루 종일 하는 애인|연락은 거의 없지만 만나면 최고인 애인|단, 사귄 지 이제 100일째다
+애인이 내 친구 깻잎 떼어 주는 거 OK|애인이 내 친구 깻잎 떼어 주는 거 절대 NO|단, 그 친구는 애인과 오늘 처음 만났다
+애인이 내 친구 패딩 지퍼 올려 주기 OK|애인이 내 친구 패딩 지퍼 올려 주기 절대 NO|단, 친구가 손을 다쳐서 깁스를 했다
+나를 더 좋아하는 사람과 사귀기|내가 더 좋아하는 사람과 사귀기|단, 그 마음의 차이는 끝까지 그대로다
+전 애인과 친구로 지내는 애인|전 애인 연락처까지 싹 지운 애인|단, 그 전 애인은 같은 학교에 다닌다
+얼굴은 내 이상형인데 대화가 안 통하는 애인|얼굴은 평범한데 대화가 끝없이 통하는 애인|단, 매일 같이 등하교해야 한다
+기념일은 다 챙기는데 평소엔 무심한 애인|기념일은 다 까먹는데 평소엔 다정한 애인|단, 내 생일도 기념일에 포함이다
+썸만 3개월 타다가 사귀기|만난 지 3일 만에 바로 사귀기|단, 둘 다 1년 뒤 헤어질 확률은 똑같다
+고백했다가 차이고 어색한 친구로 남기|고백 안 하고 졸업할 때까지 혼자 좋아하기|단, 그 사람은 우리 반이다
+질투를 아주 많이 하는 애인|질투를 아예 안 하는 애인|단, 나는 이성 친구가 많은 편이다
+공개 연애 (반 전체가 앎)|비밀 연애 (아무도 모름)|단, 헤어질 때도 똑같이 공개 또는 비밀이다
+애인이 내 절친과 단둘이 영화 보기 OK|애인이 내 절친과 단둘이 영화 보기 절대 NO|단, 나는 그 영화를 이미 봤다
+싸우면 그날 바로 풀어야 하는 애인|싸우면 며칠 생각할 시간을 갖는 애인|단, 한 달에 두 번은 싸운다
+애인이 내 휴대폰을 언제든 봐도 됨 (서로 공개)|서로 휴대폰은 절대 안 보기|단, 한 번 정하면 바꿀 수 없다
+연하 애인|연상 애인|단, 나이 차이는 딱 두 살이다
+#friend|친구
+내 비밀을 다 아는 단짝 1명|적당히 친한 친구 20명|단, 그 단짝은 다른 학교에 다닌다
+절친의 뒷담을 알게 되자마자 따지기|절친의 뒷담을 알고도 모른 척하기|단, 증거는 다른 친구가 보내 준 캡처 한 장뿐이다
+절친이 내 애인을 좋아한다고 고백함|애인이 내 절친을 좋아한다고 고백함|단, 둘 다 진심이다
+나만 빼고 만든 단톡방이 있다는 걸 알게 되기|평생 모르고 지내기|단, 그 방에는 내 단짝도 있다
+돈 빌려 가고 자꾸 까먹는 착한 친구|돈 계산은 칼 같은데 말이 차가운 친구|단, 둘 다 10년 지기다
+약속에 항상 30분씩 늦는 친구|약속을 자주 당일에 취소하는 친구|단, 둘 다 사과는 진심으로 한다
+친구 노래 실력이 별로라고 솔직하게 말하기|정말 잘한다고 칭찬해 주기|단, 그 친구는 다음 주에 오디션을 본다
+단짝이 내가 싫어하는 애와 절친 되기|단짝이 먼 곳으로 전학 가기|단, 연락은 계속 할 수 있다
+조별 과제 무임승차한 친구 이름 빼고 내기|그냥 이름 같이 넣어 주기|단, 그 친구는 평소엔 정말 좋은 친구다
+6명 친구 무리 중 한 명으로 지내기|딱 한 명 단짝하고만 다니기|단, 무리에는 나랑 안 맞는 애가 한 명 있다
+친구 생일에 내 용돈 절반으로 비싼 선물|손편지와 작은 간식|단, 그 친구는 작년에 나한테 비싼 선물을 줬다
+#school|학교·입시
+내신 1등급, 모의고사 4등급|내신 4등급, 모의고사 1등급|단, 수시와 정시 중 하나만 노릴 수 있다
+꿈꾸던 학과, 이름 처음 들어보는 대학|누구나 아는 대학, 관심 없는 학과|단, 전과는 불가능하다
+야자 매일 밤 10시까지, 주말은 완전 자유|야자 없음, 대신 주말 이틀 다 학원|단, 공부하는 총 시간은 똑같다
+수행평가 전부 조별 과제|수행평가 전부 혼자 하는 발표|단, 조는 선생님이 랜덤으로 짠다
+시험 전날 밤샘 벼락치기|평소에 매일 1시간, 전날은 푹 자기|단, 지금까지는 벼락치기 점수가 더 잘 나왔다
+1년 내내 맨 앞 가운데 자리 고정|매달 랜덤 자리 (맨 뒤 창가도 가능)|단, 짝도 함께 정해진다
+해외 수학여행, 방 배정은 랜덤|국내 수학여행, 친한 친구와 같은 방|단, 4박 5일이다
+교복 폐지, 매일 사복 코디 고민|교복 유지, 아침에 10분 더 자기|단, 사복은 반 친구들이 매일 본다
+전교 1등인데 친한 친구가 없음|성적은 중간인데 반 인기 1위|단, 졸업까지 2년 남았다
+등교하면 휴대폰 걷기 (쉬는 시간도 없음)|휴대폰 자유, 대신 점심시간 30분 단축|단, 1년 동안
+반장 맡기 (생기부 좋음, 일 많음)|그냥 평범한 반원|단, 담임 선생님이 아주 엄격하다
+#money|돈·진로
+월 300, 정년까지 잘릴 걱정 없는 직장|월 1000, 언제 잘릴지 모르는 직장|단, 둘 다 하루 9시간 근무다
+좋아하는 일로 월 200|싫어하는 일로 월 600|단, 30년 동안 해야 한다
+지금 당장 1억|10년 뒤 10억|단, 10년 동안 이 사실을 아무에게도 말하면 안 된다
+대학 안 가고 지금 바로 연봉 4천 취업|대학 4년 다니고 연봉 6천 취업 (확률 70%)|단, 학자금 대출은 내가 갚는다
+연봉 1억, 매일 야근|연봉 4천, 매일 6시 칼퇴|단, 주말 출근은 둘 다 없다
+구독자 100만 유튜버, 악플 매일 수백 개|평범한 회사원, 악플 0개|단, 유튜버는 얼굴 공개가 필수다
+로또 20억, 가족과 친구 모두가 앎|로또 5억, 아무도 모름|단, 빌려 달라는 부탁은 꼭 들어온다
+창업 성공 확률 10% (성공하면 100억)|대기업 입사 확률 100% (평생 안정)|단, 창업에 실패하면 빚이 1억 생긴다
+1년 동안 스마트폰 없이 살면 3천만 원|그냥 지금처럼 살기|단, 친구 연락은 집 전화로만 받는다
+평생 재택근무 (원룸)|매일 출근, 회사는 집에서 걸어서 5분|단, 동료들은 다 좋은 사람이다
+#family|가족
+부모님이 내 SNS를 전부 팔로우|부모님이 내 성적을 실시간 알림으로 받음|단, 차단하거나 숨길 수 없다
+용돈은 많은데 통금 저녁 8시|용돈은 적은데 통금 없음|단, 고등학교 졸업할 때까지
+형제자매와 넓은 방 같이 쓰기|침대 하나 겨우 들어가는 내 방|단, 졸업할 때까지
+친구 같은 부모님 (대신 내 친구 모임에 자주 끼심)|엄격한 부모님 (대신 사생활은 철저히 존중)|단, 성인이 될 때까지
+외동으로 태어나기|5남매 중 셋째로 태어나기|단, 집안 형편은 똑같다
+명절에 친척들의 성적·진로 질문 폭격|명절에 혼자 집에서 공부|단, 세뱃돈은 친척 모임에서만 받는다
+스무 살 되자마자 독립 (생활비 내가 벌기)|서른 살까지 부모님 집 (생활비 0원)|단, 통금과 잔소리는 지금 그대로다
+#sns|SNS·폰
+내 검색 기록 전부 공개|내 메신저 대화 전부 공개|단, 반 단톡방에 공개된다
+1년 동안 유튜브 금지|1년 동안 메신저 금지|단, 친구 연락은 문자로만 온다
+팔로워 10만, 다 모르는 사람|팔로워 30명, 다 진짜 친구|단, 좋아요 수는 모두에게 보인다
+내 사진첩 랜덤 1장 반 전체 공개|내 최근 메시지 랜덤 1개 반 전체 공개|단, 내가 고를 수 없다
+흑역사 영상 조회수 100만 (얼굴은 안 나옴)|흑역사 영상 우리 학교만 봄 (얼굴 나옴)|단, 졸업할 때까지 계속 돈다
+고백 메시지를 읽씹당하기|고백 메시지를 안읽씹당하기|단, 사흘째 답이 없다
+하루 스마트폰 1시간 제한|스마트폰 무제한, 대신 사용 시간 반 전체 공개|단, 매주 순위가 발표된다
+와이파이 없는 5성급 호텔|와이파이 빵빵한 찜질방|단, 3박 4일이다
+배터리가 늘 15%인 휴대폰|데이터가 늘 느린 휴대폰|단, 1년 동안
+#ethics|양심 딜레마
+친구의 커닝을 선생님께 알리기|친구의 커닝을 모른 척하기|단, 상대평가라 내 등급이 밀릴 수 있다
+절친의 잘못을 끝까지 숨겨 주기|절친의 잘못을 선생님께 말하기|단, 다른 친구가 대신 혼나고 있다
+친구 옷이 정말 안 어울린다고 솔직하게 말하기|예쁘다고 해 주기|단, 환불 기한이 오늘까지다
+내 실수로 반 전체가 단체 벌, 자수하기|조용히 넘어가기|단, 아무도 내가 한 걸 모른다
+거스름돈 만 원을 더 받았을 때 돌려주러 가기|그냥 갖기|단, 이미 버스를 타고 다섯 정거장 왔다
+유출된 시험 문제가 단톡방에 돌 때 보기|끝까지 안 보기|단, 반 친구 대부분이 이미 봤다
+친구 애인이 바람피우는 걸 봄, 친구에게 말하기|모른 척하기|단, 친구는 요즘 그 애인 덕분에 엄청 행복하다
+억울한 누명, 끝까지 싸우기|억울하지만 인정하고 빨리 끝내기|단, 싸우면 6개월이 걸린다
+#power|초능력·상상
+남의 생각 읽기 (끌 수 없음)|10초 뒤 미래 보기 (끌 수 없음)|단, 아무에게도 말할 수 없다
+인생 딱 한 번 처음부터 다시 살기 (기억 유지)|10년 뒤 내 모습 미리 보기|단, 미래는 바꿀 수 없다
+하루 1시간 투명 인간|하루 1번 순간 이동|단, 쓸 때마다 들킬 확률이 10%다
+시험 문제 답이 다 보이는 능력|한 번 본 건 절대 안 잊는 능력|단, 답이 보이는 능력은 대학 가면 사라진다
+잠을 안 자도 되는 몸|밥을 안 먹어도 되는 몸|단, 꿈 또는 맛은 영영 잃는다
+좋아하는 사람의 마음을 1분 동안 읽기|좋아하는 사람 기억 속 내 흑역사 1개 지우기|단, 딱 한 번
+평생 거짓말을 못 하기|평생 남의 거짓말을 다 알아채기|단, 끌 수 없다
+내 수명 미리 보기|내 미래 결혼 상대 미리 보기|단, 둘 다 바꿀 수 없다
+10년 젊어지는 약 1알|지금 당장 10억|단, 약은 서른 살 이후에만 먹을 수 있다
+부모님 고등학생 시절로 가서 하루 지내기|미래 내 자녀를 하루 만나기|단, 정체를 밝힐 수 없다
+#food|음식
+탕수육 부먹|탕수육 찍먹|단, 진 쪽은 1년 동안 이긴 쪽 방식으로만 먹는다
+팥붕 (팥 붕어빵)|슈붕 (슈크림 붕어빵)|단, 평생 한 가지만 먹을 수 있다
+물렁한 복숭아|딱딱한 복숭아|단, 평생 한 종류만 먹을 수 있다
+민트초코는 최고의 디저트다|민트초코는 치약 맛이다|단, 진 쪽이 민트초코 한 통을 먹는다
+평생 매운 음식 금지 (떡볶이, 마라탕 포함)|평생 단 음식 금지 (케이크, 아이스크림 포함)|단, 오늘부터다
+평생 라면 금지|평생 치킨 금지|단, 친구들이 매일 내 앞에서 그걸 먹는다
+콜라 없는 치킨|치킨무 없는 치킨|단, 양념 반 후라이드 반이다
+급식 맛있는 학교, 매점 없음|급식은 별로, 매점 있음 (가격 비쌈)|단, 3년 다녀야 한다
+순대는 소금|순대는 쌈장|단, 오늘은 진 쪽 방식으로 먹는다
+평생 마라탕 금지|평생 떡볶이 금지|단, 친구들 모임 메뉴는 늘 둘 중 하나다
+#survive|극한 상황
+좀비 세상에서 혼자 살아남기|좀비 세상에서 반 친구 전체와 함께|단, 반에 감염자가 한 명 숨어 있다
+무인도 1년, 절친과 함께|무인도 1년, 혼자지만 인터넷 되는 휴대폰|단, 구조대는 1년 뒤 반드시 온다
+한 달 동안 씻지 않기|한 달 동안 이 닦지 않기|단, 매일 학교에 간다
+1년 동안 휴대폰 없이 살기|1년 동안 친구 없이 살기 (휴대폰은 있음)|단, 게임은 혼자 하는 것만 된다
+수능 날 30분 늦잠|수능 날 신분증 두고 오기|단, 집까지 왕복 40분이다
+엘리베이터에 1시간 갇히기, 전 애인과|엘리베이터에 1시간 갇히기, 짝사랑 상대와|단, 휴대폰이 꺼졌다
+귀신의 집 혼자 끝까지 가기|친구들 앞에서 번지점프|단, 중간에 포기하면 영상이 공개된다
+모르는 사람만 가득한 파티에서 3시간|사이 안 좋은 친구와 단둘이 카페 3시간|단, 휴대폰을 꺼내면 안 된다
+#daily|일상·취향
+평생 여름|평생 겨울|단, 에어컨과 난로는 없다
+아침 샤워파|저녁 샤워파|단, 평생 한쪽만 할 수 있다
+영화 결말 스포일러 당하기|30시간 한 게임 세이브 파일 날아가기|단, 둘 다 엄청 기대하던 거였다
+휴일에 집에서 하루 종일 혼자 뒹굴기|휴일에 친구들과 밖에서 하루 종일|단, 평일에 이미 녹초가 됐다
+밤 11시에 자고 아침 6시에 일어나기|새벽 3시에 자고 오전 10시에 일어나기|단, 수면 시간은 똑같이 7시간이다
+머리 스타일 평생 고정 (지금 그대로)|매일 아침 랜덤 헤어스타일|단, 사진은 매일 찍힌다
+노래방 가면 무조건 첫 곡 부르기|노래방 가면 무조건 마지막 곡 부르기|단, 반 친구 15명과 간다`;
+
+const CATS=[],Q=[];let cur;
+for(const ln of RAW.split('\n')){if(ln[0]==='#'){const[id,name]=ln.slice(1).split('|');cur={id,name};CATS.push(cur);continue}const[a,b,t]=ln.split('|');Q.push({a,b,t:t||'',c:cur.id})}
+const CATM=Object.fromEntries(CATS.map(c=>[c.id,c.name]));
+const WHY=['적게 고른 쪽부터 한 명씩, 왜 그쪽인지 딱 한 문장으로!','반대편을 설득해 보세요. 한 명이라도 넘어오면 표를 옮겨요!','양쪽 대표 한 명씩, 30초 동안 반론 대결!','내가 고르지 않은 쪽의 장점을 하나만 인정해 보세요.','반대편 논리의 가장 약한 부분은 어디일까요? 반박해 봐요.','조건이 하나 바뀐다면 마음이 바뀔까요? 바뀌는 조건을 말해 보세요.','마지막까지 고민한 사람은 누구? 무엇 때문에 망설였나요?','선생님은 어느 쪽을 골랐을까요? 맞힌 쪽에 1점!','10년 뒤의 나라면 어느 쪽을 고를까요?','이 질문에서 진짜 갈리는 가치는 무엇일까요? (돈, 마음, 자유, 의리…)'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='balance-game-v2';
+let ST={cat:'all',hide:false,log:[],seen:[]};
+try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r)ST=Object.assign(ST,r)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ST))}catch(e){}};
+let G={q:null,v:[0,0],twist:false,talk:'',why:-1,shown:false,no:0};
+
+function deck(){return Q.map((q,i)=>i).filter(i=>ST.cat==='all'||Q[i].c===ST.cat)}
+function pickNext(){
+  const d=deck();let fresh=d.filter(i=>!ST.seen.includes(i));
+  if(!fresh.length){ST.seen=ST.seen.filter(i=>!d.includes(i));fresh=d}
+  const i=fresh[Math.floor(Math.random()*fresh.length)];ST.seen.push(i);return {...Q[i]}}
+function record(){
+  if(!G.q||G.v[0]+G.v[1]===0)return;
+  const e={a:G.q.a,b:G.q.b,va:G.v[0],vb:G.v[1],tw:G.twist};
+  const last=ST.log[ST.log.length-1];
+  if(last&&last.id===G.id)ST.log[ST.log.length-1]={...e,id:G.id};else ST.log.push({...e,id:G.id});
+  if(ST.log.length>80)ST.log.shift();save()}
+function next(q){record();G={q:q||pickNext(),v:[0,0],twist:false,why:-1,shown:!ST.hide,no:G.no+1,id:Date.now()};save();render()}
+
+function layout(){
+  const st=$('#stage'),W=st.clientWidth;
+  const cards=[...st.querySelectorAll('.card')];cards.forEach(c=>c.style.minHeight='0');
+  const ch=Math.max(...cards.map(c=>c.offsetHeight),W<600?150:200);
+  st.style.setProperty('--ch',ch+'px');
+  const arm=W*.25,maxDeg=W<600?12:14,swing=Math.sin(maxDeg*Math.PI/180)*arm;
+  st.style.setProperty('--sh',Math.ceil(Math.max(44+46+ch+64+swing+40,Math.min(window.innerHeight-260,ch+360)))+'px');
+  const[a,b]=G.v,tot=a+b,show=G.shown||!ST.hide;
+  const deg=show&&tot?maxDeg*(b-a)/Math.max(tot,3):0;
+  const dy=Math.sin(deg*Math.PI/180)*arm;
+  $('#beam').style.setProperty('--deg',deg+'deg');
+  $('#panL').style.setProperty('--dy',(-dy)+'px');$('#panR').style.setProperty('--dy',dy+'px')}
+function render(){
+  const q=G.q,[a,b]=G.v,tot=a+b,show=G.shown||!ST.hide;
+  $('#cats').innerHTML=[['all','전체'],...CATS.map(c=>[c.id,c.name])].map(([id,n])=>`<button data-c="${id}" class="${ST.cat===id?'on':''}">${n}</button>`).join('');
+  $('#mNo').textContent=`${G.no}번째 질문`;
+  $('#mCat').textContent=q.c?CATM[q.c]:'우리 반이 만든 질문';
+  $('#tA').textContent=q.a;$('#tB').textContent=q.b;
+  $('#nA').textContent=show?a:'?';$('#nB').textContent=show?b:'?';
+  $('#pA').textContent=show&&tot?Math.round(a/tot*100)+'%':ST.hide&&!G.shown?'숨김':'표';
+  $('#pB').textContent=show&&tot?Math.round(b/tot*100)+'%':ST.hide&&!G.shown?'숨김':'표';
+  $('#panL').classList.toggle('win',show&&a>b);$('#panR').classList.toggle('win',show&&b>a);
+  const lb=$('#tLb'),tx=$('#tTx');
+  if(G.twist){lb.textContent='추가 조건';lb.className='lb tw';tx.textContent=q.t.replace(/[.!?]?$/,'.')+' 그래도 같은 쪽을 고를 건가요?'}
+  else if(G.why>=0){lb.textContent='이야기';lb.className='lb';tx.textContent=WHY[G.why]}
+  else{lb.textContent='투표';lb.className='lb';tx.textContent=tot?(show?(a===b?'팽팽해요! 누가 마음을 바꿀까요?':`${a>b?'A':'B'} 쪽이 ${Math.abs(a-b)}표 앞서요.`):`지금까지 ${tot}표. 결과는 숨겨져 있어요.`):'A와 B 중 하나를 골라 손을 들고, 선생님이 카드를 눌러 한 표씩 세어 주세요.'}
+  const h=$('#bHide');h.classList.toggle('on',ST.hide);h.textContent=ST.hide?(G.shown?'다시 숨기기':'결과 공개!'):'결과 숨기기';
+  $('#bTwist').disabled=!q.t||G.twist;
+  layout()}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');
+  if(!t){if(e.target.classList&&e.target.classList.contains('modal'))e.target.hidden=true;return}
+  if(t.dataset.close!==undefined){t.closest('.modal').hidden=true;return}
+  if(t.dataset.v!==undefined){G.v[+t.dataset.v]++;render();return}
+  if(t.dataset.m!==undefined){const k=+t.dataset.m;G.v[k]=Math.max(0,G.v[k]-1);render();return}
+  if(t.dataset.c){ST.cat=t.dataset.c;save();next();return}
+  switch(t.id){
+    case'bNext':next();break;
+    case'bTwist':record();G.twist=true;G.v=[0,0];G.shown=!ST.hide;G.id=Date.now();render();break;
+    case'bWhy':G.twist=false;G.why=(G.why+1+Math.floor(Math.random()*(WHY.length-1)))%WHY.length;render();break;
+    case'bHide':if(!ST.hide){ST.hide=true;G.shown=false}else if(!G.shown){G.shown=true}else{ST.hide=false;G.shown=true}save();render();break;
+    case'bMake':$('#mMake').hidden=false;$('#iA').focus();break;
+    case'bLog':renderLog();$('#mLog').hidden=false;break;
+    case'bClear':if(t.dataset.arm){ST.log=[];save();renderLog();delete t.dataset.arm;t.textContent='기록 지우기'}else{t.dataset.arm=1;t.textContent='정말 지울까요?';setTimeout(()=>{delete t.dataset.arm;t.textContent='기록 지우기'},2600)}break;
+  }});
+$('#fMake').addEventListener('submit',e=>{e.preventDefault();const a=$('#iA').value.trim(),b=$('#iB').value.trim();if(!a||!b){(a?$('#iB'):$('#iA')).focus();return}
+  const tw=$('#iT').value.trim();next({a,b,t:tw?(/^단[,\s]/.test(tw)?tw:'단, '+tw):'',c:''});$('#mMake').hidden=true;['#iA','#iB','#iT'].forEach(s=>$(s).value='')});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){document.querySelectorAll('.modal').forEach(m=>m.hidden=true);return}
+  if(e.target.tagName==='INPUT'||[...document.querySelectorAll('.modal')].some(m=>!m.hidden))return;
+  if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){G.v[0]++;render()}
+  else if(e.key==='ArrowRight'||e.key==='b'||e.key==='B'){G.v[1]++;render()}
+  else if(e.key===' '||e.key==='Enter'){if(e.target.tagName!=='BUTTON'){e.preventDefault();next()}}});
+
+function renderLog(){
+  record();
+  const L=ST.log.filter(l=>l.va+l.vb>0),body=$('#logBody');
+  if(!L.length){body.innerHTML='<p class="empty">아직 투표한 질문이 없어요. 카드를 눌러 표를 세면 여기에 쌓여요.</p>';return}
+  const r=l=>l.va/(l.va+l.vb);
+  const close=[...L].sort((x,y)=>Math.abs(r(x)-.5)-Math.abs(r(y)-.5))[0];
+  const far=[...L].sort((x,y)=>Math.abs(r(y)-.5)-Math.abs(r(x)-.5))[0];
+  const side=l=>l.va>=l.vb?l.a:l.b;
+  body.innerHTML=`<div class="best"><div>가장 팽팽했던 질문<b>${esc(close.a)} vs ${esc(close.b)}</b>${close.va} : ${close.vb}</div><div>가장 한쪽으로 쏠린 질문<b>${esc(side(far))}</b>${Math.round(Math.max(r(far),1-r(far))*100)}%가 골랐어요</div></div>`+
+  '<div class="hl">'+L.slice().reverse().map(l=>{const p=Math.round(r(l)*100);return`<div class="hi"><span class="x">${esc(l.a)}</span><div class="bar"><i style="width:${Math.max(p,0)}%">${p>=18?l.va:''}</i><i style="width:${100-p}%">${100-p>=18?l.vb:''}</i></div><span class="y">${esc(l.b)}${l.tw?' <small style="color:var(--mute)">(조건 추가)</small>':''}</span></div>`}).join('')+'</div>'}
+
+window.addEventListener('resize',layout);
+document.fonts&&document.fonts.ready.then(layout);
+window.__bg={Q,CATS,get G(){return G},ST};
+const H=window.claude&&window.claude.hot;
+if(H&&H.snapshot)H.snapshot(()=>({G}));
+const boot=d=>{if(d&&d.G&&d.G.q){G=d.G;render()}else{next({...Q[0],c:Q[0].c});G.no=1;render()}};
+H&&H.ready?H.ready(boot):boot((H&&H.data)||{});
+}
+</script>
+
+<script src="../js/backlink.js"></script>
+</body></html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>반별 대항전 · 쨉쌤의 과학 수업</title>
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/site.css">
+<style>
+.board{display:grid;gap:10px}
+.lrow{display:grid;grid-template-columns:3.2em 5.2em minmax(0,1fr) 4.4em;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--rule-2);border-radius:var(--r-panel);padding:10px 16px}
+.lrow .rk{font-weight:800;font-size:var(--fs-xl);color:var(--ink-3);text-align:center;font-variant-numeric:tabular-nums}
+.lrow.top1{border-color:#d9a400;background:#fffbea}.lrow.top1 .rk{color:#b78a00}
+.lrow.top2 .rk{color:#7d8790}.lrow.top3 .rk{color:#a3622b}
+.lrow .nm{font-weight:800;font-size:var(--fs-l)}
+.lrow .bar{height:18px;border-radius:999px;background:var(--paper-2);overflow:hidden}
+.lrow .bar i{display:block;height:100%;border-radius:inherit;background:var(--c);transition:width .5s}
+.lrow .pt{font-weight:800;font-size:var(--fs-l);text-align:right;font-variant-numeric:tabular-nums}
+.hist{display:grid;gap:6px;font-size:var(--fs-s)}
+.hist div{display:flex;gap:10px;align-items:baseline;padding:8px 12px;background:var(--surface);border-radius:var(--r-btn);border:1px solid var(--rule)}
+.hist time{color:var(--ink-3);font-size:var(--fs-xs);min-width:6.5em}
+.hist .p{font-weight:800;min-width:3.4em}
+.hist .p.plus{color:var(--ok)}.hist .p.minus{color:var(--no)}
+@media (max-width:560px){.lrow{grid-template-columns:2.4em 4.4em minmax(0,1fr) 3.4em;gap:8px;padding:10px 12px}}
+@media (prefers-reduced-motion:reduce){.lrow .bar i{transition:none}}
+</style>
+</head>
+<body>
+<div id="site-nav"></div>
+
+<main class="wrap">
+  <header class="pagehead">
+    <p class="eyebrow">반별 대항전</p>
+    <h1>2학년 반별 대항전</h1>
+    <p>수업 게임, 퀴즈, 과제, 발표로 반 점수를 모아요. 점수는 선생님이 기록합니다.</p>
+  </header>
+  <p class="note" id="demo-note" hidden></p>
+
+  <section class="sec"><h2>순위</h2><div class="board" id="board"><p class="empty">불러오는 중…</p></div></section>
+  <section class="sec"><h2>최근 점수 기록</h2><div class="hist" id="hist"></div></section>
+</main>
+
+<div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
+<script src="js/site.js"></script>
+<script>
+(async () => {
+  const E = DB.esc, N = DB.config.classes || 10, G = DB.config.grade || 2;
+  const COL = ["#24589A", "#3B7A3A", "#6A3F8E", "#94591F", "#B8325A", "#1F7A7A", "#86610F", "#4D5A9C", "#A3352B", "#2F6B3E"];
+  let rows = [];
+  try { rows = await DB.list("league_events", { order: "created_at.desc", limit: 5000 }); }
+  catch (e) { document.getElementById("board").innerHTML = `<p class="empty">점수를 불러오지 못했어요. (${E(e.message)})</p>`; return; }
+  const tot = Array.from({ length: N }, (_, i) => ({ c: i + 1, s: 0 }));
+  rows.forEach(r => { if (tot[r.class_no - 1]) tot[r.class_no - 1].s += +r.points || 0; });
+  const order = tot.slice().sort((a, b) => b.s - a.s || a.c - b.c);
+  const max = Math.max(1, ...tot.map(t => t.s));
+  let rank = 0, prev = null;
+  document.getElementById("board").innerHTML = order.map((t, i) => {
+    if (t.s !== prev) { rank = i + 1; prev = t.s; }
+    return `<div class="lrow${rank <= 3 && t.s > 0 ? " top" + rank : ""}" style="--c:${COL[(t.c - 1) % COL.length]}">
+      <span class="rk">${rank}</span><span class="nm">${G}-${t.c}</span>
+      <span class="bar"><i style="width:${Math.max(0, t.s) / max * 100}%"></i></span><span class="pt">${t.s}</span></div>`;
+  }).join("");
+  document.getElementById("hist").innerHTML = rows.length ? rows.slice(0, 30).map(r => `
+    <div><time>${E(DB.date(r.created_at))}</time><b>${G}-${r.class_no}</b><span class="p ${r.points >= 0 ? "plus" : "minus"}">${r.points > 0 ? "+" : ""}${r.points}</span><span>${E(r.reason || "")}</span></div>`).join("")
+    : '<p class="empty">아직 점수 기록이 없어요.</p>';
+})();
+</script>
+</body>
+</html>
