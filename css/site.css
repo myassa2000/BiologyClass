@@ -5,7 +5,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-size:var(--fs-m);line-height:1.6;word-break:keep-all;overflow-wrap:break-word;min-height:100vh;display:flex;flex-direction:column}
 main{flex:1}
-.wrap{max-width:1120px;margin:0 auto;padding:0 var(--gutter)}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 var(--gutter)}
 a{color:var(--accent)}
 [hidden]{display:none!important}
 

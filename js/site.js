@@ -2,7 +2,7 @@
    페이지에는 <div id="site-nav"></div>와 <div id="site-foot"></div>만 두면 된다. */
 (function () {
   const PAGES = [
-    ["index.html", "시뮬레이션"],
+    ["index.html#sims", "시뮬레이션"],
     ["games.html", "게임"],
     ["videos.html", "추천 영상"],
     ["materials.html", "자료실"],
@@ -19,7 +19,7 @@
         <a class="sitebrand" href="index.html">쨉쌤의 과학 수업</a>
         <button class="sitemenu" type="button" aria-expanded="false" aria-controls="sitelinks">메뉴</button>
         <nav id="sitelinks" class="sitelinks" aria-label="사이트 메뉴">
-          ${PAGES.map(([h, t]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
+          ${PAGES.map(([h, t]) => `<a href="${h}"${h.split("#")[0] === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}
         </nav>
       </div>`;
     const btn = nav.querySelector(".sitemenu"), links = nav.querySelector(".sitelinks");

@@ -14,28 +14,94 @@
 
 <div id="site-nav"></div>
 
-<header>
-  <div class="wrap">
-    <p class="eyebrow">광덕고등학교 생명과학</p>
-    <h1>쨉쌤의 과학 수업</h1>
-    <p>수업 시간에 쓰는 시뮬레이션과 게임, 개념 영상, 수업 자료가 모두 여기 있어요. 언제든 들어와서 직접 눌러 보고, 방명록에 한 줄 남기고 가세요.</p>
-    <nav class="tiles" aria-label="바로가기">
-      <a class="tile t1" href="#sims"><b>시뮬레이션</b><span>직접 조작하며 탐구하기</span></a>
-      <a class="tile t2" href="games.html"><b>게임</b><span>수업 게임 · 쉬는 시간 게임</span></a>
-      <a class="tile t3" href="videos.html"><b>추천 영상</b><span>단원별 개념 영상</span></a>
-      <a class="tile t4" href="materials.html"><b>자료실</b><span>수업 자료 내려받기</span></a>
-      <a class="tile t5" href="gallery.html"><b>사진첩</b><span>우리 수업 사진</span></a>
-      <a class="tile t1" href="guestbook.html"><b>방명록</b><span>다녀간 흔적 남기기</span></a>
-      <a class="tile t2" href="league.html"><b>반별 대항전</b><span>2학년 1~10반 순위</span></a>
-    </nav>
+<header class="hero">
+  <div class="wrap hero-in">
+    <div class="hero-text">
+      <p class="hero-eyebrow">광덕고등학교 · 2학년 생명과학</p>
+      <h1>쨉쌤의<br>과학 수업</h1>
+      <p class="hero-lead">보고, 만지고, 겨루며 배우는 생명과학. <br>수업에서 쓴 시뮬레이션과 게임을 언제든 다시 열어 보세요.</p>
+      <div class="hero-cta">
+        <a class="hbtn solid" href="#sims">시뮬레이션 시작하기</a>
+        <a class="hbtn ghost" href="league.html">반별 대항전 순위</a>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>시뮬레이션</dt><dd>11</dd></div>
+        <div><dt>수업 게임</dt><dd>7</dd></div>
+        <div><dt>함께하는 반</dt><dd>10</dd></div>
+      </dl>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <svg viewBox="0 0 400 400">
+        <defs>
+          <radialGradient id="fov" cx="50%" cy="45%" r="60%">
+            <stop offset="0" stop-color="#FFFFFF"/><stop offset=".75" stop-color="#EEF3F8"/><stop offset="1" stop-color="#D6E0EA"/>
+          </radialGradient>
+          <clipPath id="fovclip"><circle cx="200" cy="200" r="168"/></clipPath>
+        </defs>
+        <circle cx="200" cy="200" r="190" fill="rgba(255,255,255,.08)"/>
+        <circle cx="200" cy="200" r="178" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>
+        <circle cx="200" cy="200" r="168" fill="url(#fov)"/>
+        <g clip-path="url(#fovclip)">
+          <g class="drift d1">
+            <path d="M58 150 C40 96 108 58 152 82 C190 102 196 160 160 190 C122 222 72 202 58 150Z" fill="#DFE8F3" stroke="#24589A" stroke-width="3"/>
+            <circle cx="118" cy="138" r="20" fill="#24589A" opacity=".85"/><circle cx="124" cy="132" r="6" fill="#fff" opacity=".5"/>
+          </g>
+          <g class="drift d2">
+            <rect x="210" y="70" width="128" height="96" rx="22" fill="#E1EDDC" stroke="#3B7A3A" stroke-width="3"/>
+            <ellipse cx="248" cy="104" rx="16" ry="9" fill="#3B7A3A" opacity=".75"/><ellipse cx="296" cy="132" rx="16" ry="9" fill="#3B7A3A" opacity=".75"/><ellipse cx="292" cy="96" rx="12" ry="7" fill="#3B7A3A" opacity=".55"/>
+            <circle cx="262" cy="140" r="14" fill="#3B7A3A"/>
+          </g>
+          <g class="drift d3">
+            <path d="M226 250 l28 46 M254 250 l-28 46" stroke="#6A3F8E" stroke-width="11" stroke-linecap="round"/>
+            <path d="M282 238 l22 38 M304 238 l-22 38" stroke="#B8325A" stroke-width="9" stroke-linecap="round"/>
+            <circle cx="240" cy="273" r="5" fill="#fff"/><circle cx="293" cy="257" r="4" fill="#fff"/>
+          </g>
+          <g class="drift d4">
+            <path d="M76 238 C100 258 124 218 148 238 S196 258 220 238" fill="none" stroke="#94591F" stroke-width="5" stroke-linecap="round" transform="rotate(18 148 238)"/>
+            <path d="M76 238 C100 218 124 258 148 238 S196 218 220 238" fill="none" stroke="#24589A" stroke-width="5" stroke-linecap="round" transform="rotate(18 148 238)"/>
+          </g>
+          <g fill="#24589A" opacity=".18"><circle cx="190" cy="56" r="5"/><circle cx="340" cy="210" r="7"/><circle cx="110" cy="320" r="6"/><circle cx="196" cy="350" r="4"/><circle cx="60" cy="210" r="4"/></g>
+          <!-- 접안마이크로미터 눈금 -->
+          <g stroke="#1E2321" stroke-opacity=".45" stroke-width="1.5">
+            <line x1="90" y1="330" x2="310" y2="330"/>
+            <line x1="90" y1="318" x2="90" y2="330"/><line x1="112" y1="324" x2="112" y2="330"/><line x1="134" y1="324" x2="134" y2="330"/><line x1="156" y1="324" x2="156" y2="330"/><line x1="178" y1="324" x2="178" y2="330"/><line x1="200" y1="318" x2="200" y2="330"/><line x1="222" y1="324" x2="222" y2="330"/><line x1="244" y1="324" x2="244" y2="330"/><line x1="266" y1="324" x2="266" y2="330"/><line x1="288" y1="324" x2="288" y2="330"/><line x1="310" y1="318" x2="310" y2="330"/>
+          </g>
+        </g>
+      </svg>
+    </div>
   </div>
 </header>
 
 <main class="wrap">
 
-  <div id="sims" style="scroll-margin-top:72px;padding-top:20px">
-    <h2 style="font-size:var(--fs-2xl);font-weight:800;letter-spacing:-.035em">시뮬레이션</h2>
-    <p style="color:var(--ink-2);margin-top:6px">슬라이드를 누르면 시뮬레이션이 열립니다.</p>
+  <nav class="quick" aria-label="바로가기">
+    <a class="qk t2" href="games.html"><i><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".6"/><circle cx="17.8" cy="13.8" r=".6"/></svg></i><b>게임</b><span>수업 게임 · 쉬는 시간 게임</span></a>
+    <a class="qk t5" href="videos.html"><i><svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M10 9.2v5.6l4.8-2.8z"/></svg></i><b>추천 영상</b><span>단원별 개념 영상</span></a>
+    <a class="qk t4" href="materials.html"><i><svg viewBox="0 0 24 24"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2.2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 11v5M9.8 13.8 12 16l2.2-2.2"/></svg></i><b>자료실</b><span>수업 자료 내려받기</span></a>
+    <a class="qk t1" href="gallery.html"><i><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8.5 6l1.4-2h4.2l1.4 2"/><circle cx="12" cy="12.5" r="3.4"/></svg></i><b>사진첩</b><span>우리 수업 사진</span></a>
+    <a class="qk t3" href="guestbook.html"><i><svg viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/><path d="M8 9.5h8M8 12.3h5"/></svg></i><b>방명록</b><span>다녀간 흔적 남기기</span></a>
+    <a class="qk t6" href="league.html"><i><svg viewBox="0 0 24 24"><path d="M7.5 4h9v5a4.5 4.5 0 0 1-9 0z"/><path d="M7.5 6H4.5a3 3 0 0 0 3 4M16.5 6h3a3 3 0 0 1-3 4M12 13.5V17M8.5 20h7M9.5 17h5"/></svg></i><b>반별 대항전</b><span>2학년 1~10반 순위</span></a>
+  </nav>
+
+  <section class="now" aria-label="지금 우리 수업">
+    <article class="nowcard t6">
+      <header><h2>대항전 순위</h2><a href="league.html">전체 보기</a></header>
+      <ol class="podium" id="homeLeague"><li class="loading">불러오는 중…</li></ol>
+    </article>
+    <article class="nowcard t3">
+      <header><h2>최근 방명록</h2><a href="guestbook.html">글 남기기</a></header>
+      <ul class="gbmini" id="homeGuest"><li class="loading">불러오는 중…</li></ul>
+    </article>
+    <article class="nowcard t1">
+      <header><h2>수업 사진</h2><a href="gallery.html">사진첩 가기</a></header>
+      <div class="phmini" id="homePhotos"><p class="loading">불러오는 중…</p></div>
+    </article>
+  </section>
+
+  <div id="sims" class="simhead">
+    <p class="kicker">SIMULATIONS</p>
+    <h2>시뮬레이션</h2>
+    <p>슬라이드를 누르면 시뮬레이션이 열립니다. 단원을 골라 바로 이동해 보세요.</p>
     <nav class="jump" aria-label="주제 바로가기">
       <a href="#cell" class="t1">세포와 구성 물질</a>
       <a href="#meta" class="t2">효소와 물질대사</a>
@@ -159,7 +225,10 @@
 </main>
 
 <div id="site-foot"></div>
+<script src="js/config.js"></script>
+<script src="js/db.js"></script>
 <script src="js/site.js"></script>
+<script src="js/home.js"></script>
 
 </body>
 </html>
