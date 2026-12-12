@@ -121,7 +121,9 @@ function render(){
       const gy=btY-GAP; const ls=lagState(i,f);
       if(ls.st!=='none'){
         rungs+=rung(xi,gy+10,btY-10,'#e0904f55');
-        tiles+=tile(xi,gy,comp[botSeq[i]], ls.st==='prim'?'prim':'new');
+        // 다음 절편이 다 만들어지면 이 절편의 프라이머는 DNA로 바뀐다(그 뒤에 연결효소가 잇는다)
+        const primerGone = ls.st==='prim' && ls.k+1<Math.ceil(L/FS) && fragDone(ls.k+1,f);
+        tiles+=tile(xi,gy,comp[botSeq[i]], ls.st==='prim' && !primerGone ? 'prim':'new');
       }
     }
   }
@@ -212,7 +214,7 @@ function panel(f,fork,activeK){
   const allDone=(()=>{ for(let k=0;k<Math.ceil(L/FS);k++){ const bK=Math.min(k*FS+FS-1,L-1); if(f< bK+0.4+SYNTH) return false; } return true; })();
   let t='';
   if(fork<0.4) t='헬리케이스가 복제 분기점에 결합해 이중나선(사다리 모양)을 풀기 시작합니다. 사다리 칸의 글자가 바로 주형 가닥의 염기서열입니다.';
-  else if(allDone) t='복제 완료! 각 딸 DNA는 원본 가닥 1개 + 새 가닥 1개입니다(반보존적 복제). 연결효소가 지연가닥의 모든 오카자키 절편을 이어 붙였습니다.';
+  else if(allDone) t='복제 완료! 각 딸 DNA는 원본 가닥 1개 + 새 가닥 1개입니다(반보존적 복제). 절편 사이의 RNA 프라이머는 DNA로 바뀌었고, 연결효소가 오카자키 절편들을 이어 붙였습니다. (가닥 맨 끝의 프라이머 자리는 이 그림에서 그대로 두었습니다.)';
   else if(fork>=L){
     let lag = activeK>=0
       ? `분기점은 끝까지 다 풀렸지만, 지연가닥은 아직 ${activeK+1}번 절편을 마저 합성 중입니다(선도가닥보다 뒤처짐).`

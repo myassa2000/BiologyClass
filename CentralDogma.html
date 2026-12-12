@@ -125,7 +125,7 @@
       <section class="card">
         <h3>관찰 포인트</h3>
         <div class="term" style="border-color:var(--par)"><div class="t">역평행 구조</div><div class="d">두 가닥은 방향이 서로 반대이다. ‘5′→3′ 방향’을 켜서 두 가닥의 화살표가 반대를 향하는지 확인해 보자.</div></div>
-        <div class="term" style="border-color:var(--A)"><div class="t">상보적 염기쌍</div><div class="d">A은 T과 <b class="k">수소 결합 2개</b>, G은 C과 <b class="k">수소 결합 3개</b>로 결합한다. 그래서 한 가닥의 서열을 알면 다른 가닥의 서열도 알 수 있다.</div></div>
+        <div class="term" style="border-color:var(--A)"><div class="t">상보적 염기쌍</div><div class="d">A는 T와 <b class="k">수소 결합 2개</b>, G는 C와 <b class="k">수소 결합 3개</b>로 결합한다. 그래서 한 가닥의 서열을 알면 다른 가닥의 서열도 알 수 있다.</div></div>
         <div class="term" style="border-color:var(--G)"><div class="t">이중나선의 규칙성</div><div class="d">지름 약 2 nm, 염기쌍 사이 0.34 nm, 10쌍마다 한 바퀴(3.4 nm). 나선 표면에는 큰 홈과 작은 홈이 번갈아 나타난다.</div></div>
         <div class="term" style="border-color:var(--ink-3)"><div class="t">사다리 ↔ 이중나선</div><div class="d">슬라이더를 왼쪽으로 옮기면 평면 사다리 모형이 된다. 이 시뮬레이션의 2D 그림들은 이 사다리를 펼쳐 놓은 것이다.</div></div>
       </section>
@@ -1719,7 +1719,7 @@ const V3 = (() => {
     }
     // 가닥 이름
     const strandLab = `<g>${svgText(X(vs) - 28, TP + 4, `3${PRIME}`, {size:12, fill:'var(--ink-3)'})}${svgText(X(vs) - 28, CD + 4, `5${PRIME}`, {size:12, fill:'var(--ink-3)'})}</g>`;
-    const lbl2 = `<text x="960" y="${TP - 50}" text-anchor="end" font-size="12" font-weight="800" fill="#2a6cb0">위: 주형가닥 (3′→5′)</text><text x="960" y="${TP - 34}" text-anchor="end" font-size="12" font-weight="800" fill="#5E584D">아래: 비주형가닥 (5′→3′)</text>`;
+    const lbl2 = `<text x="960" y="${TP - 84}" text-anchor="end" font-size="12" font-weight="800" fill="#2a6cb0">위: 주형가닥 (3′→5′)</text><text x="960" y="${TP - 68}" text-anchor="end" font-size="12" font-weight="800" fill="#5E584D">아래: 비주형가닥 (5′→3′)</text>`;
     const laneLab = n > HYB + 2 || released ? svgText(960, LANE + (S.org === 'euk' && d.hasIntron ? 74 : 30), released ? (S.org === 'euk' ? (d.hasIntron ? '처음 만들어진 RNA (가공 전)' : '처음 만들어진 RNA') : 'mRNA') + ' — 비주형가닥과 같은 서열 (T 대신 U)' : '떨어져 나오는 RNA', {anchor:'end', fill:'#a8740a', size:12}) : '';
     svg.innerHTML = back + polSvg + rungs + tiles + rnaSvg + fr + strandLab + lbl2 + laneLab + layoutLabels(labels, {top:[42, 74]});
     panel(t, n, released);

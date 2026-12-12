@@ -75,7 +75,7 @@ const CODON={
  UGU:'Cys',UGC:'Cys',UGA:'Stop',UGG:'Trp', CGU:'Arg',CGC:'Arg',CGA:'Arg',CGG:'Arg',
  AGU:'Ser',AGC:'Ser',AGA:'Arg',AGG:'Arg', GGU:'Gly',GGC:'Gly',GGA:'Gly',GGG:'Gly'};
 const AANAME={Phe:'페닐알라닌',Leu:'류신',Ile:'아이소류신',Met:'메싸이오닌',Val:'발린',Ser:'세린',Pro:'프롤린',
- Thr:'트레오닌',Ala:'알라닌',Tyr:'타이로신',His:'히스티딘',Gln:'글루타민',Asn:'아스파라긴',Lys:'라이신',
+ Thr:'트레오닌',Ala:'알라닌',Tyr:'타이로신',His:'히스티딘',Gln:'글루타민',Asn:'아스파라진',Lys:'라이신',
  Asp:'아스파트산',Glu:'글루탐산',Cys:'시스테인',Trp:'트립토판',Arg:'아르지닌',Gly:'글라이신',Stop:'종결'};
 const AA1={Phe:'F',Leu:'L',Ile:'I',Met:'M',Val:'V',Ser:'S',Pro:'P',Thr:'T',Ala:'A',Tyr:'Y',His:'H',
  Gln:'Q',Asn:'N',Lys:'K',Asp:'D',Glu:'E',Cys:'C',Trp:'W',Arg:'R',Gly:'G'};
@@ -133,7 +133,7 @@ function state(f){
     case 'term': st.small=st.large=true; st.ribP=f.P; st.factor=true;
       st.tRNAs=[{site:'P',c:f.P,aa:aaAt(f.P)}]; st.chainLen=f.P+1; st.chainSite='P'; st.released=true; break;
     case 'noStop': st.small=st.large=true; st.ribP=f.P;
-      st.tRNAs=[{site:'P',c:f.P,aa:aaAt(f.P)}]; st.chainLen=f.P+1; st.chainSite='P'; st.released=true; break;
+      st.tRNAs=[{site:'P',c:f.P,aa:aaAt(f.P)}]; st.chainLen=f.P+1; st.chainSite='P'; break;   // 종결 코돈이 없으면 방출되지 않는다
   }
   return st;
 }
@@ -275,11 +275,11 @@ function panel(f,st){
     scan:'소단위체가 mRNA를 훑어 개시 코돈(AUG)을 찾습니다.',
     initP:'개시 tRNA가 메싸이오닌(Met)을 싣고 P 자리에서 AUG와 안티코돈으로 결합합니다.',
     large:'대단위체가 결합해 라이보솜이 완성됩니다. 개시 단계 완료!',
-    Aenter:'A 자리에 새 aminoacyl-tRNA가 들어와, 안티코돈이 코돈과 상보결합(A–U, G–C)합니다.',
+    Aenter:'A 자리에 아미노산을 실은 새 tRNA가 들어와, 안티코돈이 코돈과 상보결합(A–U, G–C)합니다.',
     bond:'대단위체의 작용으로 펩타이드 결합이 형성되어, 폴리펩타이드가 A 자리 tRNA로 옮겨집니다.',
     translocate:'라이보솜이 코돈 하나만큼 이동합니다(자리 이동). A→P, P→E로 옮겨지고 E 자리의 빈 tRNA가 빠져나갑니다.',
     term:'A 자리에 종결 코돈이 들어오면 방출 인자가 결합해, 완성된 폴리펩타이드가 방출되고 번역이 끝납니다.',
-    noStop:'서열 끝에 도달했습니다(종결 코돈 없음). 지금까지의 폴리펩타이드를 방출합니다.'
+    noStop:'서열 끝에 도달했지만 종결 코돈이 없습니다. 방출 인자가 결합할 자리가 없어 폴리펩타이드가 정상적으로 방출되지 않습니다. 서열 끝에 UAA·UAG·UGA 중 하나를 넣어 보세요.'
   };
   document.getElementById('phase').textContent=txt[f.k]||'';
   document.getElementById('fstep').textContent=`${fi+1} / ${frames.length} 단계`;
@@ -315,7 +315,7 @@ function showFinal(){
   const aas=aaList.filter(a=>a!=='Stop');
   const stop = aaList[aaList.length-1]==='Stop';
   el.innerHTML=`최종 폴리펩타이드(${aas.length}개): <span class="seq">${aas.map(a=>AA1[a]).join('-')}</span><br>`+
-    `<span style="color:var(--ink-2)">${aas.map(a=>a).join(' - ')}${stop?'  ·  ('+codons[codons.length-1]+' = 종결)':''}</span>`;
+    `<span style="color:var(--ink-2)">${aas.map(a=>a).join(' - ')}${stop?'  ·  ('+codons[codons.length-1]+' = 종결)':'  ·  ⚠️ 종결 코돈 없음'}</span>`;
 }
 
 function build(){ fi=0; render(); showFinal();
