@@ -1586,7 +1586,7 @@ const V3 = (() => {
     const full = promo + d.dna + term;            // 비주형가닥 (index: -P..L+R-1 → 0..)
     const INIT = S.org === 'euk' ? 3.2 : 2.0;
     const tOpen = INIT, tEl = INIT + 0.9, tEnd = tEl + L / ELR, tTerm = tEnd + 2.0;
-    // 원핵생물: 전사 중 리보솜 결합
+    // 원핵생물: 전사 중 라이보솜 결합
     const ribos = [];
     if (S.org === 'pro' && d.start >= 0){
       // RNA의 개시코돈(시작 위치)이 방출된 직후부터 일정 간격으로 결합
@@ -1679,7 +1679,7 @@ const V3 = (() => {
     // 원핵: 전사와 동시에 번역
     if (S.org === 'pro') M.ribos.forEach((rb, k) => {
       if (t < rb.t0) return;
-      const s = d.start; let pos = s + (t - rb.t0) * ELR * 0.55;               // 리보솜 위치(뉴클레오타이드)
+      const s = d.start; let pos = s + (t - rb.t0) * ELR * 0.55;               // 라이보솜 위치(뉴클레오타이드)
       const maxPos = Math.max(s, (released ? L : n - HYB - 3));
       pos = Math.min(pos, maxPos);
       const [x, y] = rnaPos(Math.floor(pos)); if (x < 20 || x > 960) return;

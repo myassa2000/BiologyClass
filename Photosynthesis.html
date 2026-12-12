@@ -3676,12 +3676,12 @@ const CCL={};
 const CCA=[[195,112],[195,198],[195,284]];                       // RuBP 자리
 const CCB=[[500,112],[670,112],[840,112],[500,228],[670,228],[840,228]]; // 3PG·BPGA·PGAL 자리
 const CCK={
-  RUBP:{n:5,pl:1,pr:1,t:"RuBP (C₅)",a:"리불로스 1,5-2인산",f:"#E3F2E0",s:"#5E8C3A"},
+  RUBP:{n:5,pl:1,pr:1,t:"RuBP (C₅)",a:"라이불로스 1,5-2인산",f:"#E3F2E0",s:"#5E8C3A"},
   C6:{n:6,pl:1,pr:1,t:"불안정한 6탄소 화합물",a:"",f:"#FDF0EC",s:"#D0483A"},
   PG3:{n:3,pl:0,pr:1,t:"3PG (C₃)",a:"3-인산글리세르산",f:"#FFFDF7",s:"#CFC3A6"},
   BPGA:{n:3,pl:1,pr:1,t:"BPGA (C₃)",a:"1,3-2인산글리세르산",f:"#FFFDF7",s:"#CFC3A6"},
   PGAL:{n:3,pl:0,pr:1,t:"PGAL (C₃)",a:"글리세르알데하이드 3-인산",f:"#FFF4C2",s:"#C79807"},
-  RU5P:{n:5,pl:0,pr:1,t:"인산기 1개짜리 C₅",a:"리불로스 5-인산",f:"#FFFDF7",s:"#CFC3A6"},
+  RU5P:{n:5,pl:0,pr:1,t:"인산기 1개짜리 C₅",a:"라이불로스 5-인산",f:"#FFFDF7",s:"#CFC3A6"},
   GLC:{n:6,pl:0,pr:0,t:"포도당 (C₆)",a:"",f:"#EDE6F6",s:"#7A5CC0"}};
 const CCMIS=["<b>CO₂ 3분자</b>를 <b>RuBP 3분자</b>에 놓아 탄소 고정하기",
   "<b>ATP</b>를 <b>3PG</b>에 놓기",
@@ -3708,7 +3708,7 @@ function ccMis(){
   const f=CCL.f, d=[f.fix,f.atp,f.red,f.out,f.rearr,f.regen,f.turn2,f.glc], now=d.indexOf(false), all=d.every(Boolean);
   $("#info").innerHTML=missionHTML("미션: CO₂로 포도당 만들기",CCMIS,all?8:now)+(all?`<div class="misdone">미션 완료! <b>정리 그림</b>이 열렸다.</div>`:"")+
     `<div style="font-size:12.5px;color:var(--ink3);margin-top:6px">회로 1회전 = CO₂ 3분자. 재료를 놓으면 같은 분자 모두에 한꺼번에 작용한다.</div>`+
-    `<div class="adv adv-only"><b>심화</b> 실제로는 CO₂가 1분자씩 들어가며 반응이 계속 이어진다. 'CO₂ 3분자 = 1회전'은 PGAL 1분자가 남는 최소 단위로 묶어 본 것이다. RuBP 재생 단계는 여러 효소가 관여하는 복잡한 탄소 재배열 과정이다. RuBP는 리불로스 1,5-2인산, 인산기 1개짜리 C₅는 리불로스 5-인산이다.</div>`;
+    `<div class="adv adv-only"><b>심화</b> 실제로는 CO₂가 1분자씩 들어가며 반응이 계속 이어진다. 'CO₂ 3분자 = 1회전'은 PGAL 1분자가 남는 최소 단위로 묶어 본 것이다. RuBP 재생 단계는 여러 효소가 관여하는 복잡한 탄소 재배열 과정이다. RuBP는 라이불로스 1,5-2인산, 인산기 1개짜리 C₅는 라이불로스 5-인산이다.</div>`;
   if(all&&!LABDONE["ps-cc"]){ LABDONE["ps-cc"]=true; const seg=$("#ctrl").querySelector("#labMode"); if(seg){ seg.outerHTML=modeSeg("ps-cc"); bindModeSeg("ps-cc"); } }
 }
 function ccCounts(){ setCounts([{k:"고정한 CO₂",v:CCL.co2},{k:"쓴 ATP",v:CCL.atp},{k:"쓴 NADPH",v:CCL.nadph},{k:"내보낸 PGAL",v:CCL.out},{k:"포도당",v:CCL.glc?1:0}]); }
