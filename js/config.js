@@ -10,7 +10,7 @@
    행 수준 보안(RLS) 정책이 맡습니다. service_role 키는 절대 넣지 마세요.
    ===================================================================== */
 window.SITE_CONFIG = {
-  supabaseUrl: "",      // 예: "https://abcdefgh.supabase.co"
+  supabaseUrl: "https://fdmsyknvyimtvbfrzabh.supabase.co",
   supabaseAnonKey: "",  // 예: "eyJhbGciOi..."
   classes: 10,          // 반별 대항전: 2학년 1반 ~ 10반
   grade: 2

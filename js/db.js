@@ -6,8 +6,8 @@
    ===================================================================== */
 (function () {
   const C = window.SITE_CONFIG || {};
-  const URL_ = (C.supabaseUrl || "").replace(/\/+$/, "");
-  const KEY = C.supabaseAnonKey || "";
+  const URL_ = (C.supabaseUrl || "").trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
+  const KEY = (C.supabaseAnonKey || "").trim();
   const LIVE = !!(URL_ && KEY);
   const SKEY = "jjab-session";
 
@@ -34,7 +34,10 @@
   }
   async function headers(extra) {
     const t = await token();
-    return { apikey: KEY, Authorization: `Bearer ${t || KEY}`, ...extra };
+    // 새 형식 키(sb_publishable_...)는 JWT가 아니므로 Authorization에 넣지 않습니다.
+    // 예전 anon 키(eyJ...)는 함께 보내도 됩니다. 로그인한 경우에는 로그인 토큰을 보냅니다.
+    const bearer = t || (KEY.startsWith("eyJ") ? KEY : null);
+    return bearer ? { apikey: KEY, Authorization: `Bearer ${bearer}`, ...extra } : { apikey: KEY, ...extra };
   }
   async function check(r) {
     if (r.ok) return r.status === 204 ? null : r.json().catch(() => null);
