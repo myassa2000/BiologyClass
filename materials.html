@@ -33,7 +33,8 @@
 <script>
 (async () => {
   const E = DB.esc;
-  const UNITS = { basic: ["생명과학의 기초", "t1"], cellmeta: ["세포와 물질대사", "t2"], genetics: ["생물의 유전", "t3"], evo: ["진화와 분류", "t4"], etc: ["기타", "t5"] };
+  const UNITS = { basic: ["생명과학", "t1"], cellmeta: ["세포와 물질대사", "t2"], genetics: ["생물의 유전", "t3"], etc: ["기타", "t5"] };
+  const unitOf = r => (UNITS[r.unit] ? r.unit : "etc"); // 예전 '진화와 분류' 자료는 기타로
   /* 저장소에 들어 있는 기본 자료 */
   const BUILTIN = [];
   let rows = [];
@@ -44,11 +45,11 @@
   const safe = u => /^(https:\/\/|data:|materials\/)/i.test(u || "") ? u : "#";
   const label = r => r.kind === "link" ? "링크 열기 ↗" : r.kind === "page" ? "열기" : "내려받기";
   function draw() {
-    const list = all.filter(r => cur === "all" || (r.unit || "etc") === cur);
+    const list = all.filter(r => cur === "all" || unitOf(r) === cur);
     document.getElementById("filter").innerHTML = [["all", "전체"], ...Object.entries(UNITS).map(([k, v]) => [k, v[0]])]
       .map(([k, n]) => `<button type="button" data-u="${k}" aria-pressed="${k === cur}">${n}</button>`).join("");
     document.getElementById("list").innerHTML = list.length ? list.map(r => {
-      const [un, t] = UNITS[r.unit] || UNITS.etc;
+      const [un, t] = UNITS[unitOf(r)];
       const ext = r.kind !== "page" && r.kind !== "link";
       return `<a class="card ${t}" href="${E(safe(r.url))}" ${r.kind === "page" ? "" : 'target="_blank" rel="noopener"'} ${ext && r.filename ? `download="${E(r.filename)}"` : ""}>
         <span class="badge">${E(un)}</span>
