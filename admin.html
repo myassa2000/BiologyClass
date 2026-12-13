@@ -210,7 +210,7 @@
   });
   async function loadMaterials() {
     const rows = await DB.list("materials", { order: "created_at.desc" }).catch(() => []);
-    $("#lMaterials").innerHTML = rows.length ? rows.map(r => `<div class="item"><div class="tx"><b>${E(r.title)}</b><small>${r.kind === "link" ? "링크" : E(r.filename || "파일")} · ${E(DB.date(r.created_at))}</small></div><button class="btn small danger" data-del="materials" data-id="${r.id}" data-bucket="materials" data-path="${E(r.path || "")}">지우기</button></div>`).join("") : '<p class="empty">자료 없음 (저장소에 넣어 둔 기본 자료는 여기에 보이지 않습니다)</p>';
+    $("#lMaterials").innerHTML = rows.length ? rows.map(r => `<div class="item"><div class="tx"><b>${E(r.title)}</b><small>${r.kind === "link" ? "링크" : E(r.filename || "파일")} · ${E(DB.date(r.created_at))}</small></div><button class="btn small danger" data-del="materials" data-id="${r.id}" data-bucket="materials" data-path="${E(r.path || "")}">지우기</button></div>`).join("") : '<p class="empty">자료 없음</p>';
   }
 
   /* ---------- 추천 영상 ---------- */
@@ -230,8 +230,11 @@
     const b = e.target.closest("[data-del]"); if (!b) return;
     if (!confirm("지울까요? 되돌릴 수 없어요.")) return;
     try {
-      if (b.dataset.path) await DB.removeFile(b.dataset.bucket, b.dataset.path);
+      let fileErr = null;
+      // 파일을 먼저 지우되, 실패해도 목록에서는 지운다 (저장소 권한 문제로 목록이 안 지워지는 일이 없도록)
+      if (b.dataset.path) { try { await DB.removeFile(b.dataset.bucket, b.dataset.path); } catch (err) { fileErr = err; } }
       await DB.remove(b.dataset.del, +b.dataset.id);
+      if (fileErr) console.warn("파일 삭제 실패:", fileErr.message);
       ({ league_events: loadLeague, photos: loadPhotos, materials: loadMaterials, videos: loadVideos })[b.dataset.del]();
     } catch (err) { alert(err.message); }
   });

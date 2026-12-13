@@ -110,13 +110,17 @@ insert into storage.buckets (id, name, public) values ('materials', 'materials',
 drop policy if exists "teacher upload" on storage.objects;
 drop policy if exists "teacher update" on storage.objects;
 drop policy if exists "teacher delete" on storage.objects;
+drop policy if exists "teacher read" on storage.objects;
 create policy "teacher upload" on storage.objects for insert to authenticated
   with check (bucket_id in ('gallery', 'materials') and public.is_teacher());
 create policy "teacher update" on storage.objects for update to authenticated
   using (bucket_id in ('gallery', 'materials') and public.is_teacher());
 create policy "teacher delete" on storage.objects for delete to authenticated
   using (bucket_id in ('gallery', 'materials') and public.is_teacher());
--- 공개 버킷이므로 읽기는 주소만 있으면 누구나 됩니다.
+-- 파일을 지우거나 바꾸려면 그 파일을 '볼' 권한도 있어야 하므로 선생님에게 읽기 정책을 줍니다.
+create policy "teacher read" on storage.objects for select to authenticated
+  using (bucket_id in ('gallery', 'materials') and public.is_teacher());
+-- 공개 버킷이므로 학생은 주소만 있으면 사진·자료를 볼 수 있습니다.
 
 -- =====================================================================
 -- 마지막 단계 (SETUP.md 5단계): 선생님 계정을 만든 뒤 아래 한 줄을 실행하세요.

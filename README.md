@@ -7,7 +7,7 @@
 | [`index.html`](index.html) | 시작 페이지 + 시뮬레이션 목록 |
 | [`games.html`](games.html) | 과학 수업 게임, 쉬는 시간 게임 (`games/`) |
 | [`videos.html`](videos.html) | 단원·개념별 추천 영상 (목록은 `js/videos.js`) |
-| [`materials.html`](materials.html) | 자료실 (`materials/` + 선생님 업로드) |
+| [`materials.html`](materials.html) | 자료실 (선생님이 관리 페이지에서 올린 자료) |
 | [`gallery.html`](gallery.html) | 수업 사진첩 |
 | [`guestbook.html`](guestbook.html) | 방명록 |
 | [`league.html`](league.html) | 반별 대항전 |

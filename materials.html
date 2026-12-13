@@ -35,9 +35,7 @@
   const E = DB.esc;
   const UNITS = { basic: ["생명과학의 기초", "t1"], cellmeta: ["세포와 물질대사", "t2"], genetics: ["생물의 유전", "t3"], evo: ["진화와 분류", "t4"], etc: ["기타", "t5"] };
   /* 저장소에 들어 있는 기본 자료 */
-  const BUILTIN = [
-    { title: "에너지대사의 균형", unit: "cellmeta", description: "1일 대사량의 구성, 에너지 섭취량과 소비량의 균형, 대사성 질환을 정리한 수업 슬라이드.", url: "materials/energy-balance.html", kind: "page" }
-  ];
+  const BUILTIN = [];
   let rows = [];
   try { rows = await DB.list("materials", { order: "created_at.desc" }); }
   catch (e) { document.getElementById("list").innerHTML = `<p class="empty">자료를 불러오지 못했어요. (${E(e.message)})</p>`; }
