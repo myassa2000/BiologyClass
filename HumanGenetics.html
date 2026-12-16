@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>사람의 유전 탐구실</title>
+<meta name="description" content="퍼넷 사각형, 가계도 문제 풀이(교과서·기출)·그리기, 다유전자유전, 염색체 비분리, 유전병 분류를 직접 조작하며 익히는 사람의 유전 시뮬레이션">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/HumanGenetics.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="unit gene" href="index.html" title="시뮬레이션 목록으로">유전</a>
+  <div class="eyebrow">생물의 유전 · Ⅰ. 유전자와 유전물질</div>
+  <h1>사람의 유전 탐구실</h1>
+  <p class="sub">교배 원리부터 가계도 분석, 다유전자유전, 염색체 비분리와 유전병까지 — 직접 그리고 풀어 보며 사람의 유전을 익혀 봅니다. <span class="fstep">교과서 11~26쪽</span></p>
+
+  <div class="toolbar">
+    <span class="lbl">사람의 유전 · 유전병</span>
+    <span class="sp"></span>
+    <button class="btn sm" id="openTeacher">🧑‍🏫 교사용</button>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="basic" class="on"><span class="n">0</span>교배 기초</button>
+    <button data-tab="solve"><span class="n">1</span>가계도 문제 풀이</button>
+    <button data-tab="draw"><span class="n">2</span>가계도 그리기</button>
+    <button data-tab="poly"><span class="n">3</span>다유전자유전</button>
+    <button data-tab="nd"><span class="n">4</span>염색체 비분리</button>
+    <button data-tab="dis"><span class="n">5</span>유전병 정리</button>
+  </nav>
+
+  <!-- 0. 교배 기초 -->
+  <section class="tab-panel on" id="tab-basic">
+    <div class="ptitle"><h2>교배 기초 — 퍼넷 사각형으로 자손 예측하기</h2><span class="ref">교과서 12~17쪽</span></div>
+    <p class="lead">부모의 유전자형을 고르면 생식세포와 자손의 유전자형·표현형 비율이 나타납니다. 상염색체 유전, 복대립유전(ABO식 혈액형), 반성유전(적록색맹)을 비교해 보세요.</p>
+    <div class="card">
+      <div class="tools" style="margin-bottom:10px">
+        <span class="fstep" style="color:var(--ink)">형질</span>
+        <div class="seg" id="bxModel"><button data-m="AR" class="on">PTC 미맹 (상염색체)</button><button data-m="ABO">ABO식 혈액형 (복대립)</button><button data-m="XR">적록색맹 (X 염색체)</button></div>
+        <span class="sep"></span>
+        <span class="fstep">교과서 예시</span><span class="chips" id="bxPresets"></span>
+      </div>
+      <div class="grid2" style="margin-top:0">
+        <div><div class="fstep" style="color:var(--ink)">👨 아버지 유전자형</div><div class="gbtns" id="bxF"></div></div>
+        <div><div class="fstep" style="color:var(--ink)">👩 어머니 유전자형</div><div class="gbtns" id="bxM"></div></div>
+      </div>
+      <div class="grid2">
+        <div><h4 style="margin:0 0 4px">퍼넷 사각형</h4><div id="bxPun"></div></div>
+        <div><h4 style="margin:0 0 4px">자손의 비율</h4><div id="bxSum"></div><div class="note" id="bxNote"></div></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <section class="card">
+        <h3>가계도 기호 <span class="ref">(그림 Ⅰ-2)</span></h3>
+        <svg class="scene" id="bxSym" viewBox="0 0 460 170" style="max-width:460px"></svg>
+        <div class="ev" style="margin-top:6px">부모의 표현형이 같을 때 부모와 다른 표현형의 자손이 태어나면, <b>부모의 표현형이 우성, 자손의 표현형이 열성</b>이다.</div>
+      </section>
+      <section class="card">
+        <h3>핵심 용어</h3>
+        <div class="term"><div class="t">유전자형 · 표현형</div><div class="d">대립유전자 구성을 기호로 나타낸 것(TT, Tt, tt)이 유전자형, 겉으로 나타나는 형질(미맹, 정상)이 표현형이다.</div></div>
+        <div class="term"><div class="t">동형접합 · 이형접합</div><div class="d">한 쌍의 대립유전자가 TT, tt처럼 같으면 동형접합, Tt처럼 다르면 이형접합이다.</div></div>
+        <div class="term"><div class="t">복대립유전</div><div class="d">ABO식 혈액형처럼 한 형질에 세 종류 이상의 대립유전자(I<sup>A</sup>, I<sup>B</sup>, <i>i</i>)가 관여하는 유전. I<sup>A</sup>와 I<sup>B</sup>는 서로 우열이 없어 AB형이 된다.</div></div>
+        <div class="term"><div class="t">반성유전</div><div class="d">유전자가 X 염색체에 있어 남녀에 따라 형질이 나타나는 빈도가 다른 유전. 아들의 X 염색체는 어머니에게서, 딸은 부모 양쪽에서 X 염색체를 하나씩 받는다.</div></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 1. 가계도 문제 풀이 -->
+  <section class="tab-panel" id="tab-solve">
+    <div class="ptitle"><h2>가계도 문제 풀이</h2><span class="ref">교과서 해 보기 · 대단원 마무리 · 자작 · 기출(마더텅)</span></div>
+    <p class="lead">문제를 고르고 단계별로 풀어 보세요. 막히면 ‘힌트’, 다 풀면 ‘풀이 보기’로 근거를 확인할 수 있습니다.</p>
+    <div id="pList"></div>
+    <div class="card">
+      <div class="ptitle" style="margin:0 0 4px"><h3 id="pTitle" style="margin:0"></h3><span class="ref" id="pRef"></span></div>
+      <div class="phase" id="pIntro" style="min-height:0"></div>
+      <div class="legend" id="pLegend"></div>
+      <div style="position:relative">
+        <svg class="scene" id="pSvg" style="max-height:470px"></svg>
+        <div class="pop hide" id="pPop"></div>
+      </div>
+    </div>
+    <div id="pSteps"></div>
+  </section>
+
+  <!-- 2. 가계도 그리기 -->
+  <section class="tab-panel" id="tab-draw">
+    <div class="ptitle"><h2>가계도 그리기 · 형질 설정</h2><span class="ref">직접 만든 가계도를 분석해 보기</span></div>
+    <p class="lead">구성원을 추가하고 부부·자녀로 연결한 뒤, 구성원을 눌러 형질을 표시하세요. 아래에서 어떤 유전 방식이 가능한지, 각 구성원의 유전자형과 자손의 확률을 자동으로 분석합니다.</p>
+    <div class="card">
+      <div class="tools">
+        <span class="fstep" style="color:var(--ink)">유전 방식</span>
+        <select class="btn sm" id="dMode"><option value="AR">상염색체 열성</option><option value="AD">상염색체 우성</option><option value="XR">X 염색체 열성</option><option value="XD">X 염색체 우성</option><option value="ABO">ABO식 혈액형</option></select>
+        <span class="fstep" style="color:var(--ink)">대립유전자 기호</span>
+        <input id="dSym" maxlength="1" value="A" class="fin" style="width:48px; font-size:15px; padding:4px">
+        <span class="fstep" style="color:var(--ink)">형질 이름</span>
+        <input id="dTrait" maxlength="12" value="유전병" class="fin" style="width:110px; font-size:14px; padding:4px; text-align:left">
+        <span class="sep"></span>
+        <span class="fstep">예시</span>
+        <select class="btn sm" id="dLoad"><option value="">불러오기…</option></select>
+      </div>
+      <div class="tools" style="margin-top:8px">
+        <button class="btn sm" id="dAddM">＋ 남자</button>
+        <button class="btn sm" id="dAddF">＋ 여자</button>
+        <span class="sep"></span>
+        <button class="btn sm" id="dCouple" disabled>💑 부부로 연결</button>
+        <button class="btn sm" id="dKidM" disabled>＋ 아들</button>
+        <button class="btn sm" id="dKidF" disabled>＋ 딸</button>
+        <span class="sep"></span>
+        <button class="btn sm" id="dPhen" disabled>형질 표시 바꾸기</button>
+        <button class="btn sm" id="dDel" disabled>🗑 삭제</button>
+        <button class="btn sm" id="dClear">새로 그리기</button>
+        <span style="flex:1"></span>
+        <span class="fstep" id="dHelp"></span>
+      </div>
+      <div class="legend" id="dLegend" style="margin-top:6px"></div>
+      <svg class="scene" id="dSvg" style="touch-action:none; min-height:300px; background:#FFFFFF; border:1px dashed var(--rule-2); border-radius:var(--r-panel); margin-top:6px"></svg>
+    </div>
+    <div class="grid2">
+      <section class="card">
+        <h3>유전 방식 판별</h3>
+        <div id="dModes"></div>
+        <div id="dEvid"></div>
+      </section>
+      <section class="card">
+        <h3>유전자형 · 확률</h3>
+        <label class="switch"><input type="checkbox" id="dShowG"><span class="tr"></span>가계도에 유전자형 보기</label>
+        <div id="dGeno" class="fstep" style="margin-top:6px"></div>
+        <h4>자손 확률 계산</h4>
+        <div class="fstep">부부를 이루는 두 사람(또는 한 사람)을 선택한 뒤 계산하세요.</div>
+        <div class="tools" style="margin-top:6px">
+          <select class="btn sm" id="dEv">
+            <option value="aff">아이가 형질을 나타낼 확률</option>
+            <option value="sonAffJ">형질을 나타내는 아들일 확률</option>
+            <option value="dauAffJ">형질을 나타내는 딸일 확률</option>
+            <option value="sonAffC">아들일 때, 형질을 나타낼 확률</option>
+            <option value="dauAffC">딸일 때, 형질을 나타낼 확률</option>
+          </select>
+          <button class="btn sm primary" id="dCalc">계산하기</button>
+        </div>
+        <div id="dProb"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- 3. 다유전자유전 -->
+  <section class="tab-panel" id="tab-poly">
+    <div class="ptitle"><h2>다유전자유전 — 피부색 유전 모형</h2><span class="ref">교과서 18~19쪽</span></div>
+    <p class="lead">피부색이 서로 다른 상염색체에 있는 세 쌍의 대립유전자(A/a, B/b, C/c)에 의해 결정되고, 대문자 대립유전자의 수가 많을수록 피부색이 검다고 가정합니다.</p>
+    <div class="card">
+      <div class="grid2" style="margin-top:0">
+        <div><div class="fstep" style="color:var(--ink)">👨 아버지</div><div id="plF" class="tools"></div></div>
+        <div><div class="fstep" style="color:var(--ink)">👩 어머니</div><div id="plM" class="tools"></div></div>
+      </div>
+      <div class="tools" style="margin-top:8px">
+        <span class="fstep" style="color:var(--ink)">관여하는 유전자 수</span>
+        <div class="seg" id="plN"><button data-n="1">1쌍</button><button data-n="2">2쌍</button><button data-n="3" class="on">3쌍</button><button data-n="5">5쌍</button><button data-n="10">10쌍</button></div>
+        <button class="btn sm" id="plBorn">👶 자손 100명 태어나게 하기</button>
+        <button class="btn sm" id="plReset">↺ 초기화</button>
+      </div>
+    </div>
+    <div class="stage" style="margin-top:10px"><svg class="scene" id="plSvg" viewBox="0 0 980 380"></svg></div>
+    <div class="grid2">
+      <section class="card"><h3>관찰 결과</h3><p class="phase" id="plText"></p></section>
+      <section class="card"><h3>단일유전자유전 vs 다유전자유전</h3>
+        <table class="cmp">
+          <tr><th>구분</th><th>단일유전자유전</th><th>다유전자유전</th></tr>
+          <tr><td>관여 유전자</td><td>한 쌍의 대립유전자</td><td>여러 쌍의 대립유전자</td></tr>
+          <tr><td>예</td><td>PTC 미맹, ABO식 혈액형</td><td>피부색, 키, 몸무게, 눈 색깔</td></tr>
+          <tr><td>표현형</td><td>몇 가지로 뚜렷이 구분됨</td><td>연속적으로 다양함</td></tr>
+          <tr><td>분포 그래프</td><td>막대가 따로 떨어진 형태</td><td>중간값이 큰 종 모양 곡선</td></tr>
+          <tr><td>환경의 영향</td><td>거의 없음</td><td>큰 경우가 많음</td></tr>
+        </table></section>
+    </div>
+  </section>
+
+  <!-- 4. 염색체 비분리 -->
+  <section class="tab-panel" id="tab-nd">
+    <div class="ptitle"><h2>염색체 비분리 — 감수 1분열 vs 감수 2분열</h2><span class="ref">교과서 21~23쪽</span></div>
+    <p class="lead">생식세포 형성 과정에서 염색체가 제대로 분리되지 않으면 염색체 수가 정상보다 많거나 적은 생식세포가 생깁니다. 비분리 시기를 바꾸고, 만들어진 생식세포를 눌러 수정시켜 보세요.</p>
+    <div class="card">
+      <div class="tools">
+        <span class="fstep" style="color:var(--ink)">생식세포를 만드는 사람</span>
+        <div class="seg" id="ndWho"><button data-w="F" class="on">아버지 (정자)</button><button data-w="M">어머니 (난자)</button></div>
+        <span class="sep"></span>
+        <span class="fstep" style="color:var(--ink)">관찰할 염색체</span>
+        <div class="seg" id="ndChr"><button data-c="sex" class="on">성염색체 (+ 적록색맹)</button><button data-c="21">21번 염색체</button></div>
+      </div>
+      <div class="tools" style="margin-top:8px">
+        <span class="fstep" style="color:var(--ink)">비분리</span>
+        <div class="seg" id="ndWhen"><button data-n="0">정상 분리</button><button data-n="1" class="on">감수 1분열</button><button data-n="2">감수 2분열</button></div>
+        <span id="ndGenoBox" class="tools"></span>
+      </div>
+    </div>
+    <div class="stage" style="margin-top:10px"><svg class="scene" id="ndSvg" viewBox="0 0 980 470"></svg></div>
+    <div class="controls">
+      <button class="btn primary" id="ndPlay">▷ 재생</button>
+      <div class="grow"><span class="fstep">단계</span><input type="range" id="ndTime" min="0" max="1000" value="1000"><span class="tnow" id="ndNow"></span></div>
+    </div>
+    <div class="grid2">
+      <section class="card"><h3>수정 결과 예측</h3><div id="ndFert"></div></section>
+      <section class="card"><h3>감수 1분열 비분리와 감수 2분열 비분리</h3>
+        <div class="term" style="border-color:#E0904F"><div class="t">감수 1분열 비분리</div><div class="d"><b class="k">상동염색체</b>가 분리되지 않음 → 생식세포 4개가 모두 비정상 (n+1 두 개, n−1 두 개). n+1 생식세포에는 서로 다른 상동염색체(예: X와 Y, X<sup>R</sup>과 X<sup>r</sup>)가 함께 들어 있다.</div></div>
+        <div class="term" style="border-color:#2E8A55"><div class="t">감수 2분열 비분리</div><div class="d"><b class="k">염색 분체</b>가 분리되지 않음 → 정상 생식세포 2개(n) + 비정상 2개(n+1, n−1). n+1 생식세포에는 똑같은 염색체(예: X와 X, Y와 Y)가 두 개 들어 있다.</div></div>
+        <div class="term"><div class="t">추론 요령</div><div class="d">자녀가 가진 염색체·대립유전자가 <b class="k">어느 부모에게서 2개(또는 0개)</b> 왔는지 찾고, 그 2개가 서로 다르면 감수 1분열, 같으면 감수 2분열 비분리이다.</div></div>
+      </section>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h3>비분리 추론 문제 <span class="ref">교과서 23쪽 탐구 · 48쪽 12번 · 자작 · 기출</span></h3>
+      <div class="plist" id="ndQList"></div>
+      <div id="ndQ"></div>
+    </div>
+  </section>
+
+  <!-- 5. 유전병 정리 -->
+  <section class="tab-panel" id="tab-dis">
+    <div class="ptitle"><h2>사람의 유전병 정리</h2><span class="ref">교과서 20~26쪽</span></div>
+    <p class="lead">유전병은 발병 원인에 따라 염색체이상(수 이상 · 구조 이상)과 유전자이상으로 나눌 수 있습니다.</p>
+    <div class="seg" id="dsSub" style="margin-bottom:10px"><button data-s="struct" class="on">염색체 구조 이상</button><button data-s="kary">핵형 분석</button><button data-s="sort">유전병 분류하기</button></div>
+    <div id="ds-struct">
+      <div class="controls" style="margin-top:0;margin-bottom:10px">
+        <span class="fstep" style="color:var(--ink)">구조 이상</span>
+        <div class="seg" id="stType"><button data-t="del" class="on">결실</button><button data-t="dup">중복</button><button data-t="inv">역위</button><button data-t="tra">전좌</button></div>
+        <button class="btn primary" id="stPlay">▷ 일어나게 하기</button>
+      </div>
+      <div class="stage"><svg class="scene" id="stSvg" viewBox="0 0 980 360"></svg></div>
+      <div class="grid2">
+        <section class="card"><h3 id="stName"></h3><p class="phase" id="stText"></p></section>
+        <section class="card"><h3>염색체 구조 이상에 의한 유전병</h3>
+          <div class="term" style="border-color:#E0904F"><div class="t">고양이울음증후군</div><div class="d">5번 염색체 일부가 <b class="k">결실</b>되어 나타나며, 머리와 턱이 작고 지적 장애를 보인다.</div></div>
+          <div class="term" style="border-color:#C2566B"><div class="t">만성골수성백혈병</div><div class="d">조혈모세포에서 9번 염색체와 22번 염색체 사이에 <b class="k">전좌</b>가 일어나 정상 세포가 암세포로 변하여 나타난다.</div></div>
+          <div class="note">염색체 구조 이상은 염색체 수는 정상이지만 구조가 달라진 것이다. 핵형 분석으로 확인할 수 있다.</div></section>
+      </div>
+    </div>
+    <div id="ds-kary" class="hide">
+      <div class="controls" style="margin-top:0;margin-bottom:10px">
+        <span class="fstep" style="color:var(--ink)">핵형</span>
+        <select class="btn sm" id="kyPick"></select>
+        <button class="btn sm primary" id="kyQuiz">🎲 무작위 핵형 맞히기</button>
+      </div>
+      <div class="stage"><svg class="scene" id="kySvg" viewBox="0 0 980 420"></svg></div>
+      <div class="card" style="margin-top:12px" id="kyBox"></div>
+    </div>
+    <div id="ds-sort" class="hide">
+      <p class="lead">유전병 카드를 누른 뒤, 알맞은 상자를 누르세요. 모두 옮긴 뒤 ‘채점하기’를 누르세요.</p>
+      <div class="card"><div class="cards" id="soCards"></div>
+        <div class="bins" id="soBins"></div>
+        <div class="tools" style="margin-top:10px"><button class="btn primary" id="soCheck">채점하기</button><button class="btn" id="soReset">↺ 다시 하기</button><span id="soMsg" class="fb"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 <b>광덕고 이재빈</b> · 사람의 유전 탐구실 · 교육용으로 자유롭게 사용·수정 가능</footer>
+</div>
+
+<!-- 교사용 -->
+<div class="modal" id="teacherModal" role="dialog" aria-modal="true">
+  <div class="box">
+    <button class="btn sm x" data-close>✕ 닫기</button>
+    <h2>교사용 도구</h2>
+    <div class="grid2" style="margin-top:0">
+      <section class="card">
+        <h3>그린 가계도를 문제로 공유하기</h3>
+        <p class="lead" style="margin-bottom:8px">‘2. 가계도 그리기’ 탭에서 그린 가계도와 유전 방식 설정이 담긴 링크를 만듭니다. 학생이 열면 같은 가계도가 그려진 상태로 시작합니다.</p>
+        <div class="chips"><button class="btn sm primary" id="tCopy">🔗 현재 가계도 링크 복사</button><button class="btn sm" id="tResetM">↺ 미션 기록 초기화</button></div>
+        <input id="tLink" style="width:100%; margin-top:8px; padding:7px 9px; border-radius:var(--r-btn); border:1px solid var(--control-line); font-size:12px" readonly>
+        <div class="msg ok" id="tMsg"></div>
+      </section>
+      <section class="card">
+        <h3>차시별 활용 예시</h3>
+        <table class="cmp">
+          <tr><th>차시</th><th>탭</th><th>활동</th></tr>
+          <tr><td>1</td><td>0 · 1</td><td>퍼넷 사각형, PTC 미맹·ABO식 혈액형 가계도(14~15쪽)</td></tr>
+          <tr><td>2</td><td>0 · 1 · 2</td><td>반성유전, 적록색맹·혈우병 가계도(16~17쪽), 가계도 직접 그리기</td></tr>
+          <tr><td>3</td><td>3</td><td>다유전자유전, 단일유전자유전과 분포 비교(18~19쪽)</td></tr>
+          <tr><td>4</td><td>4 · 5</td><td>염색체 비분리, 민준이네 탐구(21~23쪽), 구조 이상·핵형, 유전병 분류(24~26쪽)</td></tr>
+          <tr><td>심화</td><td>1 · 4</td><td>기출 문항(두 형질 가계도 5문항, 2024 수능 17번 비분리)</td></tr>
+        </table>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* =====================================================================
+   사람의 유전 탐구실 — 공통 엔진
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- 분수 ---------- */
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b){ [a, b] = [b, a % b]; } return a || 1; };
+class Frac {
+  constructor(n, d = 1){ if (d < 0){ n = -n; d = -d; } const g = gcd(n, d); this.n = n / g; this.d = d / g; }
+  add(o){ return new Frac(this.n * o.d + o.n * this.d, this.d * o.d); }
+  mul(o){ return new Frac(this.n * o.n, this.d * o.d); }
+  div(o){ return new Frac(this.n * o.d, this.d * o.n); }
+  eq(o){ return this.n === o.n && this.d === o.d; }
+  isZero(){ return this.n === 0; }
+  toString(){ return this.d === 1 ? String(this.n) : `${this.n}/${this.d}`; }
+  html(){ return this.d === 1 ? String(this.n) : `<span class="frac"><span class="fn">${this.n}</span><span class="fd">${this.d}</span></span>`; }
+  static parse(s){
+    s = String(s).trim().replace(/\s/g, '');
+    let m = s.match(/^(\d+)\/(\d+)$/); if (m && +m[2] > 0) return new Frac(+m[1], +m[2]);
+    m = s.match(/^\d+$/); if (m) return new Frac(+s, 1);
+    m = s.match(/^(\d*\.?\d+)%$/); if (m) return new Frac(Math.round(parseFloat(m[1]) * 1000), 100000);
+    m = s.match(/^0?\.\d+$/); if (m){ const k = s.split('.')[1].length; return new Frac(Math.round(parseFloat(s) * 10 ** k), 10 ** k); }
+    return null;
+  }
+}
+const F0 = new Frac(0), F1 = new Frac(1), HALF = new Frac(1, 2);
+
+/* ---------- 유전 모델 ----------
+   유전자형은 대립유전자 토큰 2개를 정렬한 문자열.
+   상염색체·X: 'A'(우성) 'a'(열성), 남자 X는 'AY' 'aY'.  ABO: 'A','B','O'(=i)            */
+const MODELS = {
+  AR:{key:'AR', name:'상염색체 열성', short:'상염색체 열성', x:false, dom:false},
+  AD:{key:'AD', name:'상염색체 우성', short:'상염색체 우성', x:false, dom:true},
+  XR:{key:'XR', name:'X 염색체 열성 (반성유전)', short:'X 염색체 열성', x:true, dom:false},
+  XD:{key:'XD', name:'X 염색체 우성 (반성유전)', short:'X 염색체 우성', x:true, dom:true},
+  ABO:{key:'ABO', name:'ABO식 혈액형 (복대립유전)', short:'ABO식 혈액형', abo:true},
+};
+const TRAIT_MODES = ['AR', 'AD', 'XR', 'XD'];
+const ord = t => ({A:0, B:1, O:2, a:3, Y:9}[t] ?? 5);
+const sortG = arr => arr.slice().sort((p, q) => ord(p) - ord(q)).join('');
+function genos(m, sex){
+  if (m.abo) return ['AA', 'AO', 'BB', 'BO', 'AB', 'OO'];
+  if (m.x && sex === 'M') return ['AY', 'aY'];
+  return ['AA', 'Aa', 'aa'];
+}
+function phenoOf(m, g){
+  if (m.abo){ const A = g.includes('A'), B = g.includes('B'); return A && B ? 'AB' : A ? 'A' : B ? 'B' : 'O'; }
+  const hasDom = g.includes('A');
+  return m.dom ? hasDom : !hasDom;        // true = 형질 나타남
+}
+function gametes(m, g){
+  const t = g.split(''), out = {};
+  t.forEach(x => { out[x] = (out[x] || 0) + 1; });
+  return Object.keys(out).map(k => ({a:k, p:new Frac(out[k], 2)}));
+}
+/* 자녀 성별이 주어졌을 때, 부모 유전자형에서 자녀 유전자형이 나올 조건부 확률 */
+function trans(m, gm, gf, gc, sex){
+  let p = F0;
+  const GM = gametes(m, gm), GF = gametes(m, gf);
+  if (m.x){
+    const fx = GF.filter(x => (sex === 'M') === (x.a === 'Y'));
+    const tot = fx.reduce((s, x) => s.add(x.p), F0); if (tot.isZero()) return F0;
+    GM.forEach(a => fx.forEach(b => { const c = sex === 'M' ? a.a + 'Y' : sortG([a.a, b.a]); if (c === gc) p = p.add(a.p.mul(b.p.div(tot))); }));
+  } else {
+    GM.forEach(a => GF.forEach(b => { if (sortG([a.a, b.a]) === gc) p = p.add(a.p.mul(b.p)); }));
+  }
+  return p;
+}
+/* 유전자형 표기 */
+function gHTML(m, g, sym = 'A'){
+  if (m.abo) return g.split('').map(t => t === 'O' ? '<i>i</i>' : `I<sup>${t}</sup>`).join('');
+  const U = sym.toUpperCase(), L = sym.toLowerCase();
+  if (m.x) return g.split('').map(t => t === 'Y' ? 'Y' : `X<sup>${t === 'A' ? U : L}</sup>`).join('');
+  return g.split('').map(t => t === 'A' ? U : L).join('');
+}
+function gSVG(m, g, sym = 'A'){
+  if (m.abo) return g.split('').map(t => t === 'O' ? '<tspan font-style="italic">i</tspan>' : `I<tspan dy="-5" font-size="70%">${t}</tspan><tspan dy="5"></tspan>`).join('');
+  const U = sym.toUpperCase(), L = sym.toLowerCase();
+  if (m.x) return g.split('').map(t => t === 'Y' ? 'Y' : `X<tspan dy="-5" font-size="70%">${t === 'A' ? U : L}</tspan><tspan dy="5"></tspan>`).join('');
+  return g.split('').map(t => t === 'A' ? U : L).join('');
+}
+/* 유전자형이 여러 가지로 가능할 때 짧게: 공통 대립유전자 + ? (예: T?, XᴿX?, Iᴬ?) */
+function gAmbSVG(m, list, sym = 'A'){
+  if (list.length === 1) return gSVG(m, list[0], sym);
+  const first = list[0][0];
+  if (list.every(g => g[0] === first)){
+    const tok = m.abo ? (first === 'O' ? '<tspan font-style="italic">i</tspan>' : `I<tspan dy="-5" font-size="70%">${first}</tspan><tspan dy="5"></tspan>`)
+      : m.x ? `X<tspan dy="-5" font-size="70%">${first === 'A' ? sym.toUpperCase() : sym.toLowerCase()}</tspan><tspan dy="5"></tspan>` : (first === 'A' ? sym.toUpperCase() : sym.toLowerCase());
+    return tok + (m.x ? 'X<tspan dy="-5" font-size="70%">?</tspan><tspan dy="5"></tspan>' : '?');
+  }
+  return list.map(g => gSVG(m, g, sym)).join('/');
+}
+
+/* ---------- 가계도 자료 구조 ----------
+   ped = {persons:[{id,label,sex:'M'|'F',phen,gen,col}], couples:[{a,b,kids:[]}]}
+   phen: 형질 모델은 true/false/null(모름), ABO는 'A'|'B'|'AB'|'O'|null, 두 형질은 [bool,bool]  */
+function pedIndex(ped){
+  const byId = {}; ped.persons.forEach(p => { byId[p.id] = p; p._f = p._m = null; });
+  ped.couples.forEach(c => {
+    const A = byId[c.a], B = byId[c.b]; if (!A || !B) return;
+    const f = A.sex === 'M' ? A : B, mo = A.sex === 'M' ? B : A;
+    c.f = f.id; c.m = mo.id;
+    (c.kids || []).forEach(k => { if (byId[k]){ byId[k]._f = f.id; byId[k]._m = mo.id; } });
+  });
+  return byId;
+}
+/* 모든 가능한 유전자형 조합 찾기 (부모 → 자녀 순서로 되추적) */
+function solve(ped, m, limit = 60000){
+  const by = pedIndex(ped);
+  const order = []; const seen = new Set();
+  const visit = p => { if (seen.has(p.id)) return; if (p._f) visit(by[p._f]); if (p._m) visit(by[p._m]); seen.add(p.id); order.push(p); };
+  ped.persons.forEach(visit);
+  const opts = order.map(p => genos(m, p.sex).filter(g => p.phen === null || p.phen === undefined || phenoOf(m, g) === p.phen));
+  const idx = {}; order.forEach((p, i) => idx[p.id] = i);
+  const cur = new Array(order.length), sols = [];
+  let truncated = false;
+  (function rec(i){
+    if (sols.length >= limit){ truncated = true; return; }
+    if (i === order.length){ sols.push(cur.slice()); return; }
+    const p = order[i];
+    for (const g of opts[i]){
+      if (p._f){ const gf = cur[idx[p._f]], gm = cur[idx[p._m]]; if (trans(m, gm, gf, g, p.sex).isZero()) continue; }
+      cur[i] = g; rec(i + 1);
+    }
+  })(0);
+  const poss = {}; order.forEach(p => poss[p.id] = new Set());
+  sols.forEach(s => s.forEach((g, i) => poss[order[i].id].add(g)));
+  return {ok: sols.length > 0, sols, order, idx, poss, truncated, by};
+}
+/* 확률: 부부(f,m)의 다음 자녀에 대한 사건. 시조의 유전자형이 갈리면 결과가 달라지는지 확인 */
+function probQuery(ped, m, fId, mId, ev){
+  const S = solve(ped, m); if (!S.ok) return {ok:false, why:'이 유전 방식으로는 가계도를 설명할 수 없습니다.'};
+  const {order, idx, by} = S;
+  const founders = order.filter(p => !p._f).map(p => p.id);
+  const groups = new Map();
+  S.sols.forEach(s => {
+    let w = F1;
+    order.forEach((p, i) => { if (p._f) w = w.mul(trans(m, s[idx[p._m]], s[idx[p._f]], s[i], p.sex)); });
+    const key = founders.map(id => s[idx[id]]).join(',');
+    if (!groups.has(key)) groups.set(key, {w:F0, e:F0, parents:new Map()});
+    const G = groups.get(key);
+    const pe = evProb(m, s[idx[mId]], s[idx[fId]], ev);
+    G.w = G.w.add(w); G.e = G.e.add(w.mul(pe));
+    const pk = s[idx[fId]] + '|' + s[idx[mId]];
+    G.parents.set(pk, (G.parents.get(pk) || F0).add(w));
+  });
+  const vals = [...groups.values()].map(G => ({p:G.e.div(G.w), G}));
+  const first = vals[0].p, same = vals.every(v => v.p.eq(first));
+  if (!same){
+    const amb = founders.filter(id => S.poss[id].size > 1).map(id => by[id].label);
+    return {ok:false, why:`구성원 ${amb.join(', ')}의 유전자형이 확정되지 않아 확률을 하나로 정할 수 없습니다.`, vals};
+  }
+  const G = vals[0].G, pairs = [];
+  G.parents.forEach((w, k) => { const [gf, gm] = k.split('|'); pairs.push({gf, gm, p:w.div(G.w)}); });
+  return {ok:true, p:first, pairs};
+}
+/* ev: {kind:'aff'|'pheno', val, sex:null|'M'|'F', cond:bool}
+   cond=true → '아들(딸)일 때' 조건부 / false → '아들(딸)이면서' 동시 확률 */
+function evProb(m, gm, gf, ev){
+  const sexes = ev.sex ? [ev.sex] : ['M', 'F'];
+  let p = F0;
+  sexes.forEach(sx => {
+    let q = F0;
+    genos(m, sx).forEach(gc => {
+      const t = trans(m, gm, gf, gc, sx); if (t.isZero()) return;
+      const ph = phenoOf(m, gc);
+      if (ph === ev.val) q = q.add(t);
+    });
+    p = p.add(ev.sex ? (ev.cond ? q : q.mul(HALF)) : q.mul(HALF));
+  });
+  return p;
+}
+/* 판별 근거 찾기 */
+function evidence(ped){
+  const by = pedIndex(ped), out = [];
+  ped.couples.forEach(c => {
+    const f = by[c.f], mo = by[c.m]; if (!f || !mo) return;
+    (c.kids || []).map(k => by[k]).filter(Boolean).forEach(k => {
+      if (f.phen === false && mo.phen === false && k.phen === true) out.push({imp:'rec', ids:[f.id, mo.id, k.id], t:`정상인 부모 ${f.label}, ${mo.label} 사이에서 형질이 있는 자녀 ${k.label}가 태어났다 → 형질은 <b>열성</b>이다.`});
+      if (f.phen === true && mo.phen === true && k.phen === false) out.push({imp:'dom', ids:[f.id, mo.id, k.id], t:`형질이 있는 부모 ${f.label}, ${mo.label} 사이에서 정상인 자녀 ${k.label}가 태어났다 → 형질은 <b>우성</b>이다.`});
+      if (k.sex === 'F' && k.phen === true && f.phen === false) out.push({imp:'notXR', ids:[f.id, k.id], t:`형질이 있는 딸 ${k.label}의 아버지 ${f.label}가 정상이다 → <b>X 염색체 열성이 아니다</b> (X 열성이면 딸이 형질일 때 아버지도 형질).`});
+      if (k.sex === 'M' && k.phen === false && mo.phen === true) out.push({imp:'notXR', ids:[mo.id, k.id], t:`형질이 있는 어머니 ${mo.label}의 아들 ${k.label}가 정상이다 → <b>X 염색체 열성이 아니다</b> (X 열성이면 어머니가 형질일 때 아들은 모두 형질).`});
+      if (k.sex === 'F' && k.phen === false && f.phen === true) out.push({imp:'notXD', ids:[f.id, k.id], t:`형질이 있는 아버지 ${f.label}의 딸 ${k.label}가 정상이다 → <b>X 염색체 우성이 아니다</b> (X 우성이면 아버지가 형질일 때 딸은 모두 형질).`});
+      if (k.sex === 'M' && k.phen === true && mo.phen === false) out.push({imp:'notXD', ids:[mo.id, k.id], t:`형질이 있는 아들 ${k.label}의 어머니 ${mo.label}가 정상이다 → <b>X 염색체 우성이 아니다</b> (X 우성이면 아들이 형질일 때 어머니도 형질).`});
+    });
+  });
+  return out;
+}
+
+/* ---------- 가계도 그리기 (SVG) ---------- */
+const TWO = {a:'#F08A9B', b:'#7DB7E3'};
+const PCOL = {aff:'#F2A7B3', affS:'#C2566B', nor:'#CFE3F5', norS:'#4E7FAE', unk:'#FFFFFF', sel:'#24589A'};
+function drawPed(svg, ped, o = {}){
+  const m = o.model || MODELS.AR, by = pedIndex(ped);
+  const CW = o.cw || 74, RH = o.rh || 112, S = o.size || 34, X0 = 50, Y0 = 40;
+  const P = id => { const p = by[id]; return [X0 + p.col * CW, Y0 + p.gen * RH]; };
+  let maxC = 0, maxG = 0; ped.persons.forEach(p => { maxC = Math.max(maxC, p.col); maxG = Math.max(maxG, p.gen); });
+  const W = Math.max(o.minW || 420, X0 * 2 + maxC * CW), H = Y0 + maxG * RH + (o.extraH ?? 80);
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let lines = '', hl = '', nodes = '', labs = '';
+  (o.evid || []).forEach(ids => {
+    const pts = ids.map(P); const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]);
+    hl += `<rect x="${Math.min(...xs) - S}" y="${Math.min(...ys) - S}" width="${Math.max(...xs) - Math.min(...xs) + 2 * S}" height="${Math.max(...ys) - Math.min(...ys) + 2 * S + 14}" rx="14" fill="#FFE9A866" stroke="#D9A21B" stroke-width="2.4" stroke-dasharray="6 4"/>`;
+  });
+  ped.couples.forEach(c => {
+    if (!by[c.a] || !by[c.b]) return;
+    const [ax, ay] = P(c.a), [bx, by2] = P(c.b), L = Math.min(ax, bx), R = Math.max(ax, bx);
+    lines += `<line x1="${L + S / 2}" y1="${ay}" x2="${R - S / 2}" y2="${by2}" stroke="#4A4538" stroke-width="2"/>`;
+    const kids = (c.kids || []).filter(k => by[k]); if (!kids.length) return;
+    const mx = (ax + bx) / 2, sy = ay + RH * 0.5;
+    const kx = kids.map(k => P(k)[0]);
+    lines += `<line x1="${mx}" y1="${ay}" x2="${mx}" y2="${sy}" stroke="#4A4538" stroke-width="2"/>`;
+    lines += `<line x1="${Math.min(mx, ...kx)}" y1="${sy}" x2="${Math.max(mx, ...kx)}" y2="${sy}" stroke="#4A4538" stroke-width="2"/>`;
+    kids.forEach(k => { const [x, y] = P(k); lines += `<line x1="${x}" y1="${sy}" x2="${x}" y2="${y - S / 2}" stroke="#4A4538" stroke-width="2"/>`; });
+  });
+  ped.persons.forEach(p => {
+    const [x, y] = P(p.id);
+    let fill, stroke;
+    if (m.abo){ fill = p.phen ? '#E8F1FA' : '#FFFFFF'; stroke = PCOL.norS; }
+    else if (p.phen === true){ fill = PCOL.aff; stroke = PCOL.affS; }
+    else if (p.phen === false){ fill = PCOL.nor; stroke = PCOL.norS; }
+    else { fill = PCOL.unk; stroke = '#8C8473'; }
+    const sel = o.sel && o.sel.has(p.id);
+    const shape = p.sex === 'M' ? `<rect x="${x - S / 2}" y="${y - S / 2}" width="${S}" height="${S}" rx="4"` : `<circle cx="${x}" cy="${y}" r="${S / 2}"`;
+    nodes += `<g data-id="${p.id}" style="cursor:${o.onClick || o.drag ? 'pointer' : 'default'}">`;
+    if (sel) nodes += p.sex === 'M' ? `<rect x="${x - S / 2 - 6}" y="${y - S / 2 - 6}" width="${S + 12}" height="${S + 12}" rx="8" fill="none" stroke="${PCOL.sel}" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="${S / 2 + 6}" fill="none" stroke="${PCOL.sel}" stroke-width="3"/>`;
+    if (o.two){
+      // 두 형질: 왼쪽 절반 = (가), 오른쪽 절반 = (나)
+      const r = S / 2, ph = p.phen || [false, false];
+      nodes += `${shape} fill="#FFFFFF" stroke="none"/>`;
+      if (p.sex === 'M'){
+        if (ph[0]) nodes += `<rect x="${x - r}" y="${y - r}" width="${r}" height="${S}" fill="${TWO.a}"/>`;
+        if (ph[1]) nodes += `<rect x="${x}" y="${y - r}" width="${r}" height="${S}" fill="${TWO.b}"/>`;
+      } else {
+        if (ph[0]) nodes += `<path d="M ${x} ${y - r} A ${r} ${r} 0 0 0 ${x} ${y + r} Z" fill="${TWO.a}"/>`;
+        if (ph[1]) nodes += `<path d="M ${x} ${y - r} A ${r} ${r} 0 0 1 ${x} ${y + r} Z" fill="${TWO.b}"/>`;
+      }
+      nodes += `<line x1="${x}" y1="${y - r}" x2="${x}" y2="${y + r}" stroke="#4A4538" stroke-width="1" stroke-dasharray="3 2" opacity=".5"/>`;
+      nodes += `${shape} fill="none" stroke="#4A4538" stroke-width="2"/>`;
+    } else {
+      nodes += `${shape} fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      if (m.abo) nodes += `<text x="${x}" y="${y + 5}" text-anchor="middle" font-size="${(p.phen || '?').length > 1 ? 12 : 14}" font-weight="900" fill="#25231E">${p.phen || '?'}</text>`;
+      else if (p.phen == null) nodes += `<text x="${x}" y="${y + 6}" text-anchor="middle" font-size="16" font-weight="900" fill="#8C8473">?</text>`;
+    }
+    nodes += '</g>';
+    labs += `<text x="${x}" y="${y + S / 2 + 16}" text-anchor="middle" font-size="13" font-weight="800" fill="#4D524D">${esc(p.label)}</text>`;
+    const g = o.gtext && o.gtext[p.id];
+    if (g) labs += `<text x="${x}" y="${y + S / 2 + 34}" text-anchor="middle" font-size="13.5" font-weight="900" fill="${g.col || '#24589A'}">${g.svg}</text>`;
+  });
+  svg.innerHTML = hl + lines + nodes + labs;
+  return {P, CW, RH, X0, Y0, S};
+}
+/* 범례 */
+function legendTwoHTML(t1 = '(가)', t2 = '(나)'){
+  const sq = (a, b) => `<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="2" fill="#fff" stroke="#4A4538" stroke-width="1.5"/>${a ? `<rect x="2" y="2" width="7" height="14" fill="${TWO.a}"/>` : ''}${b ? `<rect x="9" y="2" width="7" height="14" fill="${TWO.b}"/>` : ''}<rect x="2" y="2" width="14" height="14" rx="2" fill="none" stroke="#4A4538" stroke-width="1.5"/></svg>`;
+  return `<span class="lg">${sq(false, false)}정상</span><span class="lg">${sq(true, false)}${t1}만 발현</span><span class="lg">${sq(false, true)}${t2}만 발현</span><span class="lg">${sq(true, true)}${t1}, ${t2} 모두 발현</span><span class="lg" style="color:var(--ink-3)">(원 문제의 무늬 범례를 왼쪽·오른쪽 색으로 바꾸어 나타냄 · 원: 여자, 네모: 남자)</span>`;
+}
+function legendHTML(m, trait = '형질'){
+  if (m.abo) return `<span class="lg"><svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="2" fill="#E8F1FA" stroke="#4E7FAE" stroke-width="2"/></svg>남자</span><span class="lg"><svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="#E8F1FA" stroke="#4E7FAE" stroke-width="2"/></svg>여자</span><span class="lg">도형 안 글자: 혈액형</span>`;
+  const sq = (f, s) => `<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
+  const ci = (f, s) => `<svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
+  return `<span class="lg">${sq(PCOL.nor, PCOL.norS)}정상 남자</span><span class="lg">${ci(PCOL.nor, PCOL.norS)}정상 여자</span><span class="lg">${sq(PCOL.aff, PCOL.affS)}${esc(trait)} 남자</span><span class="lg">${ci(PCOL.aff, PCOL.affS)}${esc(trait)} 여자</span>`;
+}
+
+/* ---------- 확률 풀이 설명 ---------- */
+function tokHTML(m, t, sym){
+  if (m.abo) return t === 'O' ? '<i>i</i>' : `I<sup>${t}</sup>`;
+  const U = sym.toUpperCase(), L = sym.toLowerCase();
+  if (t === 'Y') return 'Y';
+  return m.x ? `X<sup>${t === 'A' ? U : L}</sup>` : (t === 'A' ? U : L);
+}
+function explainProb(m, res, fLab, mLab, sym){
+  if (!res.ok) return `<p class="phase" style="color:var(--bad)">${res.why}</p>`;
+  let h = `<ol class="steps">`;
+  h += `<li><b>부모의 유전자형 확인</b><br>` + res.pairs.map(q => `${fLab}: ${gHTML(m, q.gf, sym)}, ${mLab}: ${gHTML(m, q.gm, sym)} <span class="fstep">(${q.p.html()})</span>`).join('<br>') + '</li>';
+  if (res.pairs.length > 1) h += `<li class="fstep">부모의 유전자형이 여러 가지로 가능하면, 각 경우의 확률을 곱해서 더합니다. (예: 정상인 자녀가 이형접합일 확률은 2/3)</li>`;
+  const q = res.pairs[0];
+  const gm = gametes(m, q.gm), gf = gametes(m, q.gf);
+  h += `<li><b>생식세포</b> (첫 번째 경우)<br>${fLab} → ${gf.map(x => `${tokHTML(m, x.a, sym)} (${x.p.html()})`).join(', ')}<br>${mLab} → ${gm.map(x => `${tokHTML(m, x.a, sym)} (${x.p.html()})`).join(', ')}</li>`;
+  h += `<li><b>답</b>: ${res.p.html()}</li></ol>`;
+  return h;
+}
+
+/* ---------- 퍼넷 사각형 ---------- */
+function punnettHTML(m, gf, gm, sym, trait = '형질'){
+  const GF = gametes(m, gf), GM = gametes(m, gm);
+  let h = `<table class="pun"><tr><th class="corner">♀ \\ ♂</th>${GF.map(x => `<th>${tokHTML(m, x.a, sym)}</th>`).join('')}</tr>`;
+  GM.forEach(a => {
+    h += `<tr><th>${tokHTML(m, a.a, sym)}</th>`;
+    GF.forEach(b => {
+      const son = m.x && b.a === 'Y';
+      const g = m.x ? (son ? a.a + 'Y' : sortG([a.a, b.a])) : sortG([a.a, b.a]);
+      const ph = phenoOf(m, g);
+      const cls = m.abo ? 'abo' : (ph ? 'aff' : 'nor');
+      h += `<td class="${cls}"><b>${gHTML(m, g, sym)}</b><span>${m.abo ? ph + '형' : (ph ? trait : '정상')}${m.x ? (son ? ' 아들' : ' 딸') : ''}</span><em>${a.p.mul(b.p).html()}</em></td>`;
+    });
+    h += '</tr>';
+  });
+  return h + '</table>';
+}
+function offspringSummary(m, gf, gm, sym, trait = '형질'){
+  const rows = [];
+  (m.x ? ['F', 'M'] : [null]).forEach(sx => {
+    const gd = {}, pd = {};
+    genos(m, sx || 'F').forEach(g => {
+      const t = trans(m, gm, gf, g, sx || 'F'); if (t.isZero()) return;
+      gd[g] = t; const ph = m.abo ? phenoOf(m, g) + '형' : (phenoOf(m, g) ? trait : '정상');
+      pd[ph] = (pd[ph] || F0).add(t);
+    });
+    rows.push({sx, gd, pd});
+  });
+  return rows.map(r => `<div class="osum"><b>${r.sx ? (r.sx === 'M' ? '아들' : '딸') : '자녀'}</b> 유전자형 ${Object.keys(r.gd).map(g => `${gHTML(m, g, sym)} ${r.gd[g].html()}`).join(' · ')}<br><span class="fstep">표현형</span> ${Object.keys(r.pd).map(k => `${k} ${r.pd[k].html()}`).join(' · ')}</div>`).join('');
+}
+
+/* ---------- 탭 · 미션 ---------- */
+const TABS = {};
+const S = {tab:'basic'};
+function showTab(id){
+  if (!TABS[id]) id = 'basic';
+  S.tab = id;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('on', p.id === 'tab-' + id));
+  if (TABS[id].show) TABS[id].show();
+}
+const MDONE = {};
+try{ Object.assign(MDONE, JSON.parse(localStorage.getItem('hg-missions') || '{}')); }catch(e){}
+let MISSIONS = {};
+function mission(tab, id){
+  const k = tab + ':' + id; if (MDONE[k]) return; MDONE[k] = 1;
+  try{ localStorage.setItem('hg-missions', JSON.stringify(MDONE)); }catch(e){}
+  renderMission(tab);
+}
+function renderMission(tab){
+  const M = MISSIONS[tab], box = $('ms-' + tab); if (!M || !box) return;
+  const done = M.items.filter(([id]) => MDONE[tab + ':' + id]).length, all = done === M.items.length;
+  box.innerHTML = `<div class="ms-goal">🎯 <b>이번 탭의 목표</b> ${M.goal}</div>
+    <div class="ms-list">${M.items.map(([id, t], i) => { const ok = MDONE[tab + ':' + id]; return `<span class="ms-item${ok ? ' ok' : ''}">${ok ? '✅' : '⬜'} 미션 ${i + 1}. ${t}</span>`; }).join('')}</div>
+    <div class="ms-prog">${all ? '🎉 미션 완료! 아래의 핵심 정리를 읽어 보세요.' : `미션 ${done} / ${M.items.length}`}</div>`;
+  const sm = $('sm-' + tab); if (sm) sm.classList.toggle('done', all);
+}
+function initMissions(){
+  Object.keys(MISSIONS).forEach(tab => {
+    const panel = $('tab-' + tab); if (!panel) return;
+    const box = document.createElement('div'); box.className = 'mission'; box.id = 'ms-' + tab;
+    (panel.querySelector(':scope > .lead') || panel.querySelector('.ptitle')).after(box);
+    const sm = document.createElement('div'); sm.className = 'summary'; sm.id = 'sm-' + tab;
+    sm.innerHTML = `<b>📌 핵심 정리</b> ${MISSIONS[tab].sum}`; panel.appendChild(sm);
+    renderMission(tab);
+  });
+}
+function resetMissions(){ Object.keys(MDONE).forEach(k => delete MDONE[k]); try{ localStorage.removeItem('hg-missions'); }catch(e){} Object.keys(MISSIONS).forEach(renderMission); }
+function svgText(x, y, t, o = {}){
+  return `<text x="${x}" y="${y}" text-anchor="${o.anchor || 'middle'}" font-size="${o.size || 12}" font-weight="${o.weight || 800}" fill="${o.fill || '#4D524D'}"${o.extra || ''}>${t}</text>`;
+}
+const Loop = (() => { const subs = []; let last = 0;
+  function f(ts){ const dt = last ? Math.min(0.1, (ts - last) / 1000) : 0; last = ts; if (!document.hidden) subs.forEach(s => { try{ s(dt, ts / 1000); }catch(e){ console.error(e); } }); requestAnimationFrame(f); }
+  requestAnimationFrame(f); return {add: s => subs.push(s)}; })();
+
+/* =====================================================================
+   가계도 문제 은행 (교과서 해 보기·탐구·대단원 마무리 + 교과서 수준 자작 문항 + 기출)
+   ===================================================================== */
+const P = (id, label, sex, phen, gen, col) => ({id, label, sex, phen, gen, col});
+const OX = ['ㄱ', 'ㄴ', 'ㄷ', 'ㄱ, ㄴ', 'ㄱ, ㄷ', 'ㄴ, ㄷ', 'ㄱ, ㄴ, ㄷ'];
+const PROBLEMS = [
+  {id:'ptc', title:'PTC 미맹 유전 가계도 분석', ref:'교과서 14쪽 해 보기', mode:'AR', sym:'T', trait:'PTC 미맹',
+   intro:'서준이네 집안의 PTC 미맹 유전 가계도이다. 정상(맛을 느낌) 대립유전자는 T, 미맹 대립유전자는 t로 나타낸다.',
+   ped:{persons:[P('1','1','M',false,0,0), P('2','2','F',false,0,1), P('3','3','M',true,0,3), P('4','4','F',false,0,4),
+     P('5','5','F',true,1,0), P('6','6','M',false,1,1), P('7','7','F',false,1,3), P('8','8','F',true,1,4),
+     P('9','9','F',true,2,1.5), P('10','서준','F',false,2,2.5)],
+     couples:[{a:'1', b:'2', kids:['5', '6']}, {a:'3', b:'4', kids:['7', '8']}, {a:'6', b:'7', kids:['9', '10']}]},
+   steps:[
+     {type:'dom', q:'PTC 미맹은 정상에 대해 우성일까, 열성일까?', answer:'rec', hint:'부모와 다른 표현형의 자녀가 태어난 가족을 찾아보세요.'},
+     {type:'geno', q:'구성원을 눌러 유전자형을 모두 써 보세요.', ids:'all', hint:'tt인 사람(미맹)부터 확정하고, 그 부모와 자녀는 t를 반드시 하나 가진다는 점을 이용하세요.'},
+     {type:'prob', q:'서준이의 동생이 태어날 때, 이 아이가 PTC 미맹일 확률은?', f:'6', m:'7', ev:{kind:'aff', val:true}, hint:'6과 7의 유전자형을 먼저 확정해 보세요.'},
+   ]},
+  {id:'abo', title:'ABO식 혈액형 유전 가계도 분석', ref:'교과서 15쪽 해 보기', mode:'ABO', trait:'혈액형',
+   intro:'수민이네 집안의 ABO식 혈액형 유전 가계도이다. 대립유전자 I<sup>A</sup>와 I<sup>B</sup>는 i에 대해 우성이고, I<sup>A</sup>와 I<sup>B</sup> 사이에는 우열 관계가 없다.',
+   ped:{persons:[P('1','1','F','A',0,0), P('2','2','M','B',0,1), P('3','3','F','B',0,3), P('4','4','M','AB',0,4),
+     P('5','5','F','A',1,1), P('6','6','M','B',1,3), P('7','수민','F','A',2,2)],
+     couples:[{a:'1', b:'2', kids:['5']}, {a:'3', b:'4', kids:['6']}, {a:'5', b:'6', kids:['7']}]},
+   steps:[
+     {type:'geno', q:'구성원을 눌러 ABO식 혈액형의 유전자형을 모두 써 보세요.', ids:'all', hint:'수민이(A형)는 B형 아버지에게서 I<sup>A</sup>를 받을 수 없습니다. 그렇다면 아버지에게서 무엇을 받았을까요?'},
+     {type:'prob', q:'수민이의 동생이 태어날 때, 이 아이의 ABO식 혈액형이 수민이와 같을(A형일) 확률은?', f:'6', m:'5', ev:{kind:'pheno', val:'A'}, hint:'5와 6의 유전자형을 확정한 뒤 퍼넷 사각형을 그려 보세요.'},
+   ]},
+  {id:'cb', title:'적록색맹 유전 가계도 분석', ref:'교과서 17쪽 해 보기', mode:'XR', sym:'R', trait:'적록색맹', givenX:true,
+   intro:'민수네 집안의 적록색맹 유전 가계도이다. 적록색맹 유전자는 X 염색체에 있다. 정상 대립유전자는 X<sup>R</sup>, 적록색맹 대립유전자는 X<sup>r</sup>로 표시한다.',
+   ped:{persons:[P('1','1','M',false,0,3), P('2','2','F',false,0,4),
+     P('3','3','M',false,1,0), P('4','4','F',false,1,1), P('5','5','M',true,1,3), P('6','6','F',false,1,4), P('7','7','M',false,1,6), P('8','8','F',true,1,7),
+     P('mi','민수','M',true,2,0), P('9','9','F',false,2,1), P('10','10','M',false,2,2), P('11','11','M',false,2,3), P('12','12','F',false,2,4), P('13','13','F',false,2,6), P('14','14','M',true,2,7)],
+     couples:[{a:'1', b:'2', kids:['4', '5', '7']}, {a:'3', b:'4', kids:['mi', '9', '10']}, {a:'5', b:'6', kids:['11', '12']}, {a:'7', b:'8', kids:['13', '14']}]},
+   steps:[
+     {type:'dom', q:'적록색맹 형질이 열성이라는 근거를 가계도에서 찾아보세요. 적록색맹은 우성일까, 열성일까?', answer:'rec', hint:'정상인 부모 1, 2의 자녀를 살펴보세요.'},
+     {type:'geno', q:'구성원을 눌러 유전자형을 모두 써 보세요.', ids:'all', hint:'남자는 X 염색체가 하나뿐이라 표현형만 보고 유전자형이 정해집니다. 아들의 X 염색체는 어머니에게서 옵니다.'},
+     {type:'choice', q:'민수의 적록색맹 대립유전자가 전달된 경로로 옳은 것은?', options:['1 → 4 → 민수', '2 → 4 → 민수', '2 → 3 → 민수', '1 → 3 → 민수'], answer:1,
+      explain:'아들(민수)의 X 염색체는 어머니 4에게서 오고, 4의 X<sup>r</sup>는 정상인 아버지 1(X<sup>R</sup>Y)이 아니라 어머니 2에게서 왔다.'},
+   ]},
+  {id:'m02', title:'유전병의 우열 판단과 유전자형', ref:'교과서 46쪽 대단원 마무리 02번', mode:'AR', sym:'T', trait:'유전병',
+   intro:'어떤 집안의 유전병 가계도이다. 우성 대립유전자는 T, 열성 대립유전자는 t로 표시한다. (단, 돌연변이는 고려하지 않는다.)',
+   ped:{persons:[P('1','1','M',false,0,0), P('2','2','F',false,0,1), P('3','3','M',false,0,3), P('4','4','F',false,0,4),
+     P('5','5','F',false,1,0), P('6','(가)','M',false,1,1), P('7','(나)','F',true,1,3),
+     P('8','8','M',true,2,1), P('9','9','F',false,2,2), P('10','10','M',false,2,3)],
+     couples:[{a:'1', b:'2', kids:['5', '6']}, {a:'3', b:'4', kids:['7']}, {a:'6', b:'7', kids:['8', '9', '10']}]},
+   steps:[
+     {type:'dom', q:'이 유전병은 우성 형질일까, 열성 형질일까?', answer:'rec', hint:'3과 4는 모두 정상입니다. 그 자녀 (나)를 보세요.'},
+     {type:'geno', q:'(가)와 (나)의 유전자형을 써 보세요.', ids:['6', '7'], hint:'(가)는 정상이지만 유전병인 자녀 8에게 t를 물려주었습니다.'},
+   ]},
+  {id:'m03', title:'ABO식 혈액형 가계도 (보기 판단)', ref:'교과서 46쪽 대단원 마무리 03번', mode:'ABO', trait:'혈액형',
+   intro:'어떤 집안의 ABO식 혈액형 가계도이다. 2의 혈액형은 표시하지 않았다. (단, 돌연변이는 고려하지 않는다.)',
+   ped:{persons:[P('1','1','M','A',0,0), P('2','2','F',null,0,2),
+     P('3','3','M','AB',1,0), P('4','4','F','O',1,1), P('5','5','F','B',1,2), P('6','6','M','A',1,3), P('7','7','F','B',2,2.5)],
+     couples:[{a:'1', b:'2', kids:['3', '4', '5']}, {a:'6', b:'5', kids:['7']}]},
+   steps:[
+     {type:'geno', q:'먼저 구성원의 유전자형을 써 보세요. (2도 추론할 수 있어요!)', ids:'all', hint:'4가 O형(ii)이므로 1과 2는 모두 i를 가집니다. 3이 AB형이므로 2는 I<sup>B</sup>를 가집니다.'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. 2의 ABO식 혈액형 유전자형은 동형접합이다.<br>ㄴ. 5와 7의 ABO식 혈액형 유전자형은 같다.<br>ㄷ. 7의 동생이 태어날 때, 이 아이의 혈액형이 4와 같을 확률은 1/2이다.', options:OX, answer:1,
+      explain:'2는 I<sup>B</sup><i>i</i>(이형접합)이므로 ㄱ은 틀림. 5와 7은 모두 I<sup>B</sup><i>i</i>이므로 ㄴ은 옳음. 5(I<sup>B</sup><i>i</i>) × 6(I<sup>A</sup><i>i</i>)에서 O형(<i>ii</i>)일 확률은 1/4이므로 ㄷ은 틀림.'},
+   ]},
+  {id:'m04', title:'적록색맹 가계도 (보기 판단)', ref:'교과서 46쪽 대단원 마무리 04번', mode:'XR', sym:'R', trait:'적록색맹', givenX:true,
+   intro:'어떤 집안의 적록색맹 유전 가계도이다. 적록색맹은 X 염색체에 있는 열성 대립유전자에 의해 나타난다. (단, 돌연변이는 고려하지 않는다.)',
+   ped:{persons:[P('1','1','M',false,0,2), P('2','2','F',false,0,3),
+     P('3','3','F',false,1,0), P('4','4','M',true,1,1), P('5','5','F',false,1,3), P('6','6','M',true,1,4),
+     P('7','7','M',false,2,0), P('8','8','F',false,2,1), P('9','9','F',false,2,3), P('10','10','M',false,2,4), P('11','11','M',true,2,5)],
+     couples:[{a:'1', b:'2', kids:['4', '5']}, {a:'4', b:'3', kids:['8']}, {a:'6', b:'5', kids:['9', '10', '11']}, {a:'7', b:'8', kids:[]}]},
+   steps:[
+     {type:'geno', q:'구성원의 유전자형을 써 보세요.', ids:'all', hint:'적록색맹인 아버지 4의 X<sup>r</sup>는 딸 8에게 반드시 전달됩니다.'},
+     {type:'prob', q:'7과 8 사이에서 아이가 태어날 때, 이 아이가 적록색맹인 아들일 확률은?', f:'7', m:'8', ev:{kind:'aff', val:true, sex:'M', cond:false}, hint:'‘적록색맹인 아들일 확률’은 아들일 확률(1/2)과 그 아들이 적록색맹일 확률을 함께 따져야 합니다.'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. 4의 적록색맹 대립유전자는 2에게서 물려받은 것이다.<br>ㄴ. 6의 적록색맹 대립유전자는 11에게 전해지지 않았다.<br>ㄷ. 7과 8 사이에서 아이가 태어날 때, 이 아이가 적록색맹인 아들일 확률은 1/2이다.', options:OX, answer:3,
+      explain:'아들의 X 염색체는 어머니에게서 오므로 4의 X<sup>r</sup>는 2에게서 왔다(ㄱ 옳음). 아버지는 아들에게 Y 염색체를 주므로 6의 X<sup>r</sup>는 11에게 가지 않았다(ㄴ 옳음). 7(X<sup>R</sup>Y) × 8(X<sup>R</sup>X<sup>r</sup>)에서 적록색맹인 아들일 확률은 1/4(ㄷ 틀림).'},
+   ]},
+  {id:'ad', title:'우성 유전병 가계도 분석', ref:'자작 · 교과서 25쪽(우성 유전병) 연계', mode:'AD', sym:'A', trait:'유전병',
+   intro:'어떤 집안의 유전병 가계도이다. 이 유전병은 한 쌍의 대립유전자 A와 a에 의해 결정된다. (단, 돌연변이는 고려하지 않는다.)',
+   ped:{persons:[P('1','1','M',true,0,0), P('2','2','F',false,0,1), P('3','3','M',false,0,3), P('4','4','F',true,0,4),
+     P('5','5','F',false,1,0), P('6','6','M',true,1,1), P('7','7','F',true,1,3), P('8','8','M',false,1,4),
+     P('9','9','M',true,2,1), P('10','10','F',false,2,2), P('11','11','F',true,2,3)],
+     couples:[{a:'1', b:'2', kids:['5', '6']}, {a:'3', b:'4', kids:['7', '8']}, {a:'6', b:'7', kids:['9', '10', '11']}]},
+   steps:[
+     {type:'mode', q:'이 유전병의 유전 방식은? 근거와 함께 판단해 보세요.', answer:'AD', hint:'유전병인 부모 6, 7 사이에서 정상인 딸 10이 태어났습니다. 또, 유전병인 아버지의 딸이 정상이라면 X 염색체 우성일 수 있을까요?'},
+     {type:'geno', q:'구성원을 눌러 유전자형을 써 보세요.', ids:'all', hint:'정상인 사람은 모두 aa입니다. 유전병인 사람 중 정상인 부모나 자녀가 있는 사람은 Aa입니다.'},
+     {type:'prob', q:'6과 7 사이에서 넷째 아이가 태어날 때, 이 아이가 유전병일 확률은?', f:'6', m:'7', ev:{kind:'aff', val:true}},
+     {type:'prob', q:'6과 7 사이에서 넷째 아이가 태어날 때, 이 아이가 유전병인 딸일 확률은?', f:'6', m:'7', ev:{kind:'aff', val:true, sex:'F', cond:false}},
+   ]},
+  {id:'ar2', title:'상염색체 열성일까, X 염색체 열성일까?', ref:'자작 · 교과서 14~17쪽 연계', mode:'AR', sym:'H', trait:'유전병',
+   intro:'어떤 집안의 유전병 가계도이다. 이 유전병은 한 쌍의 대립유전자 H와 h에 의해 결정된다. (단, 돌연변이는 고려하지 않는다.)',
+   ped:{persons:[P('1','1','M',false,0,0), P('2','2','F',false,0,1), P('3','3','M',false,0,3), P('4','4','F',false,0,4),
+     P('5','5','F',true,1,0), P('6','6','M',false,1,1), P('7','7','F',false,1,3), P('8','8','M',true,1,4)],
+     couples:[{a:'1', b:'2', kids:['5', '6']}, {a:'3', b:'4', kids:['7', '8']}, {a:'6', b:'7', kids:[]}]},
+   steps:[
+     {type:'mode', q:'이 유전병의 유전 방식은?', answer:'AR', hint:'① 정상인 부모에게서 유전병 자녀가 나왔다면? ② 유전병인 딸 5의 아버지 1은 정상입니다. X 염색체 열성이라면 가능할까요?'},
+     {type:'geno', q:'구성원을 눌러 유전자형을 써 보세요.', ids:'all'},
+     {type:'prob', q:'6과 7 사이에서 아이가 태어날 때, 이 아이가 유전병일 확률은?', f:'6', m:'7', ev:{kind:'aff', val:true}, hint:'6과 7은 정상이지만 각각 유전병인 형제자매가 있습니다. 정상인 사람이 Hh일 확률은 2/3입니다.'},
+   ]},
+  {id:'hemo', title:'혈우병 가계도와 보인자', ref:'자작 · 교과서 17쪽 혈우병 연계', mode:'XR', sym:'H', trait:'혈우병', givenX:true,
+   intro:'어떤 집안의 혈우병 가계도이다. 혈우병 유전자는 X 염색체에 있으며, 정상 대립유전자 X<sup>H</sup>는 혈우병 대립유전자 X<sup>h</sup>에 대해 우성이다.',
+   ped:{persons:[P('1','1','M',false,0,1), P('2','2','F',false,0,2),
+     P('3','3','M',true,1,0), P('4','4','F',false,1,2), P('5','5','M',false,1,3),
+     P('6','6','M',true,2,1.5), P('7','7','F',false,2,2.5), P('8','8','M',false,2,3.5)],
+     couples:[{a:'1', b:'2', kids:['3', '4']}, {a:'5', b:'4', kids:['6', '7', '8']}]},
+   steps:[
+     {type:'geno', q:'구성원을 눌러 유전자형을 써 보세요. 확정할 수 없다면 ‘확정 불가’를 고르세요.', ids:'all', hint:'정상인 딸 7은 아버지 5에게서 X<sup>H</sup>를, 어머니 4에게서 X<sup>H</sup> 또는 X<sup>h</sup>를 받습니다.'},
+     {type:'prob', q:'4와 5 사이에서 넷째 아이가 태어날 때, 이 아이가 혈우병일 확률은?', f:'5', m:'4', ev:{kind:'aff', val:true}},
+     {type:'prob', q:'4와 5 사이에서 넷째 아이가 아들일 때, 이 아이가 혈우병일 확률은?', f:'5', m:'4', ev:{kind:'aff', val:true, sex:'M', cond:true}, hint:'‘아들일 때’는 아들이라는 조건이 이미 주어진 것입니다.'},
+   ]},
+];
+
+/* ---------- 기출 문항 (마더텅 수능기출 모의고사 · 교과서 수준을 넘지 않는 문항 선별)
+   두 형질 가계도: phen = [(가) 발현, (나) 발현]                                          */
+const tbl = (head, rows) => `<table class="cmp" style="width:auto;margin:8px 0"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td style="text-align:center">${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const MT = [
+  {id:'k24-9-19', two:true, title:'(가)·(나) 가계도와 ㉠+B', ref:'2024학년도 9월 모의평가 19번 (마더텅 15회)',
+   intro:'(가)는 대립유전자 A와 a에 의해, (나)는 대립유전자 B와 b에 의해 결정된다. A는 a에 대해, B는 b에 대해 각각 완전 우성이다. (가)의 유전자와 (나)의 유전자는 서로 다른 염색체에 있다. 표는 구성원 1, 3, 6에서 체세포 1개당 ㉠과 B의 DNA 상대량을 더한 값(㉠+B)이다. ㉠은 A와 a 중 하나이다. (단, 돌연변이와 교차는 고려하지 않으며, A, a, B, b 각각의 1개당 DNA 상대량은 1이다.)'
+     + tbl(['구성원', '1', '3', '6'], [['㉠+B', '2', '1', '2']]),
+   ped:{persons:[P('1','1','M',[false,true],0,0), P('2','2','F',[true,true],0,1), P('3','3','M',[true,true],1,0), P('4','4','M',[true,false],1,1), P('5','5','M',[false,true],1,2), P('6','6','F',[true,true],1,3), P('7','7','M',[true,false],2,2.5)],
+     couples:[{a:'1', b:'2', kids:['3', '4', '5']}, {a:'5', b:'6', kids:['7']}]},
+   steps:[
+     {type:'choice', q:'(나)는 우성 형질일까, 열성 형질일까?', options:['우성', '열성'], answer:0, hint:'(나)가 발현된 부모 5와 6의 자녀 7을 보세요.',
+      explain:'(나)가 발현된 5와 6 사이에서 (나)가 발현되지 않은 7이 태어났으므로 (나)는 우성 형질이다(발현 = B 보유). 7은 B가 없다.'},
+     {type:'choice', q:'구성원 3의 ㉠과 B의 DNA 상대량은 각각 얼마일까?', options:['㉠ 0, B 1', '㉠ 1, B 0', '㉠ 0, B 0', '㉠ 1, B 1'], answer:0, hint:'3은 (나)가 발현되었으므로 B를 1개 이상 가집니다. 그런데 ㉠+B는 1입니다.',
+      explain:'3은 (나)가 발현되었으니 B≥1이고, ㉠+B=1이므로 B=1, ㉠=0이다.'},
+     {type:'choice', q:'㉠은 A일까, a일까?', options:['A', 'a'], answer:1, hint:'㉠이 A라고 가정해 보세요. 3은 A가 없는데 (가)가 발현되었으니 (가)는 열성입니다. 그러면 (가)가 발현된 6의 ㉠(A)은 0이 되어야 합니다.',
+      explain:'㉠이 A라면 3(A 없음)이 (가) 발현이므로 (가)는 열성이고, (가)가 발현된 6도 A=0 → 6의 B=2(BB)가 되어야 한다. 그런데 6의 아들 7은 B가 없으므로(bb) 6은 b를 가져야 해 모순이다. 따라서 ㉠은 <b>a</b>이다.'},
+     {type:'choice', q:'(가)의 유전자는 상염색체와 X 염색체 중 어디에 있을까?', options:['상염색체', 'X 염색체'], answer:1, hint:'㉠=a이므로 3은 a가 없는데 (가)가 발현 → (가)는 우성입니다. (가)가 발현되지 않은 1의 a 수를 상염색체일 때와 X 염색체일 때로 나누어 따져 보세요.',
+      explain:'㉠=a이고 a가 없는 3이 (가) 발현이므로 (가)는 우성이다. (가)가 상염색체에 있다면 (가) 미발현인 1은 aa(a=2)이고 ㉠+B=2이므로 B=0이 되어야 하는데, 1은 (나)가 발현되었으므로 모순이다. 따라서 (가)는 <b>X 염색체 우성</b>, 1은 X<sup>a</sup>Y(a=1), B=1(Bb)이고, (나)의 유전자는 <b>상염색체</b>에 있다.'},
+     {type:'prob', q:'7의 동생이 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은?', ans:'3/8', hint:'5는 X<sup>a</sup>Y Bb, 6은 (가) 발현 · ㉠(a)+B=2 · 아들 7이 bb이므로 6은 Bb, 따라서 a=1 → X<sup>A</sup>X<sup>a</sup>입니다.',
+      explain:'5(X<sup>a</sup>Y, Bb) × 6(X<sup>A</sup>X<sup>a</sup>, Bb): (가) 발현 확률 1/2, (나) 발현 확률 3/4 → 1/2 × 3/4 = <b>3/8</b>'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. ㉠은 A이다.<br>ㄴ. (나)의 유전자는 상염색체에 있다.<br>ㄷ. 7의 동생이 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은 3/8이다.', options:OX, answer:5,
+      explain:'㉠은 a(ㄱ 틀림), (나)는 상염색체 우성(ㄴ 옳음), 3/8(ㄷ 옳음). 구성원의 유전자형: 1 X<sup>a</sup>Y Bb · 2 X<sup>A</sup>X<sup>a</sup> Bb · 3 X<sup>A</sup>Y Bb · 4 X<sup>A</sup>Y bb · 5 X<sup>a</sup>Y Bb · 6 X<sup>A</sup>X<sup>a</sup> Bb · 7 X<sup>A</sup>Y bb'},
+   ]},
+  {id:'k23-9-16', two:true, title:'H와 ㉠의 DNA 상대량으로 X 염색체 유전자 찾기', ref:'2023학년도 9월 모의평가 16번 (마더텅 14회)',
+   intro:'(가)의 유전자와 (나)의 유전자 중 하나만 X 염색체에 있다. (가)는 대립유전자 H와 h에 의해, (나)는 대립유전자 T와 t에 의해 결정된다. H는 h에 대해, T는 t에 대해 각각 완전 우성이다. 표는 구성원 Ⅰ~Ⅲ에서 체세포 1개당 H와 ㉠의 DNA 상대량이다. Ⅰ~Ⅲ은 각각 구성원 1, 2, 5 중 하나이고, ㉠은 T와 t 중 하나이며, ⓐ~ⓒ는 0, 1, 2를 순서 없이 나타낸 것이다.'
+     + tbl(['구성원', 'Ⅰ', 'Ⅱ', 'Ⅲ'], [['H', 'ⓑ', 'ⓒ', 'ⓑ'], ['㉠', 'ⓒ', 'ⓒ', 'ⓐ']]),
+   ped:{persons:[P('1','1','M',[true,true],0,1), P('2','2','F',[false,false],0,2), P('3','3','M',[false,false],1,0), P('4','4','F',[true,false],1,1), P('5','5','F',[false,true],1,2), P('6','6','M',[false,false],2,0.5)],
+     couples:[{a:'1', b:'2', kids:['4', '5']}, {a:'3', b:'4', kids:['6']}]},
+   steps:[
+     {type:'choice', q:'(가)와 (나)가 모두 발현된 아버지 1의 딸 4와 5를 보고 알 수 있는 것은?', options:['(가)와 (나) 모두 X 염색체 우성이 아니다', '(가)만 X 염색체 우성이 아니다', '(나)만 X 염색체 우성이 아니다', '알 수 없다'], answer:0,
+      hint:'X 염색체 우성이라면, 형질이 발현된 아버지의 딸은 모두 그 형질이 발현됩니다.',
+      explain:'X 우성이면 아버지가 발현될 때 딸은 모두 발현된다. 그런데 딸 5는 (가)가, 딸 4는 (나)가 발현되지 않았으므로 (가)와 (나) 모두 X 염색체 우성이 아니다. → X 염색체에 있는 형질은 <b>X 염색체 열성</b>이다.'},
+     {type:'choice', q:'(가)와 (나) 중 X 염색체에 있는 것은?', options:['(가)', '(나)'], answer:1,
+      hint:'(가)가 X 열성이라고 가정하면 1은 X<sup>h</sup>Y(H=0), 2와 5는 X<sup>H</sup>X<sup>h</sup>(H=1)입니다. 표에서 H가 같은 두 사람(Ⅰ, Ⅲ)은 2와 5, Ⅱ는 1이 되고 ⓒ=0 … 이어서 (나)의 ㉠ 값을 맞춰 보세요.',
+      explain:'(가)가 X 열성이라면 H는 1이 0, 2와 5가 1 → Ⅱ=1, ⓒ=0, ⓑ=1, ⓐ=2이고 1의 ㉠=0, 2·5의 ㉠은 0과 2이다. (나)가 상염색체 열성이면 ㉠이 T일 때 5(tt)=0, 2=2(TT)인데 5가 tt이므로 2는 t를 가져야 해 모순, ㉠이 t이면 1(tt)=2라 모순. (나)가 상염색체 우성이면 1은 Tt라 ㉠이 무엇이든 1이 되어 모순. 따라서 <b>(나)가 X 염색체 열성</b>, (가)는 상염색체에 있다.'},
+     {type:'choice', q:'(가)는 우성일까, 열성일까?', options:['우성', '열성'], answer:0,
+      hint:'(가)가 상염색체 열성이면 1(hh)과 4(hh)는 H=0, 5는 Hh(H=1), 2는 H를 1개 이상 가집니다. 표에서 H가 같은 두 사람과 ㉠ 값을 맞춰 보세요.',
+      explain:'(가)가 상염색체 열성이면 1의 H=0만 다른 값 → Ⅱ=1, ⓒ=0, 1의 ㉠=0이므로 ㉠=T(1은 X<sup>t</sup>Y). Ⅰ·Ⅲ은 2와 5인데 5(X<sup>t</sup>X<sup>t</sup>)의 T=0, 2(X<sup>T</sup>X<sup>t</sup>)의 T=1이라 ⓐ=2를 만족할 수 없다. 따라서 (가)는 <b>상염색체 우성</b>이다. (1 Hh, 2 hh, 5 hh → H: 1, 0, 0 → Ⅱ=1, ⓒ=1, ⓑ=0, ⓐ=2, ㉠=t)'},
+     {type:'choice', q:'Ⅲ은 누구일까?', options:['1', '2', '5'], answer:2, explain:'㉠=t이고 t의 수는 1(X<sup>t</sup>Y)=1, 2(X<sup>T</sup>X<sup>t</sup>)=1, 5(X<sup>t</sup>X<sup>t</sup>)=2 → ㉠=ⓐ=2인 Ⅲ은 <b>5</b>이다.'},
+     {type:'prob', q:'6의 동생이 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은?', ans:'1/8',
+      explain:'3(hh, X<sup>T</sup>Y) × 4(Hh, X<sup>T</sup>X<sup>t</sup>): (가) 1/2, (나)는 X<sup>t</sup>Y 아들만 발현 → 1/4 → <b>1/8</b>'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. (가)는 열성 형질이다.<br>ㄴ. Ⅲ의 (가)와 (나)의 유전자형은 모두 동형 접합성이다.<br>ㄷ. 6의 동생이 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은 1/4이다.', options:OX, answer:1,
+      explain:'(가)는 우성(ㄱ 틀림). Ⅲ=5는 hh, X<sup>t</sup>X<sup>t</sup>로 모두 동형 접합성(ㄴ 옳음). 확률은 1/8(ㄷ 틀림).'},
+   ]},
+  {id:'k24-10-15', two:true, title:'H와 t의 DNA 상대량으로 유전 방식 판단', ref:'2024년 10월 학력평가 15번 (마더텅 19회)',
+   intro:'(가)는 대립유전자 H와 h에 의해, (나)는 대립유전자 T와 t에 의해 결정된다. H는 h에 대해, T는 t에 대해 각각 완전 우성이다. (가)의 유전자와 (나)의 유전자는 서로 다른 염색체에 있다. 표는 구성원 1, 2, 5에서 체세포 1개당 H와 t의 DNA 상대량이며, ㉠~㉢은 0, 1, 2를 순서 없이 나타낸 것이다.'
+     + tbl(['구성원', 'H', 't'], [['1', '㉠', '㉢'], ['2', '㉡', '?'], ['5', '㉢', '?']]),
+   ped:{persons:[P('1','1','M',[true,false],0,1), P('2','2','F',[false,true],0,2), P('3','3','F',[false,false],1,0), P('4','4','M',[true,true],1,1), P('5','5','F',[true,true],1,2), P('6','6','M',[true,false],2,0.5), P('7','7','M',[false,true],2,1.5)],
+     couples:[{a:'1', b:'2', kids:['4', '5']}, {a:'4', b:'3', kids:['6', '7']}]},
+   steps:[
+     {type:'choice', q:'(가)의 유전 방식은?', options:['상염색체 열성', '상염색체 우성', 'X 염색체 열성', 'X 염색체 우성'], answer:1,
+      hint:'1과 5는 모두 (가)가 발현되었습니다. 각 경우에 1과 5의 H 수가 같아지는지 확인해 보세요. (㉠과 ㉢은 서로 다른 값입니다.)',
+      explain:'(가)가 열성이면 1과 5의 H는 모두 0, X 우성이면 1(X<sup>H</sup>Y)과 5(X<sup>H</sup>X<sup>h</sup>, 어머니 2가 정상)의 H는 모두 1이 되어 ㉠=㉢이 되므로 모순이다. 따라서 (가)는 <b>상염색체 우성</b>이다.'},
+     {type:'choice', q:'㉢의 값은?', options:['0', '1', '2'], answer:1,
+      explain:'(가)가 발현되지 않은 2는 hh → ㉡=0. 5는 정상인 어머니 2에게서 h를 받았으므로 Hh → ㉢=<b>1</b>, 따라서 ㉠=2(1은 HH)이다.'},
+     {type:'choice', q:'(나)의 유전 방식은?', options:['상염색체 열성', '상염색체 우성', 'X 염색체 열성', 'X 염색체 우성'], answer:0,
+      hint:'(나)가 발현되지 않은 1의 t 수가 ㉢=1입니다. 각 유전 방식에서 1의 t 수를 따져 보세요.',
+      explain:'1은 (나) 미발현이고 t=1이다. 상염색체 우성이면 1은 tt(t=2), X 열성이면 X<sup>T</sup>Y(t=0)라 모순이다. X 우성이면 1은 X<sup>t</sup>Y(t=1)이지만, 정상인 어머니 3(X<sup>t</sup>X<sup>t</sup>)의 아들 7이 (나) 발현일 수 없어 모순이다. 따라서 (나)는 <b>상염색체 열성</b>(1은 Tt)이다.'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. ㉢은 1이다.<br>ㄴ. (가)와 (나)는 모두 우성 형질이다.<br>ㄷ. 이 가계도 구성원 중 (가)와 (나)의 유전자형이 모두 동형 접합성인 사람은 1명이다.', options:OX, answer:0,
+      explain:'㉢=1(ㄱ 옳음). (나)는 열성(ㄴ 틀림). 유전자형: 1 HH Tt · 2 hh tt · 3 hh Tt · 4 Hh tt · 5 Hh tt · 6 Hh Tt · 7 hh tt → 둘 다 동형 접합성은 2와 7, 2명(ㄷ 틀림).'},
+   ]},
+  {id:'k23-10-20', two:true, title:'A와 b의 DNA 상대량 (한 형질은 X 염색체)', ref:'2023년 10월 학력평가 20번 (마더텅 18회)',
+   intro:'(가)는 대립유전자 A와 a에 의해, (나)는 대립유전자 B와 b에 의해 결정된다. A는 a에 대해, B는 b에 대해 각각 완전 우성이다. (가)와 (나)의 유전자 중 1개는 상염색체에, 나머지 1개는 X 염색체에 있다. 표는 구성원 2, 3, 5, 7의 체세포 1개당 A와 b의 DNA 상대량을 더한 값이며, ⓐ~ⓒ는 1, 2, 3을 순서 없이 나타낸 것이다.'
+     + tbl(['구성원', '2', '3', '5', '7'], [['A+b', 'ⓐ', 'ⓑ', 'ⓒ', 'ⓐ']]),
+   ped:{persons:[P('1','1','M',[true,false],0,0), P('2','2','F',[false,true],0,1), P('3','3','M',[true,true],0,2), P('4','4','F',[false,false],0,3), P('5','5','M',[false,false],1,0.5), P('6','6','F',[false,true],1,2), P('7','7','F',[true,false],1,3)],
+     couples:[{a:'1', b:'2', kids:['5']}, {a:'3', b:'4', kids:['6', '7']}, {a:'5', b:'6', kids:[]}]},
+   steps:[
+     {type:'choice', q:'(가)의 유전 방식은?', options:['X 염색체 열성', 'X 염색체 우성', '상염색체 열성', '상염색체 우성'], answer:0,
+      hint:'3은 (가)와 (나)가 모두 발현된 아버지입니다. 딸 6과 7을 보면 X 우성인 형질이 있을 수 있을까요? 또, (나)가 발현된 어머니 2의 아들 5는 (나)가 발현되지 않았습니다.',
+      explain:'3의 딸 6은 (가)가, 딸 7은 (나)가 발현되지 않았으므로 (가)와 (나) 모두 X 우성이 아니다. (나)가 X 열성이면 (나)가 발현된 어머니 2의 아들 5도 (나)가 발현되어야 하므로 (나)는 X 열성도 아니다. 따라서 (나)는 상염색체, (가)는 <b>X 염색체 열성</b>이다.'},
+     {type:'choice', q:'(나)는 우성일까, 열성일까?', options:['우성', '열성'], answer:0,
+      hint:'(나)가 열성(bb가 발현)이라고 가정하고 2와 7의 A+b를 비교해 보세요. 2와 7은 값이 같아야 합니다(ⓐ).',
+      explain:'(나)가 열성이면 2(X<sup>A</sup>X<sup>?</sup>, bb)의 A+b≥3, 7(X<sup>a</sup>X<sup>a</sup>, B_)의 A+b≤1이라 같을 수 없다. 따라서 (나)는 <b>우성</b>이다.'},
+     {type:'choice', q:'ⓐ의 값은?', options:['1', '2', '3'], answer:1,
+      explain:'3은 X<sup>a</sup>Y Bb(딸 7이 bb) → 1, 7은 X<sup>a</sup>X<sup>a</sup> bb → 2, 5는 X<sup>A</sup>Y bb → 3. 따라서 ⓑ=1, ⓐ=<b>2</b>, ⓒ=3이고, 2는 A+b=2인 X<sup>A</sup>X<sup>a</sup> Bb이다.'},
+     {type:'prob', q:'5와 6 사이에서 아이가 태어날 때, 이 아이에게서 (가)와 (나) 중 (가)만 발현될 확률은?', ans:'1/8',
+      explain:'5(X<sup>A</sup>Y, bb) × 6(X<sup>A</sup>X<sup>a</sup>, Bb): (가)는 X<sup>a</sup>Y 아들만 → 1/4, (나) 미발현(bb) → 1/2 → <b>1/8</b>'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. (나)는 우성 형질이다.<br>ㄴ. 1의 체세포 1개당 a와 B의 DNA 상대량을 더한 값은 ⓐ이다.<br>ㄷ. 5와 6 사이에서 아이가 태어날 때, 이 아이에게서 (가)와 (나) 중 (가)만 발현될 확률은 1/4이다.', options:OX, answer:0,
+      explain:'(나)는 우성(ㄱ 옳음). 1은 X<sup>a</sup>Y bb → a+B=1, ⓐ=2(ㄴ 틀림). 확률은 1/8(ㄷ 틀림).'},
+   ]},
+  {id:'k24-7-20', two:true, title:'a+b의 합으로 유전자 위치 찾기', ref:'2024년 7월 학력평가 20번 (마더텅 12회)',
+   intro:'(가)는 대립유전자 A와 a에 의해, (나)는 대립유전자 B와 b에 의해 결정된다. A는 a에 대해, B는 b에 대해 각각 완전 우성이다. (가)의 유전자와 (나)의 유전자는 서로 다른 염색체에 있다. 표는 구성원 3, 5, 6에서 체세포 1개당 a와 b의 DNA 상대량을 더한 값(a+b)이며, ㉠, ㉡, ㉢을 모두 더한 값은 5이다.'
+     + tbl(['구성원', '3', '5', '6'], [['a+b', '㉠', '㉡', '㉢']]),
+   ped:{persons:[P('1','1','M',[true,false],0,0), P('2','2','F',[false,true],0,1), P('3','3','M',[false,true],0,2), P('4','4','F',[true,true],0,3), P('5','5','M',[false,false],1,0), P('6','6','F',[true,true],1,1), P('7','7','M',[false,false],1,2.5)],
+     couples:[{a:'1', b:'2', kids:['5', '6']}, {a:'3', b:'4', kids:['7']}, {a:'7', b:'6', kids:[]}]},
+   steps:[
+     {type:'choice', q:'(나)는 우성일까, 열성일까?', options:['우성', '열성'], answer:0, explain:'(나)가 발현된 3과 4 사이에서 (나)가 발현되지 않은 7이 태어났으므로 (나)는 <b>우성</b>이다.'},
+     {type:'choice', q:'(가)가 X 염색체 열성일 수 없는 이유는?', options:['(가)가 발현된 어머니 4의 아들 7이 (가) 미발현이다', '(가)가 발현된 아버지 1의 딸 6이 (가) 발현이다', '정상인 5와 7이 남자이다'], answer:0,
+      explain:'X 열성이면 형질이 발현된 어머니의 아들은 모두 발현된다. 4는 (가)가 발현되었는데 아들 7은 발현되지 않았다.'},
+     {type:'choice', q:'(가)와 (나)의 유전 방식 조합으로 옳은 것은?', options:['(가) 상염색체 열성, (나) X 염색체 우성', '(가) 상염색체 열성, (나) 상염색체 우성', '(가) X 염색체 우성, (나) 상염색체 우성', '(가) 상염색체 우성, (나) X 염색체 우성'], answer:0,
+      hint:'각 조합에서 3, 5, 6의 a+b를 계산해 합이 5가 되는지 확인해 보세요. 예를 들어 5는 (가)·(나) 모두 미발현입니다.',
+      explain:'(가) 상염색체 열성·(나) X 우성일 때: 5는 Aa(1은 aa) X<sup>b</sup>Y → 2, 6은 aa X<sup>B</sup>X<sup>b</sup>(아버지 1이 X<sup>b</sup>Y) → 3, 3은 A? X<sup>B</sup>Y → 합 5가 되려면 3은 AA(0). 다른 조합은 합이 5보다 커진다(예: (가) X 우성·(나) 상염색체 우성이면 3=2, 5=3, 6=2로 합 7).'},
+     {type:'prob', q:'6과 7 사이에서 아이가 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은?', ans:'1/4',
+      explain:'7(Aa, X<sup>b</sup>Y) × 6(aa, X<sup>B</sup>X<sup>b</sup>): (가) aa 1/2, (나) 발현 1/2 → <b>1/4</b>'},
+     {type:'choice', q:'옳은 것만을 고르면?<br>ㄱ. ㉠은 1이다.<br>ㄴ. (가)의 유전자는 상염색체에 있다.<br>ㄷ. 6과 7 사이에서 아이가 태어날 때, 이 아이에게서 (가)와 (나)가 모두 발현될 확률은 1/4이다.', options:OX, answer:5,
+      explain:'3은 AA X<sup>B</sup>Y → ㉠=0(ㄱ 틀림). (가)는 상염색체 열성(ㄴ 옳음). 확률 1/4(ㄷ 옳음).'},
+   ]},
+];
+MT.forEach(p => { p.mode = 'AR'; p.trait = '형질'; p.src = 'mt'; });
+PROBLEMS.forEach(p => { if (!p.src) p.src = 'tb'; });
+PROBLEMS.push(...MT);
+
+/* =====================================================================
+   0. 교배 기초
+   ===================================================================== */
+(() => {
+  const CFG = {
+    AR:{m:MODELS.AR, sym:'T', trait:'PTC 미맹', presets:[['그림 Ⅰ-4: Tt × Tt', 'Aa', 'Aa']]},
+    ABO:{m:MODELS.ABO, sym:'A', trait:'혈액형', presets:[['A형(I<sup>A</sup><i>i</i>) × B형(I<sup>B</sup><i>i</i>)', 'BO', 'AO'], ['AB형 × O형', 'AB', 'OO']]},
+    XR:{m:MODELS.XR, sym:'R', trait:'적록색맹', presets:[['그림 Ⅰ-7 ①', 'AY', 'Aa'], ['그림 Ⅰ-7 ②', 'AY', 'aa'], ['그림 Ⅰ-7 ③', 'aY', 'Aa'], ['16쪽 Q', 'aY', 'AA']]},
+  };
+  let key = 'AR', gf = 'Aa', gm = 'Aa';
+  function btns(el, sex, cur, set){
+    const c = CFG[key];
+    el.innerHTML = genos(c.m, sex).map(g => `<button class="btn sm${g === cur ? ' on' : ''}" data-g="${g}">${gHTML(c.m, g, c.sym)}<br><span style="font-size:11px;font-weight:600">${c.m.abo ? phenoOf(c.m, g) + '형' : (phenoOf(c.m, g) ? c.trait : (c.m.x && sex === 'F' && g === 'Aa' ? '정상(보인자)' : '정상'))}</span></button>`).join('');
+    el.onclick = e => { const b = e.target.closest('[data-g]'); if (b){ set(b.dataset.g); render(); } };
+  }
+  function render(){
+    const c = CFG[key];
+    btns($('bxF'), 'M', gf, g => gf = g); btns($('bxM'), 'F', gm, g => gm = g);
+    $('bxPresets').innerHTML = c.presets.map((p, i) => `<button class="btn sm" data-p="${i}">${p[0]}</button>`).join('');
+    $('bxPun').innerHTML = punnettHTML(c.m, gf, gm, c.sym, c.trait);
+    $('bxSum').innerHTML = offspringSummary(c.m, gf, gm, c.sym, c.trait);
+    let note = '';
+    if (key === 'AR') note = '부모에게서 나타나지 않던 표현형(미맹)이 자손에게 나타나면, 부모의 표현형은 우성이고 부모의 유전자형은 이형접합(Tt)이다.';
+    if (key === 'ABO') note = 'I<sup>A</sup>와 I<sup>B</sup>는 <i>i</i>에 대해 우성이고, 둘 사이에는 우열 관계가 없어 함께 있으면 AB형이 된다. 유전자형은 6가지, 표현형은 4가지이다.';
+    if (key === 'XR') note = '아들은 어머니에게서 X 염색체를, 아버지에게서 Y 염색체를 받는다. 그래서 어머니가 적록색맹이면 아들은 모두 적록색맹이고, 아버지가 정상이면 딸은 모두 정상이다.';
+    $('bxNote').innerHTML = note;
+    if (key === 'AR' && gf === 'Aa' && gm === 'Aa') mission('basic', 'ptc');
+    if (key === 'ABO'){ const ph = new Set(); genos(c.m, 'F').forEach(g => { if (!trans(c.m, gm, gf, g, 'F').isZero()) ph.add(phenoOf(c.m, g)); }); if (ph.size === 4) mission('basic', 'abo'); }
+    if (key === 'XR'){
+      const d = s => genos(c.m, s).reduce((a, g) => phenoOf(c.m, g) ? a.add(trans(c.m, gm, gf, g, s)) : a, F0);
+      if (!d('M').eq(d('F'))) mission('basic', 'xr');
+    }
+  }
+  $('bxModel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; key = b.dataset.m;
+    [...$('bxModel').children].forEach(x => x.classList.toggle('on', x === b));
+    const p = CFG[key].presets[0]; gf = p[1]; gm = p[2]; render(); });
+  $('bxPresets').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (!b) return; const p = CFG[key].presets[+b.dataset.p]; gf = p[1]; gm = p[2]; render(); });
+  (function sym(){
+    const s = 30; let g = '';
+    const sq = (x, y, f = PCOL.nor, st = PCOL.norS) => `<rect x="${x - s / 2}" y="${y - s / 2}" width="${s}" height="${s}" rx="4" fill="${f}" stroke="${st}" stroke-width="2"/>`;
+    const ci = (x, y, f = PCOL.nor, st = PCOL.norS) => `<circle cx="${x}" cy="${y}" r="${s / 2}" fill="${f}" stroke="${st}" stroke-width="2"/>`;
+    g += sq(30, 40) + svgText(30, 78, '남자') + ci(80, 40) + svgText(80, 78, '여자');
+    g += sq(130, 40, PCOL.aff, PCOL.affS) + ci(170, 40, PCOL.aff, PCOL.affS) + svgText(150, 78, '형질 발현');
+    g += sq(225, 40) + `<line x1="240" y1="40" x2="275" y2="40" stroke="#4A4538" stroke-width="2"/>` + ci(290, 40) + svgText(258, 78, '결혼(부부)');
+    g += sq(345, 40) + `<line x1="360" y1="40" x2="395" y2="40" stroke="#4A4538" stroke-width="2"/>` + ci(410, 40) + `<path d="M 378 40 V 70 M 355 70 H 400 M 355 70 V 98 M 400 70 V 98" stroke="#4A4538" stroke-width="2" fill="none"/>` + sq(355, 112) + ci(400, 112) + svgText(378, 150, '자녀(형제자매)');
+    g += `<path d="M 60 112 L 40 142 M 60 112 L 80 142 M 30 112 H 90" stroke="#4A4538" stroke-width="2" fill="none"/>` + sq(40, 150) + sq(80, 150) + svgText(60, 100, '일란성 쌍둥이', {size:11});
+    g += `<path d="M 180 112 L 160 142 M 180 112 L 200 142" stroke="#4A4538" stroke-width="2" fill="none"/>` + sq(160, 150) + ci(200, 150) + svgText(180, 100, '이란성 쌍둥이', {size:11});
+    $('bxSym').setAttribute('viewBox', '0 0 460 175'); $('bxSym').innerHTML = g;
+  })();
+  TABS.basic = {show: render};
+})();
+
+/* =====================================================================
+   1. 가계도 문제 풀이
+   ===================================================================== */
+(() => {
+  let cur = 0, st = null;
+  const DONE = {}; try{ Object.assign(DONE, JSON.parse(localStorage.getItem('hg-done') || '{}')); }catch(e){}
+  const pr = () => PROBLEMS[cur];
+  const M = () => MODELS[pr().mode];
+
+  function list(){
+    const btn = (p, i) => `<button class="btn sm${i === cur ? ' on' : ''}${DONE[p.id] ? ' done' : ''}" data-i="${i}">${i + 1}. ${p.title}<small>${p.ref}</small></button>`;
+    const grp = (src, t) => `<div class="pgrp"><div class="pgh">${t}</div><div class="plist">${PROBLEMS.map((p, i) => p.src === src ? btn(p, i) : '').join('')}</div></div>`;
+    $('pList').innerHTML = grp('tb', '📗 교과서 문항 (기초)') + grp('mt', '📕 기출 문항 (수능·모의평가·학력평가) — 두 형질 가계도');
+  }
+  $('pList').addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) load(+b.dataset.i); });
+
+  function load(i){
+    cur = i; const p = pr();
+    st = {sol:p.two ? null : solve(p.ped, M()), ans:{}, graded:false, reveal:false, steps:p.steps.map(() => ({ok:false, tries:0, done:false, hint:false, sel:null, msg:''})), evid:[]};
+    $('pTitle').textContent = `${i + 1}. ${p.title}`; $('pRef').textContent = p.ref; $('pIntro').innerHTML = p.intro;
+    $('pLegend').innerHTML = p.two ? legendTwoHTML() : legendHTML(M(), p.trait);
+    $('pPop').classList.add('hide');
+    list(); draw(); steps();
+  }
+  function genoStep(){ return pr().steps.findIndex(s => s.type === 'geno'); }
+  function targetIds(s){ return s.ids === 'all' ? pr().ped.persons.map(x => x.id) : s.ids; }
+  function draw(){
+    const p = pr(), m = M(), gt = {};
+    if (p.two){ drawPed($('pSvg'), p.ped, {model:m, two:true}); return; }
+    const gi = genoStep(), gs = gi >= 0 ? st.steps[gi] : null;
+    Object.keys(st.ans).forEach(id => {
+      const a = st.ans[id];
+      const txt = a === '?' ? '?' : gSVG(m, a, p.sym);
+      let col = '#24589A';
+      if (gs && (gs.done || st.graded)){ col = correctG(id, a) ? '#2E8A55' : '#C23B3B'; }
+      gt[id] = {svg: txt, col};
+    });
+    if (st.reveal) targetIds(p.steps[gi]).forEach(id => { if (!st.ans[id] || !correctG(id, st.ans[id])) gt[id] = {svg: solText(id, true), col:'#5F645E'}; });
+    drawPed($('pSvg'), p.ped, {model:m, gtext:gt, evid:st.evid, onClick:true, sel:st.selId ? new Set([st.selId]) : null});
+  }
+  function possList(id){ return [...st.sol.poss[id]]; }
+  function correctG(id, a){ const ps = possList(id); return ps.length === 1 ? a === ps[0] : a === '?'; }
+  function solText(id, svg){
+    const p = pr(), m = M(), ps = possList(id);
+    if (svg) return gAmbSVG(m, ps, p.sym || 'A');
+    return ps.map(g => gHTML(m, g, p.sym)).join(' 또는 ');
+  }
+  // 유전자형 고르기 팝업
+  $('pSvg').addEventListener('click', e => {
+    const g = e.target.closest('[data-id]'); const pop = $('pPop');
+    if (pr().two) return;
+    const gi = genoStep(); if (!g || gi < 0){ pop.classList.add('hide'); return; }
+    const id = g.dataset.id, s = pr().steps[gi];
+    if (!targetIds(s).includes(id)){ pop.classList.add('hide'); return; }
+    const p = pr(), m = M(), person = p.ped.persons.find(x => x.id === id);
+    const r = g.getBoundingClientRect();      // 다시 그리기 전에 위치를 잰다
+    st.selId = id; draw();
+    pop.innerHTML = `<div class="t">${esc(person.label)}의 유전자형</div><div class="gbtns">${genos(m, person.sex).map(gg => `<button class="btn sm" data-g="${gg}">${gHTML(m, gg, p.sym)}</button>`).join('')}<button class="btn sm" data-g="?">확정 불가</button></div>`;
+    const wrap = pop.parentNode.getBoundingClientRect();
+    pop.style.left = clamp(r.left - wrap.left + r.width / 2 - 100, 0, wrap.width - 230) + 'px';
+    pop.style.top = (r.bottom - wrap.top + 8) + 'px';
+    pop.classList.remove('hide');
+    pop.onclick = ev => { const b = ev.target.closest('[data-g]'); if (!b) return; st.ans[id] = b.dataset.g; st.graded = false; pop.classList.add('hide'); st.selId = null; draw(); steps(); };
+  });
+  document.addEventListener('click', e => { if (!document.contains(e.target)) return; if (!e.target.closest('#pPop') && !e.target.closest('#pSvg')) $('pPop').classList.add('hide'); });
+
+  const OPTS = {
+    dom:[['dom', '우성'], ['rec', '열성']],
+    mode:TRAIT_MODES.map(k => [k, MODELS[k].short]),
+  };
+  function steps(){
+    const p = pr();
+    const curIdx = st.steps.findIndex(x => !x.done);
+    $('pSteps').innerHTML = p.steps.map((s, i) => {
+      const S2 = st.steps[i];
+      let body = '';
+      if (s.type === 'dom' || s.type === 'mode' || s.type === 'choice'){
+        const opts = s.type === 'choice' ? s.options.map((t, k) => [k, t]) : OPTS[s.type];
+        body = `<div class="opt-grid">${opts.map(([v, t]) => { let c = ''; if (S2.done){ if (String(v) === String(s.answer)) c = 'right'; else if (String(S2.sel) === String(v)) c = 'wrong'; } else if (String(S2.sel) === String(v)) c = 'sel';
+          return `<button class="${c}" data-v="${v}">${t}</button>`; }).join('')}</div>`;
+      } else if (s.type === 'geno'){
+        const ids = targetIds(s);
+        const filled = ids.filter(id => st.ans[id]).length;
+        body = `<div class="fstep">가계도의 구성원을 누르면 유전자형을 고를 수 있습니다. 입력 ${filled} / ${ids.length}</div>`;
+      } else if (s.type === 'prob'){
+        body = `<div class="tools"><input class="fin" data-in="${i}" placeholder="예: 1/4" value="${esc(S2.sel || '')}"><span class="fstep">분수로 입력 (예: 1/4)</span></div>`;
+      }
+      const acts = S2.done ? `<button class="btn sm" data-act="explain">풀이 보기</button>` : `<button class="btn sm primary" data-act="check">채점하기</button>${s.hint ? '<button class="btn sm" data-act="hint">💡 힌트</button>' : ''}<button class="btn sm" data-act="give">정답 보기</button>`;
+      return `<div class="step${i === curIdx ? ' cur' : ''}${S2.ok ? ' ok' : ''}" data-step="${i}">
+        <div class="sq"><span class="sn">${i + 1}</span>${s.q}</div>${body}
+        <div class="tools" style="margin-top:8px">${acts}</div>
+        ${S2.hint && s.hint ? `<div class="hint">💡 ${s.hint}</div>` : ''}
+        <div class="fb ${S2.ok ? 'ok' : (S2.msg ? 'no' : '')}">${S2.msg || ''}</div></div>`;
+    }).join('');
+  }
+  function explainFor(i){
+    const p = pr(), m = M(), s = p.steps[i];
+    if (s.type === 'dom' || s.type === 'mode'){
+      const ev = evidence(p.ped);
+      const want = s.type === 'dom' ? ev.filter(e => e.imp === 'rec' || e.imp === 'dom') : ev;
+      st.evid = want.slice(0, 1).map(e => e.ids);
+      let h = want.slice(0, 4).map(e => `<div class="ev">${e.t}</div>`).join('');
+      if (s.type === 'mode'){
+        const okm = TRAIT_MODES.filter(k => solve(p.ped, MODELS[k]).ok);
+        h += `<div class="why">가계도와 모순 없이 가능한 유전 방식: <b>${okm.map(k => MODELS[k].short).join(', ')}</b></div>`;
+      }
+      if (p.givenX) h += `<div class="why">문제에서 유전자가 X 염색체에 있다고 했으므로, 열성이면 X 염색체 열성 유전이다.</div>`;
+      return h;
+    }
+    if (s.type === 'geno'){
+      return '<div class="why">' + targetIds(s).map(id => { const per = p.ped.persons.find(x => x.id === id); return `${esc(per.label)}: ${solText(id)}`; }).join(' · ') + '</div>';
+    }
+    if (s.type === 'prob' && s.ans) return `<div class="why">${s.explain || ''}</div>`;
+    if (s.type === 'prob'){
+      const r = probQuery(p.ped, m, s.f, s.m, s.ev);
+      const fl = p.ped.persons.find(x => x.id === s.f).label, ml = p.ped.persons.find(x => x.id === s.m).label;
+      return '<div class="why">' + explainProb(m, r, fl, ml, p.sym) + (s.ev.sex ? `<span class="fstep">${s.ev.cond ? '‘아들(딸)일 때’는 성별이 이미 정해진 경우의 확률입니다.' : '‘~인 아들(딸)일 확률’은 성별이 그렇게 될 확률(1/2)까지 곱한 확률입니다.'}</span>` : '') + '</div>';
+    }
+    if (s.type === 'choice') return `<div class="why">${s.explain || ''}</div>`;
+    return '';
+  }
+  function grade(i){
+    const p = pr(), m = M(), s = p.steps[i], S2 = st.steps[i];
+    let ok = false;
+    if (s.type === 'dom' || s.type === 'mode' || s.type === 'choice'){
+      if (S2.sel == null){ S2.msg = '보기를 골라 주세요.'; steps(); return; }
+      ok = String(S2.sel) === String(s.answer);
+    } else if (s.type === 'geno'){
+      const ids = targetIds(s), miss = ids.filter(id => !st.ans[id]);
+      if (miss.length){ S2.msg = `아직 입력하지 않은 구성원이 ${miss.length}명 있습니다.`; steps(); return; }
+      st.graded = true;
+      const wrong = ids.filter(id => !correctG(id, st.ans[id]));
+      ok = !wrong.length;
+      if (!ok){ S2.tries++; S2.msg = `빨간색으로 표시된 ${wrong.length}명의 유전자형을 다시 생각해 보세요.` + (S2.tries >= 3 ? ' (정답 보기를 눌러 확인할 수 있어요)' : ''); draw(); steps(); return; }
+    } else if (s.type === 'prob'){
+      const f = Frac.parse(S2.sel || ''); if (!f){ S2.msg = '분수 형태(예: 1/4)로 입력해 주세요.'; steps(); return; }
+      if (s.ans) ok = Frac.parse(s.ans).eq(f);
+      else { const r = probQuery(p.ped, m, s.f, s.m, s.ev); ok = r.ok && r.p.eq(f); }
+      if (ok && !S2.hint) mission('solve', 'prob');
+    }
+    if (ok){ S2.ok = S2.done = true; S2.msg = '정답입니다! ' + explainFor(i); }
+    else { S2.tries++; S2.msg = '다시 생각해 보세요.' + (S2.tries >= 2 && s.hint && !S2.hint ? ' 힌트를 눌러 보세요.' : ''); }
+    after();
+  }
+  function after(){
+    const p = pr();
+    if (st.steps.every(x => x.done)){
+      DONE[p.id] = 1; try{ localStorage.setItem('hg-done', JSON.stringify(DONE)); }catch(e){}
+      mission('solve', 'first'); if (MODELS[p.mode].x && !p.two) mission('solve', 'x'); if (p.two) mission('solve', 'mt');
+      list();
+    }
+    draw(); steps();
+  }
+  $('pSteps').addEventListener('click', e => {
+    const box = e.target.closest('[data-step]'); if (!box) return;
+    const i = +box.dataset.step, S2 = st.steps[i], s = pr().steps[i];
+    const opt = e.target.closest('[data-v]');
+    if (opt && !S2.done){ S2.sel = opt.dataset.v; S2.msg = ''; steps(); return; }
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    const inp = box.querySelector('[data-in]'); if (inp) S2.sel = inp.value;
+    if (a.dataset.act === 'check') grade(i);
+    else if (a.dataset.act === 'hint'){ S2.hint = true; steps(); }
+    else if (a.dataset.act === 'give'){
+      S2.done = true; S2.ok = false;
+      if (s.type === 'geno'){ st.reveal = true; st.graded = true; }
+      if (s.type === 'prob'){ if (s.ans) S2.sel = s.ans; else { const r = probQuery(pr().ped, M(), s.f, s.m, s.ev); S2.sel = r.ok ? r.p.toString() : ''; } }
+      if (s.type === 'dom' || s.type === 'mode' || s.type === 'choice') S2.sel = s.answer;
+      S2.msg = '정답: ' + answerText(i) + explainFor(i); after();
+    } else if (a.dataset.act === 'explain'){ S2.msg = (S2.ok ? '정답입니다! ' : '정답: ' + answerText(i)) + explainFor(i); draw(); steps(); }
+  });
+  $('pSteps').addEventListener('input', e => { const inp = e.target.closest('[data-in]'); if (inp) st.steps[+inp.dataset.in].sel = inp.value; });
+  $('pSteps').addEventListener('keydown', e => { const inp = e.target.closest('[data-in]'); if (inp && e.key === 'Enter'){ st.steps[+inp.dataset.in].sel = inp.value; grade(+inp.dataset.in); } });
+  function answerText(i){
+    const s = pr().steps[i];
+    if (s.type === 'dom') return s.answer === 'rec' ? '열성' : '우성';
+    if (s.type === 'mode') return MODELS[s.answer].short;
+    if (s.type === 'choice') return s.options[s.answer];
+    if (s.type === 'prob'){ if (s.ans) return Frac.parse(s.ans).html(); const r = probQuery(pr().ped, M(), s.f, s.m, s.ev); return r.ok ? r.p.html() : '-'; }
+    return '가계도에 회색으로 표시';
+  }
+  TABS.solve = {show(){ if (!st) load(0); else { list(); draw(); steps(); } }};
+})();
+
+/* =====================================================================
+   2. 가계도 그리기 · 형질 설정
+   ===================================================================== */
+const Draw = (() => {
+  let ped = {persons:[], couples:[]}, sel = [], nextId = 1, geom = null;
+  const svg = $('dSvg');
+  const mode = () => MODELS[$('dMode').value];
+  const sym = () => ($('dSym').value || 'A').replace(/[^A-Za-z]/g, '').slice(0, 1) || 'A';
+  const trait = () => $('dTrait').value.trim() || '형질';
+  const byId = id => ped.persons.find(p => p.id === id);
+  const coupleOf = (a, b) => ped.couples.find(c => (c.a === a && c.b === b) || (c.a === b && c.b === a));
+  const couplesWith = a => ped.couples.filter(c => c.a === a || c.b === a);
+
+  function defaultPhen(){ return mode().abo ? 'O' : false; }
+  function freeCol(gen, want){
+    const used = ped.persons.filter(p => p.gen === gen).map(p => p.col);
+    for (let d = 0; d < 30; d++){
+      for (const c of [want + d, want - d]){ if (c >= 0 && used.every(u => Math.abs(u - c) >= 0.95)) return c; }
+    }
+    return want;
+  }
+  function add(sex, gen, col, phen){
+    const id = 'p' + (nextId++);
+    ped.persons.push({id, label:String(ped.persons.length + 1), sex, phen: phen === undefined ? defaultPhen() : phen, gen, col});
+    return id;
+  }
+  function relabel(){
+    ped.persons.slice().sort((a, b) => a.gen - b.gen || a.col - b.col).forEach((p, i) => { if (!p.fixedLabel) p.label = String(i + 1); });
+  }
+  function update(){
+    relabel();
+    const one = sel.length === 1 ? byId(sel[0]) : null, two = sel.length === 2 ? [byId(sel[0]), byId(sel[1])] : null;
+    const canCouple = two && two[0].sex !== two[1].sex && !coupleOf(two[0].id, two[1].id);
+    let cpl = null;
+    if (two) cpl = coupleOf(two[0].id, two[1].id);
+    else if (one){ const cs = couplesWith(one.id); if (cs.length === 1) cpl = cs[0]; }
+    $('dCouple').disabled = !canCouple;
+    $('dKidM').disabled = $('dKidF').disabled = !cpl;
+    $('dPhen').disabled = $('dDel').disabled = !sel.length;
+    $('dHelp').textContent = !sel.length ? '구성원을 누르면 선택됩니다. 끌어서 위치를 옮길 수 있어요.'
+      : one ? (cpl ? `${one.label} 선택됨 · 자녀를 추가하거나, 다른 사람을 더 눌러 부부로 연결하세요.` : `${one.label} 선택됨 · 다른 성별의 사람을 하나 더 누르면 부부로 연결할 수 있어요.`)
+      : `${two[0].label}, ${two[1].label} 선택됨`;
+    render();
+    analyze();
+  }
+  function render(){
+    const m = mode(); let gt = null;
+    if ($('dShowG').checked){
+      const S2 = solve(ped, m);
+      if (S2.ok){ gt = {}; ped.persons.forEach(p => { const ps = [...S2.poss[p.id]]; gt[p.id] = {svg: gAmbSVG(m, ps, sym()), col: ps.length === 1 ? '#24589A' : '#5F645E'}; }); }
+    }
+    geom = drawPed(svg, ped, {model:m, sel:new Set(sel), gtext:gt, drag:true, minW:760, extraH:90});
+    if (!ped.persons.length) svg.innerHTML = svgText(380, 120, '‘＋ 남자’, ‘＋ 여자’ 버튼으로 구성원을 추가해 보세요.', {size:15, fill:'#5F645E'});
+    $('dLegend').innerHTML = legendHTML(m, trait());
+  }
+  function analyze(){
+    const m = mode();
+    if (!ped.persons.length){ $('dModes').innerHTML = '<p class="fstep">가계도를 그리면 분석 결과가 나타납니다.</p>'; $('dEvid').innerHTML = ''; $('dGeno').innerHTML = ''; return; }
+    if (m.abo){
+      const S2 = solve(ped, m);
+      $('dModes').innerHTML = S2.ok ? '<p class="phase okc">✓ ABO식 혈액형 유전으로 설명할 수 있는 가계도입니다.</p>' : '<p class="phase noc">✗ 이 혈액형 조합은 ABO식 혈액형 유전으로 나올 수 없습니다. 부모와 자녀의 혈액형을 확인해 보세요.</p>';
+      $('dEvid').innerHTML = '';
+    } else {
+      const ev = evidence(ped);
+      const res = TRAIT_MODES.map(k => ({k, ok: solve(ped, MODELS[k]).ok}));
+      if (res.filter(r => !r.ok).length) mission('draw', 'mode');
+      $('dModes').innerHTML = `<table class="cmp modetbl"><tr><th>유전 방식</th><th>가능?</th></tr>${res.map(r => `<tr${r.k === m.key ? ' style="background:var(--accent-soft)"' : ''}><td>${MODELS[r.k].short}${r.k === m.key ? ' (선택)' : ''}</td><td class="${r.ok ? 'okc' : 'noc'}">${r.ok ? '✓ 가능' : '✗ 불가능'}</td></tr>`).join('')}</table>`;
+      $('dEvid').innerHTML = ev.length ? '<h4>판별 근거</h4>' + ev.slice(0, 6).map(e => `<div class="ev">${e.t}</div>`).join('') : '<p class="fstep" style="margin-top:6px">아직 판별 근거가 되는 가족(부모와 표현형이 다른 자녀 등)이 없습니다.</p>';
+    }
+    const S2 = solve(ped, m);
+    if (!S2.ok) $('dGeno').innerHTML = `<span class="noc">선택한 유전 방식(${m.short})으로는 이 가계도를 설명할 수 없습니다.</span>`;
+    else $('dGeno').innerHTML = ped.persons.slice().sort((a, b) => a.gen - b.gen || a.col - b.col).map(p => { const ps = [...S2.poss[p.id]]; return `<b>${esc(p.label)}</b> ${ps.map(g => gHTML(m, g, sym())).join(' 또는 ')}`; }).join(' · ');
+    if (ped.couples.some(c => (c.kids || []).length) && ped.persons.length >= 4) mission('draw', 'build');
+  }
+  // 조작
+  $('dAddM').onclick = () => { const g = sel.length ? byId(sel[0]).gen : 0; const id = add('M', g, freeCol(g, sel.length ? byId(sel[0]).col + 1 : 0)); sel = sel.length === 1 ? [sel[0], id] : [id]; update(); };
+  $('dAddF').onclick = () => { const g = sel.length ? byId(sel[0]).gen : 0; const id = add('F', g, freeCol(g, sel.length ? byId(sel[0]).col + 1 : 0)); sel = sel.length === 1 ? [sel[0], id] : [id]; update(); };
+  $('dCouple').onclick = () => { if (sel.length !== 2) return; ped.couples.push({a:sel[0], b:sel[1], kids:[]}); update(); };
+  function addKid(sex){
+    const c = sel.length === 2 ? coupleOf(sel[0], sel[1]) : couplesWith(sel[0])[0]; if (!c) return;
+    const A = byId(c.a), B = byId(c.b), gen = Math.max(A.gen, B.gen) + 1;
+    const mid = (A.col + B.col) / 2 + (c.kids.length ? (c.kids.length % 2 ? 0.5 : -0.5) * Math.ceil(c.kids.length / 2) : 0);
+    const id = add(sex, gen, freeCol(gen, Math.max(0, Math.round(mid * 2) / 2)));
+    c.kids.push(id); update();
+  }
+  $('dKidM').onclick = () => addKid('M'); $('dKidF').onclick = () => addKid('F');
+  function cyclePhen(p){
+    if (mode().abo){ const order = ['A', 'B', 'AB', 'O', null]; p.phen = order[(order.indexOf(p.phen) + 1) % order.length]; }
+    else p.phen = p.phen === false ? true : p.phen === true ? null : false;
+  }
+  $('dPhen').onclick = () => { sel.forEach(id => cyclePhen(byId(id))); update(); };
+  $('dDel').onclick = () => {
+    sel.forEach(id => {
+      ped.persons = ped.persons.filter(p => p.id !== id);
+      ped.couples = ped.couples.filter(c => c.a !== id && c.b !== id);
+      ped.couples.forEach(c => c.kids = c.kids.filter(k => k !== id));
+    });
+    sel = []; update();
+  };
+  $('dClear').onclick = () => { if (ped.persons.length && !confirm('지금 그린 가계도를 지우고 새로 그릴까요?')) return; ped = {persons:[], couples:[]}; sel = []; nextId = 1; update(); };
+  // 선택 · 끌기
+  let drag = null;
+  svg.addEventListener('pointerdown', e => {
+    const g = e.target.closest('[data-id]'); if (!g){ sel = []; update(); return; }
+    const pt = toSvg(e); const p = byId(g.dataset.id);
+    drag = {id:p.id, x0:pt.x, y0:pt.y, col:p.col, gen:p.gen, moved:false};
+    svg.setPointerCapture(e.pointerId);
+  });
+  svg.addEventListener('pointermove', e => {
+    if (!drag) return; const pt = toSvg(e), p = byId(drag.id);
+    const dx = pt.x - drag.x0, dy = pt.y - drag.y0;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (!drag.moved) return;
+    p.col = Math.max(0, Math.round((drag.col + dx / geom.CW) * 2) / 2);
+    p.gen = Math.max(0, Math.round(drag.gen + dy / geom.RH));
+    render();
+  });
+  svg.addEventListener('pointerup', () => {
+    if (!drag) return; const d = drag; drag = null;
+    if (d.moved){ update(); return; }
+    if (sel.length === 1 && sel[0] === d.id){ cyclePhen(byId(d.id)); update(); return; }
+    if (sel.includes(d.id)) sel = sel.filter(x => x !== d.id);
+    else { sel.push(d.id); if (sel.length > 2) sel.shift(); }
+    update();
+  });
+  function toSvg(e){ const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  ['dMode', 'dSym', 'dTrait', 'dShowG'].forEach(id => $(id).addEventListener('input', () => {
+    if (id === 'dMode'){
+      const abo = mode().abo;
+      ped.persons.forEach(p => { if (abo && typeof p.phen !== 'string') p.phen = 'O'; if (!abo && typeof p.phen === 'string') p.phen = false; });
+    }
+    update();
+  }));
+  // 확률
+  $('dCalc').onclick = () => {
+    const m = mode(); let c = null;
+    if (sel.length === 2) c = coupleOf(sel[0], sel[1]); else if (sel.length === 1) c = couplesWith(sel[0])[0];
+    if (!c){ $('dProb').innerHTML = '<p class="fstep noc">부부를 이루는 두 사람(또는 한 사람)을 먼저 선택하세요.</p>'; return; }
+    const v = $('dEv').value;
+    const ev = m.abo ? {kind:'pheno', val:'O'} : {kind:'aff', val:true, sex: v.startsWith('son') ? 'M' : v.startsWith('dau') ? 'F' : null, cond: v.endsWith('C')};
+    const F = byId(c.a).sex === 'M' ? byId(c.a) : byId(c.b), Mo = F === byId(c.a) ? byId(c.b) : byId(c.a);
+    let h = '';
+    if (m.abo){
+      h = ['A', 'B', 'AB', 'O'].map(t => { const r = probQuery(ped, m, F.id, Mo.id, {kind:'pheno', val:t}); return `${t}형: ${r.ok ? r.p.html() : '?'}`; }).join(' · ');
+      const r = probQuery(ped, m, F.id, Mo.id, {kind:'pheno', val:'A'});
+      h = `<p class="phase">${F.label}과(와) ${Mo.label} 사이 아이의 혈액형 확률<br>${h}</p>` + (r.ok ? explainProb(m, r, F.label, Mo.label, sym()) : `<p class="noc">${r.why}</p>`);
+    } else {
+      const r = probQuery(ped, m, F.id, Mo.id, ev);
+      h = `<p class="phase">${F.label}과(와) ${Mo.label} 사이에서 ${$('dEv').selectedOptions[0].text}: <b style="font-size:18px">${r.ok ? r.p.html() : '?'}</b></p>` + explainProb(m, r, F.label, Mo.label, sym());
+      if (r.ok) mission('draw', 'prob');
+    }
+    $('dProb').innerHTML = h + '<p class="fstep">※ 이미 태어난 자녀의 표현형 정보까지 모두 반영해 계산합니다.</p>';
+  };
+  // 예시 (두 형질 기출은 제외)
+  $('dLoad').innerHTML = '<option value="">불러오기…</option>' + PROBLEMS.map((p, i) => p.two ? '' : `<option value="${i}">${p.title} (${p.ref})</option>`).join('');
+  $('dLoad').onchange = () => { const i = $('dLoad').value; $('dLoad').value = ''; if (i === '') return; const p = PROBLEMS[+i]; loadPed(JSON.parse(JSON.stringify(p.ped)), p.mode, p.sym || 'A', p.trait); };
+  function loadPed(pd, md, sy, tr){
+    ped = pd; ped.persons.forEach(p => p.fixedLabel = true);
+    nextId = ped.persons.length + 100;
+    $('dMode').value = md; $('dSym').value = sy; $('dTrait').value = tr || '형질';
+    sel = []; update();
+  }
+  // 공유 링크
+  function encode(){
+    const d = {m:$('dMode').value, s:sym(), t:trait(), p:ped.persons.map(p => [p.id, p.label, p.sex, p.phen, p.gen, p.col]), c:ped.couples.map(c => [c.a, c.b, c.kids])};
+    return btoa(unescape(encodeURIComponent(JSON.stringify(d))));
+  }
+  function decode(str){
+    try{
+      const d = JSON.parse(decodeURIComponent(escape(atob(str))));
+      const pd = {persons:d.p.map(a => ({id:a[0], label:a[1], sex:a[2], phen:a[3], gen:a[4], col:a[5]})), couples:d.c.map(a => ({a:a[0], b:a[1], kids:a[2]}))};
+      loadPed(pd, d.m, d.s, d.t); return true;
+    }catch(e){ return false; }
+  }
+  (function starter(){
+    const a = add('M', 0, 1), b = add('F', 0, 2); ped.couples.push({a, b, kids:[]});
+    const c = add('M', 1, 0, false), d = add('F', 1, 2, false); ped.couples[0].kids.push(d);
+    ped.couples.push({a:c, b:d, kids:[]});
+    const k = add('M', 2, 1, true); ped.couples[1].kids.push(k);
+  })();
+  TABS.draw = {show: update};
+  return {encode, decode};
+})();
+
+/* =====================================================================
+   3. 다유전자유전
+   ===================================================================== */
+(() => {
+  const L = 'ABCDEFGHIJ';
+  let n = 3, sample = null;
+  const fa = ['Aa', 'Bb', 'Cc'], mo = ['Aa', 'Bb', 'Cc'];
+  const svg = $('plSvg');
+  function gsel(el, arr){
+    if (n > 3){ el.innerHTML = `<span class="fstep">${n}쌍 모두 이형접합(${L.slice(0, n).split('').map(c => c + c.toLowerCase()).join('')})으로 가정</span>`; return; }
+    el.innerHTML = arr.slice(0, n).map((g, i) => { const U = L[i], l = U.toLowerCase();
+      return `<div class="seg" data-i="${i}">${[U + U, U + l, l + l].map(v => `<button data-v="${v}" class="${v === g ? 'on' : ''}">${v}</button>`).join('')}</div>`; }).join('');
+  }
+  const up = g => [...g].filter(c => c === c.toUpperCase()).length;
+  function dist(){
+    let d = [new Frac(1)];
+    for (let i = 0; i < n; i++){
+      const gf = n > 3 ? 'Aa' : fa[i], gm = n > 3 ? 'Aa' : mo[i];
+      const gam = u => u === 2 ? [F0, F1] : u === 0 ? [F1, F0] : [HALF, HALF];
+      const a = gam(up(gf)), b = gam(up(gm));
+      const one = [a[0].mul(b[0]), a[0].mul(b[1]).add(a[1].mul(b[0])), a[1].mul(b[1])];
+      const nd = new Array(d.length + 2).fill(null).map(() => F0);
+      d.forEach((p, k) => one.forEach((q, j) => { nd[k + j] = nd[k + j].add(p.mul(q)); }));
+      d = nd;
+    }
+    return d;
+  }
+  function render(){
+    gsel($('plF'), fa); gsel($('plM'), mo);
+    const d = dist(), K = d.length, maxP = Math.max(...d.map(f => f.n / f.d));
+    const X0 = 70, W = 860, Y0 = 320, H = 250, bw = W / K;
+    let g = `<line x1="${X0}" y1="${Y0}" x2="${X0 + W}" y2="${Y0}" stroke="#8C8473"/><line x1="${X0}" y1="${Y0}" x2="${X0}" y2="${Y0 - H - 10}" stroke="#8C8473"/>`;
+    g += svgText(X0 + W, Y0 + 54, '대문자 대립유전자 수 (피부색이 검을수록 많음) →', {anchor:'end', size:12}) + `<text x="22" y="${Y0 - H / 2}" transform="rotate(-90 22 ${Y0 - H / 2})" text-anchor="middle" font-size="12" font-weight="800" fill="#4D524D">자손의 비율</text>`;
+    const pts = [];
+    d.forEach((p, k) => {
+      const v = p.n / p.d, h = v / maxP * H, x = X0 + k * bw;
+      const t = K > 1 ? k / (K - 1) : 0, col = `rgb(${Math.round(lerp(246, 92, t))},${Math.round(lerp(226, 58, t))},${Math.round(lerp(200, 34, t))})`;
+      g += `<rect x="${x + bw * 0.12}" y="${Y0 - h}" width="${bw * 0.76}" height="${h}" rx="3" fill="${col}" stroke="#8a6a4a" stroke-width="${v > 0 ? 1 : 0}"/>`;
+      const den = 4 ** n, lab = n <= 3 ? `${Math.round(v * den)}/${den}` : (v * 100).toFixed(1) + '%';
+      if (K <= 11) g += svgText(x + bw / 2, Y0 + 18, k, {size:12}) + (v > 0 ? svgText(x + bw / 2, Y0 - h - 8, lab, {size:K > 7 ? 10 : 12, fill:'#1E2321'}) : '');
+      else if (k % 2 === 0) g += svgText(x + bw / 2, Y0 + 18, k, {size:10});
+      pts.push([x + bw / 2, Y0 - h]);
+      if (sample){ const c = sample[k] || 0, hh = c / 100 / maxP * H; if (c) g += `<rect x="${x + bw * 0.3}" y="${Y0 - hh}" width="${bw * 0.4}" height="${hh}" fill="none" stroke="#24589A" stroke-width="2.4" stroke-dasharray="4 2"/>` + (K <= 11 ? svgText(x + bw / 2, Y0 + 34, c + '명', {size:11, fill:'#24589A'}) : ''); }
+    });
+    if (K >= 5) g += `<polyline points="${pts.map(p => p.join(',')).join(' ')}" fill="none" stroke="#C23B3B" stroke-width="2" opacity=".7"/>`;
+    if (sample) g += svgText(X0 + W, 26, '파란 점선 · 파란 숫자: 실제로 태어난 자손 100명', {anchor:'end', fill:'#24589A', size:12});
+    svg.innerHTML = g;
+    const kinds = d.filter(f => !f.isZero()).length;
+    $('plText').innerHTML = `자손에게서 나타날 수 있는 대문자 대립유전자 수는 <b class="k">${d.findIndex(f => !f.isZero())}~${d.length - 1 - [...d].reverse().findIndex(f => !f.isZero())}개</b>이므로 피부색 표현형은 <b class="k">${kinds}가지</b>입니다.` +
+      (n === 3 && fa.join() === 'Aa,Bb,Cc' && mo.join() === 'Aa,Bb,Cc' ? ' 중간 정도의 피부색이 가장 많고(20/64), 매우 검거나 매우 흰 피부색은 적습니다(1/64).' : '') +
+      (n >= 5 ? ' 관여하는 유전자 수가 많아질수록 표현형이 더 다양해지고 분포가 연속적인 종 모양 곡선에 가까워집니다.' : '');
+    if (n === 3 && kinds < 7) mission('poly', 'homo');
+    if (n >= 10) mission('poly', 'n');
+  }
+  function bind(el, arr){ el.addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; arr[+b.closest('[data-i]').dataset.i] = b.dataset.v; sample = null; render(); }); }
+  bind($('plF'), fa); bind($('plM'), mo);
+  $('plN').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; n = +b.dataset.n; sample = null; [...$('plN').children].forEach(x => x.classList.toggle('on', x === b)); render(); });
+  $('plBorn').onclick = () => {
+    sample = {};
+    for (let c = 0; c < 100; c++){
+      let k = 0;
+      for (let i = 0; i < n; i++){
+        const gf = n > 3 ? 'Aa' : fa[i], gm = n > 3 ? 'Aa' : mo[i];
+        const pick = g => { const ch = g[Math.random() < 0.5 ? 0 : 1]; return ch === ch.toUpperCase() ? 1 : 0; };
+        k += pick(gf) + pick(gm);
+      }
+      sample[k] = (sample[k] || 0) + 1;
+    }
+    mission('poly', 'born'); render();
+  };
+  $('plReset').onclick = () => { n = 3; fa.splice(0, 3, 'Aa', 'Bb', 'Cc'); mo.splice(0, 3, 'Aa', 'Bb', 'Cc'); sample = null; [...$('plN').children].forEach(x => x.classList.toggle('on', x.dataset.n === '3')); render(); };
+  const qbox = document.createElement('div'); qbox.className = 'card'; qbox.style.marginTop = '14px';
+  qbox.innerHTML = `<h3>확인 문제 <span class="ref">교과서 46쪽 대단원 마무리 05번</span></h3>
+    <p class="phase" style="min-height:0">(가)를 결정하는 1쌍의 대립유전자(A, a)와 (나)를 결정하는 3쌍의 대립유전자(B/b, D/d, E/e)는 서로 다른 4개의 상염색체에 있다. (가)와 (나)의 표현형은 각각 유전자형에서 대문자로 표시되는 대립유전자의 수에 의해서만 결정되며, 이 수가 다르면 표현형이 다르다.<br>
+    ㄱ. (가)와 (나)는 모두 다유전자유전 형질이다.<br>ㄴ. (가)의 표현형은 최대 3가지이다.<br>ㄷ. (나)의 유전자형이 BbDdEe인 부모 사이에서 태어나는 아이의 유전자형은 64종류이다.</p>
+    <div class="opt-grid" id="plQ">${OX.map((t, i) => `<button data-v="${i}">${t}</button>`).join('')}</div><div class="fb" id="plQfb"></div>`;
+  $('tab-poly').appendChild(qbox);
+  $('plQ').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const ok = +b.dataset.v === 1;
+    [...$('plQ').children].forEach(x => x.className = x === b ? (ok ? 'right' : 'wrong') : '');
+    $('plQfb').className = 'fb ' + (ok ? 'ok' : 'no');
+    $('plQfb').innerHTML = ok ? '정답입니다!<span class="why">(가)는 1쌍의 대립유전자로 결정되므로 단일유전자유전(ㄱ 틀림). AA, Aa, aa는 대문자 수(2, 1, 0)가 달라 표현형 3가지(ㄴ 옳음). 한 쌍(Bb×Bb)에서 자손의 유전자형은 BB, Bb, bb 3종류이므로 3쌍이면 3×3×3 = 27종류(ㄷ 틀림).</span>' : '다시 생각해 보세요. (가)는 몇 쌍의 대립유전자가 관여하나요? 유전자형의 종류와 표현형의 종류를 구분해 보세요.'; };
+  TABS.poly = {show: render};
+})();
+
+/* =====================================================================
+   4. 염색체 비분리
+   ===================================================================== */
+(() => {
+  const svg = $('ndSvg');
+  let who = 'F', chr = 'sex', when = 1, mii = 0, fg = 'AY', mg = 'Aa', t = 1, playing = false, picked = null, pPick = 0;
+  const RED = '#D9534F', BLUE = '#4A7FC1';
+  function homologs(){
+    if (chr === '21') return [{k:'21', al:null, col:RED, tag:'①'}, {k:'21', al:null, col:BLUE, tag:'②'}];
+    if (who === 'F') return [{k:'X', al:fg[0] === 'A' ? 'R' : 'r', col:RED}, {k:'Y', al:null, col:BLUE}];
+    return [{k:'X', al:mg[0] === 'A' ? 'R' : 'r', col:RED}, {k:'X', al:mg[1] === 'A' ? 'R' : 'r', col:BLUE}];
+  }
+  function meiosis(){
+    const H = homologs();
+    const c1 = when === 1 ? [H[0], H[1]] : [H[0]], c2 = when === 1 ? [] : [H[1]];
+    const g = [];
+    [c1, c2].forEach((cell, ci) => {
+      if (when === 2 && ci === mii){ g.push(cell.flatMap(h => [h, h])); g.push([]); }
+      else { g.push(cell.slice()); g.push(cell.slice()); }
+    });
+    return {H, mi:[c1, c2], g};
+  }
+  function label(set){
+    if (!set.length) return chr === '21' ? '21번 없음' : '성염색체 없음';
+    return set.map(h => h.k === 'X' ? `X<tspan dy="-5" font-size="70%">${h.al}</tspan><tspan dy="5"></tspan>` : h.k === 'Y' ? 'Y' : '21' + (h.tag || '')).join(', ');
+  }
+  function labelH(set){
+    if (!set.length) return chr === '21' ? '21번 염색체 없음' : '성염색체 없음';
+    return set.map(h => h.k === 'X' ? `X<sup>${h.al}</sup>` : h.k === 'Y' ? 'Y' : '21번' + (h.tag || '')).join(', ');
+  }
+  function chromo(x, y, h, dyad, s = 1){
+    const len = (h.k === 'Y' ? 34 : h.k === '21' ? 30 : 54) * s, w = 9 * s, cy = y - len / 2;
+    const one = dx => `<rect x="${x + dx - w / 2}" y="${cy}" width="${w}" height="${len}" rx="${w / 2}" fill="${h.col}"/>` + (h.al ? `<rect x="${x + dx - w / 2}" y="${cy + len * 0.62}" width="${w}" height="5" fill="#FFE08A"/>` : '');
+    let g = dyad ? one(-w * 0.55) + one(w * 0.55) + `<circle cx="${x}" cy="${cy + len * 0.35}" r="${w * 0.45}" fill="#1E2321" opacity=".55"/>` : one(0);
+    if (h.al) g += svgText(x + (dyad ? w * 1.6 : w) + 3, cy + len * 0.62 + 5, h.al, {anchor:'start', size:11 * s, fill:'#7A5300'});
+    return g;
+  }
+  function cell(x, y, r, items, dyad, opt = {}){
+    let g = `<circle cx="${x}" cy="${y}" r="${r}" fill="${opt.fill || '#FDEBD9'}" stroke="${opt.stroke || '#E3B48F'}" stroke-width="${opt.sw || 2}"/>`;
+    const n = items.length, gap = dyad ? 28 : 18;
+    items.forEach((h, i) => { g += chromo(x + (i - (n - 1) / 2) * gap, y, h, dyad, opt.s || 1); });
+    return g;
+  }
+  function render(){
+    const R = meiosis();
+    const show1 = ease((t - 0.15) / 0.3), show2 = ease((t - 0.55) / 0.3);
+    let g = '';
+    g += `<rect x="20" y="110" width="22" height="150" rx="6" fill="#B9DCF5"/>` + svgText(31, 190, '1', {size:13}) + `<rect x="20" y="270" width="22" height="170" rx="6" fill="#B9DCF5"/>` + svgText(31, 360, '2', {size:13});
+    g += svgText(60, 190, '감수 1분열', {anchor:'start', size:12, fill:'#24589A'}) + svgText(60, 360, '감수 2분열', {anchor:'start', size:12, fill:'#24589A'});
+    const top = [490, 70];
+    g += cell(top[0], top[1], 50, R.H, true);
+    g += svgText(top[0] + 70, top[1] - 30, (who === 'F' ? '아버지' : '어머니') + '의 생식모세포 (DNA 복제 후)', {anchor:'start', size:12.5});
+    const mid = [[290, 210], [690, 210]];
+    R.mi.forEach((items, i) => {
+      g += `<g opacity="${show1}"><path d="M ${top[0] + (i ? 30 : -30)} ${top[1] + 45} L ${mid[i][0]} ${mid[i][1] - 50}" stroke="#7FA9C9" stroke-width="3"/>` + cell(mid[i][0], mid[i][1], 48, items, true) + '</g>';
+    });
+    if (when === 1) g += `<g opacity="${show1}">${svgText(490, 150, '상동염색체 비분리!', {fill:'#B35A1B', size:14})}</g>`;
+    const bot = [[170, 380], [400, 380], [580, 380], [810, 380]];
+    R.g.forEach((items, k) => {
+      const i = k < 2 ? 0 : 1, cnt = items.length;
+      const tag = cnt === 1 ? 'n' : cnt > 1 ? 'n+1' : 'n−1', abn = cnt !== 1, isPicked = picked === k;
+      g += `<g opacity="${show2}"><path d="M ${mid[i][0] + (k % 2 ? 30 : -30)} ${mid[i][1] + 45} L ${bot[k][0]} ${bot[k][1] - 45}" stroke="#7FA9C9" stroke-width="3"/>`;
+      g += `<g class="gamete" data-k="${k}" style="cursor:pointer">${cell(bot[k][0], bot[k][1], 42, items, false, {fill: abn ? '#FBE0E5' : '#E3F3E8', stroke: isPicked ? '#24589A' : (abn ? '#C2566B' : '#2E8A55'), sw: isPicked ? 4 : 2})}`;
+      g += svgText(bot[k][0], bot[k][1] + 60, tag, {size:15, fill: abn ? '#C23B3B' : '#2E8A55'}) + `<text x="${bot[k][0]}" y="${bot[k][1] + 78}" text-anchor="middle" font-size="12" font-weight="800" fill="#4D524D">${label(items)}</text></g></g>`;
+    });
+    if (when === 2) g += `<g opacity="${show2}">${svgText(mid[mii][0], 300, '염색 분체 비분리!', {fill:'#B35A1B', size:14})}</g>`;
+    svg.innerHTML = g;
+    $('ndNow').textContent = t < 0.3 ? '복제 후' : t < 0.6 ? '감수 1분열' : '생식세포';
+    renderFert(R);
+  }
+  function partnerGametes(){
+    if (chr === '21') return [[{k:'21', al:null, col:'#7FA9C9', tag:'(상대)'}]];
+    if (who === 'F'){ const s = new Set(mg.split('')); return [...s].map(a => [{k:'X', al: a === 'A' ? 'R' : 'r', col:'#7FA9C9'}]); }
+    return [[{k:'X', al: fg[0] === 'A' ? 'R' : 'r', col:'#7FA9C9'}], [{k:'Y', al:null, col:'#7FA9C9'}]];
+  }
+  function renderFert(R){
+    const box = $('ndFert');
+    if (picked == null){ box.innerHTML = '<p class="fstep">위 그림의 생식세포(아래 줄) 하나를 눌러 보세요.</p>'; return; }
+    const mine = R.g[picked], others = partnerGametes(); pPick = Math.min(pPick, others.length - 1);
+    const other = others[pPick], all = mine.concat(other);
+    let h = `<div class="fstep">선택한 ${who === 'F' ? '정자' : '난자'}: <b class="k">${labelH(mine)}</b> + 상대(${who === 'F' ? '어머니' : '아버지'})의 정상 ${who === 'F' ? '난자' : '정자'}: `;
+    h += others.map((o, i) => `<button class="btn sm${i === pPick ? ' on' : ''}" data-pp="${i}">${labelH(o)}</button>`).join(' ') + '</div>';
+    let res = '';
+    if (chr === '21'){
+      const n21 = all.length;
+      res = n21 === 3 ? `21번 염색체 3개 → <b class="k">다운증후군</b> (체세포 염색체 수 47개, 45+XX 또는 45+XY). 일반적으로 머리가 작고 눈 사이가 멀며, 지적 장애가 나타난다.` : n21 === 1 ? '21번 염색체 1개 → 대부분 태아가 정상적으로 발생하지 못한다.' : '21번 염색체 2개 → 정상';
+    } else {
+      const xs = all.filter(h => h.k === 'X'), ys = all.filter(h => h.k === 'Y');
+      const sexc = 'X'.repeat(xs.length) + 'Y'.repeat(ys.length) || '없음';
+      const total = 44 + xs.length + ys.length, male = ys.length > 0;
+      const cb = xs.length > 0 && !xs.some(h => h.al === 'R');
+      let name = '';
+      if (sexc === 'XX') name = '정상 여자'; else if (sexc === 'XY') name = '정상 남자';
+      else if (sexc === 'XXY') name = '<b class="k">클라인펠터증후군</b> (외관상 남자이지만 정소가 비정상적으로 작고 불임)';
+      else if (sexc === 'X') name = '<b class="k">터너증후군</b> (외관상 여자이지만 생식기관이 제대로 발달하지 않아 불임)';
+      else if (sexc === 'XYY') name = 'XYY 남자 (교과서 범위 밖 · 대부분 외관상 정상)';
+      else if (sexc === 'XXX') name = 'XXX 여자 (교과서 범위 밖 · 대부분 외관상 정상)';
+      else name = 'X 염색체가 없어 정상적으로 발생하지 못한다.';
+      const gtxt = xs.map(h => `X<sup>${h.al}</sup>`).join('') + 'Y'.repeat(ys.length);
+      res = `자녀의 성염색체 구성: <b class="k">${sexc}</b> (체세포 염색체 수 ${total}개, 44+${sexc})<br>→ ${name}` + (xs.length ? `<br>적록색맹 유전자형 ${gtxt} → <b class="k">${cb ? '적록색맹' : '정상'}</b>` + (xs.length > 1 && male ? ' (X 염색체 2개 중 하나라도 X<sup>R</sup>이면 정상)' : '') : '');
+    }
+    if (when === 1 && mine.length === 2) mission('nd', 'mi');
+    if (when === 2 && mine.length === 2) mission('nd', 'mii');
+    box.innerHTML = h + `<p class="phase" style="margin-top:8px">${res}</p>`;
+  }
+  $('ndFert').addEventListener('click', e => { const b = e.target.closest('[data-pp]'); if (b){ pPick = +b.dataset.pp; render(); } });
+  svg.addEventListener('click', e => { const g = e.target.closest('[data-k]'); if (!g) return; picked = +g.dataset.k; pPick = 0; render(); });
+  const segXR = (id, opts, cur) => `<div class="seg" id="${id}">${opts.map(g => `<button data-g="${g}" class="${g === cur ? 'on' : ''}">${gHTML(MODELS.XR, g, 'R')}</button>`).join('')}</div>`;
+  function genoUI(){
+    const box = $('ndGenoBox');
+    if (chr === '21') box.innerHTML = '<span class="fstep">21번 상동염색체를 빨강 ①, 파랑 ②로 구분했습니다.</span>';
+    else {
+      const F = `<span class="fstep" style="color:var(--ink)">아버지</span>${segXR('ndFG', ['AY', 'aY'], fg)}`, Mo = `<span class="fstep" style="color:var(--ink)">어머니</span>${segXR('ndMG', ['AA', 'Aa', 'aa'], mg)}`;
+      box.innerHTML = who === 'F' ? F + Mo : Mo + F;
+    }
+    if (when === 2) box.innerHTML += `<span class="fstep" style="color:var(--ink)">비분리가 일어난 세포</span><div class="seg" id="ndMii"><button data-c="0" class="${mii === 0 ? 'on' : ''}">왼쪽</button><button data-c="1" class="${mii === 1 ? 'on' : ''}">오른쪽</button></div>`;
+  }
+  $('ndGenoBox').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const seg = b.parentNode.id;
+    if (seg === 'ndFG') fg = b.dataset.g; if (seg === 'ndMG') mg = b.dataset.g; if (seg === 'ndMii') mii = +b.dataset.c;
+    picked = null; genoUI(); render();
+  });
+  const segSet = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; [...$(id).children].forEach(x => x.classList.toggle('on', x === b)); fn(b); picked = null; genoUI(); render(); });
+  segSet('ndWho', b => who = b.dataset.w); segSet('ndChr', b => chr = b.dataset.c); segSet('ndWhen', b => when = +b.dataset.n);
+  $('ndTime').addEventListener('input', e => { t = +e.target.value / 1000; playing = false; $('ndPlay').textContent = '▷ 재생'; render(); });
+  $('ndPlay').onclick = () => { if (t >= 1) t = 0; playing = !playing; $('ndPlay').textContent = playing ? '⏸ 멈춤' : '▷ 재생'; };
+  Loop.add(dt => { if (!playing || S.tab !== 'nd') return; t = Math.min(1, t + dt / 4); $('ndTime').value = Math.round(t * 1000); if (t >= 1){ playing = false; $('ndPlay').textContent = '▷ 재생'; } render(); });
+
+  /* ---- 비분리 추론 문제 ---- */
+  const XR = MODELS.XR;
+  const T5 = rows => '<table class="cmp" style="width:auto;margin:8px 0"><tr><th>구성원</th><th>성별</th><th>㉠</th><th>㉡</th><th>㉢</th></tr>' + rows.map(r => '<tr>' + r.map(c => `<td style="text-align:center">${c}</td>`).join('') + '</tr>').join('') + '</table><span class="fstep">(○: 발현됨, ×: 발현 안 됨)</span>';
+  const NDQ = [
+    {id:'minjun', title:'민준이네 가족', ref:'교과서 23쪽 탐구',
+     intro:'민준이네 집안의 적록색맹 유전 가계도이다. 민준이의 성염색체 구성은 XXY이다. (단, 민준이네 집안의 구성원 A~I의 핵형은 모두 정상이다.)',
+     ped:{persons:[P('A','A','M',false,0,0), P('B','B','F',false,0,1), P('C','C','M',true,0,3), P('D','D','F',false,0,4),
+       P('E','E','F',false,1,0), P('F','F','M',false,1,1.5), P('G','G','F',true,1,3),
+       P('H','H','F',false,2,1), P('I','I','M',true,2,2), P('mj','민준','M',false,2,3)],
+       couples:[{a:'A', b:'B', kids:['E', 'F']}, {a:'C', b:'D', kids:['G']}, {a:'F', b:'G', kids:['H', 'I', 'mj']}]},
+     qs:[
+       {q:'민준이의 적록색맹 유전자형은?', options:['X<sup>R</sup>X<sup>R</sup>Y', 'X<sup>R</sup>X<sup>r</sup>Y', 'X<sup>r</sup>X<sup>r</sup>Y', 'X<sup>R</sup>Y'], answer:1, explain:'어머니 G는 적록색맹(X<sup>r</sup>X<sup>r</sup>)이므로 민준이는 어머니에게서 X<sup>r</sup>를 받는다. 민준이가 정상이려면 X<sup>R</sup>도 있어야 한다.'},
+       {q:'염색체 비분리가 일어난 사람은?', options:['아버지 F', '어머니 G'], answer:0, explain:'X<sup>R</sup>는 아버지 F만 가지고 있다. 민준이는 아버지에게서 X<sup>R</sup>와 Y를 함께 받았다.'},
+       {q:'비분리가 일어난 시기는?', options:['감수 1분열', '감수 2분열'], answer:0, explain:'X<sup>R</sup>와 Y는 상동염색체이다. 상동염색체가 함께 들어간 정자는 <b>감수 1분열</b>에서 비분리가 일어나 만들어진다.'},
+     ], demo:{who:'F', chr:'sex', when:1, fg:'AY', mg:'aa'}},
+    {id:'m12', title:'정자와 난자의 성염색체', ref:'교과서 48쪽 12번 변형',
+     intro:'적록색맹이 아닌 남자(X<sup>R</sup>Y)와 적록색맹인 여자(X<sup>r</sup>X<sup>r</sup>) 부부에게서 다음과 같은 생식세포가 만들어졌다. 정자 A에는 X<sup>R</sup>와 Y가 함께 들어 있고, 정자 B에는 성염색체가 없으며, 난자 C에는 X<sup>r</sup>가 1개 들어 있다. (단, 상염색체는 모두 정상이다.)',
+     qs:[
+       {q:'옳은 것만을 고르면?<br>ㄱ. A가 형성될 때 감수 1분열 과정에서 성염색체가 비분리되었다.<br>ㄴ. A와 C가 수정하면 적록색맹이면서 클라인펠터증후군인 아이가 태어난다.<br>ㄷ. B와 C가 수정하면 적록색맹이면서 터너증후군인 아이가 태어난다.', options:OX, answer:4,
+        explain:'A의 X<sup>R</sup>와 Y는 상동염색체이므로 감수 1분열 비분리(ㄱ 옳음). A+C → X<sup>R</sup>X<sup>r</sup>Y: 클라인펠터증후군이지만 X<sup>R</sup>가 있어 정상(ㄴ 틀림). B+C → X<sup>r</sup>: 터너증후군이면서 적록색맹(ㄷ 옳음).'},
+     ], demo:{who:'F', chr:'sex', when:1, fg:'AY', mg:'aa'}},
+    {id:'turner', title:'적록색맹인 터너증후군 딸', ref:'자작',
+     intro:'적록색맹이 아닌 아버지(X<sup>R</sup>Y)와 적록색맹인 어머니(X<sup>r</sup>X<sup>r</sup>) 사이에서 성염색체 구성이 X인 적록색맹 딸이 태어났다. (단, 비분리는 한 번만 일어났다.)',
+     qs:[
+       {q:'딸의 X 염색체는 누구에게서 왔을까?', options:['아버지', '어머니'], answer:1, explain:'딸은 적록색맹(X<sup>r</sup>)이므로 X<sup>R</sup>를 가진 아버지가 아니라 어머니에게서 X<sup>r</sup>를 받았다.'},
+       {q:'비분리가 일어난 사람과 시기로 옳은 것은?', options:['아버지, 감수 1분열만 가능', '아버지, 감수 1분열과 2분열 모두 가능', '어머니, 감수 1분열만 가능', '어머니, 감수 2분열만 가능'], answer:1,
+        explain:'딸은 아버지에게서 성염색체를 하나도 받지 못했다. 성염색체가 없는 정자는 감수 1분열 비분리(X와 Y가 함께 이동)로도, 감수 2분열 비분리로도 만들어질 수 있다.'},
+     ], demo:{who:'F', chr:'sex', when:1, fg:'AY', mg:'aa'}},
+    {id:'kline2', title:'적록색맹인 클라인펠터증후군 아들', ref:'자작',
+     intro:'적록색맹이 아닌 아버지(X<sup>R</sup>Y)와 적록색맹 보인자인 어머니(X<sup>R</sup>X<sup>r</sup>) 사이에서 성염색체 구성이 XXY인 적록색맹 아들이 태어났다. (단, 비분리는 한 번만 일어났다.)',
+     qs:[
+       {q:'아들의 적록색맹 유전자형은?', options:['X<sup>R</sup>X<sup>r</sup>Y', 'X<sup>r</sup>X<sup>r</sup>Y', 'X<sup>R</sup>X<sup>R</sup>Y'], answer:1, explain:'X 염색체가 2개인 남자가 적록색맹이려면 두 X 염색체 모두 X<sup>r</sup>여야 한다.'},
+       {q:'비분리가 일어난 사람과 시기는?', options:['아버지, 감수 1분열', '아버지, 감수 2분열', '어머니, 감수 1분열', '어머니, 감수 2분열'], answer:3,
+        explain:'X<sup>r</sup>는 어머니에게만 있으므로 X<sup>r</sup> 2개는 모두 어머니에게서 왔다. 똑같은 X<sup>r</sup> 2개(염색 분체)가 함께 들어간 난자는 <b>감수 2분열</b> 비분리로 만들어진다.'},
+     ], demo:{who:'M', chr:'sex', when:2, fg:'AY', mg:'Aa'}},
+    {id:'down', title:'다운증후군과 21번 염색체', ref:'자작 · 교과서 22쪽 연계',
+     intro:'다운증후군인 아이의 21번 염색체 3개를 DNA 표지로 조사했더니, 2개는 어머니의 서로 다른 21번 상동염색체(①과 ②)였고, 1개는 아버지에게서 온 것이었다. (단, 비분리는 한 번만 일어났다.)',
+     qs:[
+       {q:'비분리가 일어난 사람과 시기는?', options:['아버지, 감수 1분열', '아버지, 감수 2분열', '어머니, 감수 1분열', '어머니, 감수 2분열'], answer:2,
+        explain:'어머니의 서로 다른 상동염색체(①과 ②)가 함께 들어간 난자가 수정되었다. 상동염색체가 분리되지 않았으므로 어머니의 <b>감수 1분열</b> 비분리이다.'},
+       {q:'이 아이의 체세포 염색체 수는?', options:['45개', '46개', '47개'], answer:2, explain:'21번 염색체가 1개 많으므로 47개(45+XX 또는 45+XY)이다.'},
+     ], demo:{who:'M', chr:'21', when:1, fg:'AY', mg:'AA'}},
+    {id:'k24-su-17', title:'(가)~(다)와 클라인펠터 증후군', ref:'2024학년도 수능 17번 (마더텅 23회)',
+     intro:'(가)는 대립유전자 A와 a에 의해, (나)는 B와 b에 의해, (다)는 D와 d에 의해 결정되며, A는 a에 대해, B는 b에 대해, D는 d에 대해 각각 완전 우성이다. (가)와 (나)는 모두 우성 형질이고, (다)는 열성 형질이다. (가)의 유전자는 상염색체에 있고, (나)와 (다)의 유전자는 모두 X 염색체에 있다. 표는 가족 구성원의 성별과 ㉠~㉢의 발현 여부이며, ㉠~㉢은 각각 (가)~(다) 중 하나이다. 부모 중 한 명의 생식세포 형성 과정에서 성염색체 비분리가 1회 일어나 염색체 수가 비정상적인 생식세포 G가 형성되었고, G가 정상 생식세포와 수정되어 클라인펠터 증후군인 자녀 4가 태어났다. (단, 제시된 염색체 비분리 이외의 돌연변이와 교차는 고려하지 않는다.)'
+       + T5([['아버지','남','○','×','×'],['어머니','여','×','○','ⓐ'],['자녀 1','남','×','○','○'],['자녀 2','여','○','○','×'],['자녀 3','남','○','×','○'],['자녀 4','남','×','×','×']]),
+     qs:[
+       {q:'㉠~㉢ 중 상염색체에 있는 (가)는?', options:['㉠', '㉡', '㉢'], answer:0,
+        explain:'㉠이 (나)(X 우성)라면 ㉠이 없는 어머니(X<sup>b</sup>X<sup>b</sup>)의 아들 자녀 3이 ㉠을 가질 수 없다. ㉠이 (다)(X 열성)라면 아들 자녀 1·3으로 어머니의 X 염색체 2개를 정했을 때 딸 자녀 2의 ㉡ 또는 ㉢이 표와 맞지 않는다. 따라서 <b>㉠ = (가)</b>이다.'},
+       {q:'㉡과 ㉢은 각각 무엇일까?', options:['㉡ (나), ㉢ (다)', '㉡ (다), ㉢ (나)'], answer:0,
+        explain:'㉡이 (다)(열성)라면, (다)가 발현되지 않은 아버지(X<sup>D</sup>Y)의 딸 자녀 2는 (다)가 발현될 수 없는데 ㉡이 발현되었으므로 모순이다. 따라서 ㉡ = (나), ㉢ = (다)이다.'},
+       {q:'아들은 어머니에게서 X 염색체를 받는다. 자녀 1과 자녀 3으로 알아낸 어머니의 X 염색체 2개는?', options:['X<sup>Bd</sup>, X<sup>bd</sup>', 'X<sup>BD</sup>, X<sup>bd</sup>', 'X<sup>Bd</sup>, X<sup>bD</sup>', 'X<sup>BD</sup>, X<sup>Bd</sup>'], answer:0,
+        explain:'자녀 1((나)○, (다)○) → X<sup>Bd</sup>, 자녀 3((나)×, (다)○) → X<sup>bd</sup>. 어머니는 d만 가지므로 (다)가 발현된다 → ⓐ는 ‘○’. 아버지는 (나)×, (다)× → X<sup>bD</sup>Y.'},
+       {q:'자녀 4(XXY)는 (나)와 (다)가 모두 발현되지 않았다. G가 형성된 사람과 시기는?', options:['아버지, 감수 1분열', '아버지, 감수 2분열', '어머니, 감수 1분열', '어머니, 감수 2분열'], answer:0,
+        explain:'(다)가 발현되지 않으려면 D가 있어야 하는데, D는 아버지의 X<sup>bD</sup>에만 있다. 자녀 4는 아버지에게서 X<sup>bD</sup>와 Y를 함께 받았다(어머니에게서는 X<sup>bd</sup>). X와 Y는 상동 염색체이므로 <b>아버지의 감수 1분열</b>에서 비분리가 일어났다.'},
+       {q:'옳은 것만을 고르면?<br>ㄱ. ⓐ는 ‘○’이다.<br>ㄴ. 자녀 2는 A, B, D를 모두 갖는다.<br>ㄷ. G는 아버지에게서 형성되었다.', options:OX, answer:6,
+        explain:'ⓐ=○(ㄱ 옳음). 자녀 2는 (가)○ → A, (나)○ → B, 아버지의 X<sup>bD</sup> → D(ㄴ 옳음). G는 아버지의 정자(ㄷ 옳음).'},
+     ], demo:{who:'F', chr:'sex', when:1, fg:'AY', mg:'aa'}},
+  ];
+  let qi = 0; const qst = {};
+  function qList(){ $('ndQList').innerHTML = NDQ.map((q, i) => `<button class="btn sm${i === qi ? ' on' : ''}${qst[q.id] && qst[q.id].every(x => x.ok) ? ' done' : ''}" data-q="${i}">${i + 1}. ${q.title}<small>${q.ref}</small></button>`).join(''); }
+  function qRender(){
+    const Q = NDQ[qi]; qst[Q.id] = qst[Q.id] || Q.qs.map(() => ({sel:null, ok:false, done:false}));
+    let h = `<p class="phase" style="min-height:0">${Q.intro}</p>`;
+    if (Q.ped) h += `<div class="legend">${legendHTML(XR, '적록색맹')}</div><svg class="scene" id="ndQSvg" style="max-height:330px"></svg>`;
+    h += Q.qs.map((s, i) => { const st = qst[Q.id][i];
+      return `<div class="step${st.ok ? ' ok' : ''}" data-s="${i}"><div class="sq"><span class="sn">${i + 1}</span>${s.q}</div><div class="opt-grid">${s.options.map((o, k) => { let c = ''; if (st.done){ if (k === s.answer) c = 'right'; else if (st.sel === k) c = 'wrong'; } return `<button class="${c}" data-v="${k}">${o}</button>`; }).join('')}</div>
+        ${st.done ? `<div class="fb ${st.ok ? 'ok' : 'no'}">${st.ok ? '정답입니다!' : '정답은 ' + s.options[s.answer] + ' 입니다.'}<span class="why">${s.explain}</span></div>` : ''}</div>`; }).join('');
+    h += `<div class="tools" style="margin-top:10px"><button class="btn sm" id="ndDemo">🔬 위 시뮬레이션에서 이 상황 재현하기</button></div>`;
+    $('ndQ').innerHTML = h;
+    if (Q.ped) drawPed($('ndQSvg'), Q.ped, {model:XR});
+    qList();
+  }
+  $('ndQList').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b){ qi = +b.dataset.q; qRender(); } });
+  $('ndQ').addEventListener('click', e => {
+    if (e.target.closest('#ndDemo')){
+      const d = NDQ[qi].demo; who = d.who; chr = d.chr; when = d.when; fg = d.fg; mg = d.mg; picked = null; t = 1;
+      [['ndWho', 'w', who], ['ndChr', 'c', chr], ['ndWhen', 'n', String(when)]].forEach(([id, k, v]) => [...$(id).children].forEach(x => x.classList.toggle('on', x.dataset[k] === v)));
+      genoUI(); render(); $('ndSvg').scrollIntoView({behavior:'smooth', block:'center'}); return;
+    }
+    const b = e.target.closest('[data-v]'), box = e.target.closest('[data-s]'); if (!b || !box) return;
+    const Q = NDQ[qi], i = +box.dataset.s, st = qst[Q.id][i]; if (st.done) return;
+    st.sel = +b.dataset.v; st.done = true; st.ok = st.sel === Q.qs[i].answer;
+    if (Object.values(qst).filter(a => a.every(x => x.ok)).length >= 2) mission('nd', 'quiz');
+    qRender();
+  });
+  TABS.nd = {show(){ genoUI(); render(); qRender(); }};
+})();
+
+/* =====================================================================
+   5. 유전병 정리
+   ===================================================================== */
+(() => {
+  let sub = 'struct';
+  $('dsSub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sub = b.dataset.s;
+    [...$('dsSub').children].forEach(x => x.classList.toggle('on', x === b));
+    ['struct', 'kary', 'sort'].forEach(k => $('ds-' + k).classList.toggle('hide', k !== sub));
+    if (sub === 'struct') stRender(); if (sub === 'kary') kyRender(); if (sub === 'sort') soRender(); });
+
+  /* ---- 구조 이상 ---- */
+  let stT = 'del', stP = 0, stPlaying = false; const stSeen = new Set();
+  const INFO = {
+    del:['결실', '염색체 일부(D)가 떨어져 없어졌다. 예: 5번 염색체 일부가 결실된 <b class="k">고양이울음증후군</b>'],
+    dup:['중복', '염색체 일부(D)가 염색 분체나 상동염색체에 연결되어 반복되었다.'],
+    inv:['역위', '떨어진 염색체 일부(D, E)가 원래 염색체에 <b class="k">반대 방향</b>으로 연결되었다.'],
+    tra:['전좌', '떨어진 염색체 일부(E, F)가 <b class="k">상동염색체가 아닌 다른 염색체</b>에 연결되었다. 예: 9번과 22번 염색체 사이의 전좌로 나타나는 <b class="k">만성골수성백혈병</b>'],
+  };
+  function seg(x, y, w, h, lab, col, op = 1){
+    return `<g opacity="${op}"><rect x="${x - w / 2}" y="${y}" width="${w}" height="${h - 3}" rx="8" fill="${col}" stroke="#1E232133"/><text x="${x}" y="${y + h / 2 + 3}" text-anchor="middle" font-size="16" font-weight="900" fill="#1E2321">${lab}</text></g>`;
+  }
+  function stRender(){
+    const k = ease(stP); let g = '';
+    const BL = '#9CC9EE', YE = '#F4D35E', RD = '#F08A9B', GR = '#8ED081';
+    const H = 38, W = 46, top = 50;
+    const col = (x, labels, cols, opts = {}) => labels.map((l, i) => seg(x, top + i * H + (opts.dy ? opts.dy(i) : 0), W, H, l, cols[i], opts.op ? opts.op(i) : 1)).join('');
+    g += svgText(250, 30, '이상이 일어나기 전', {size:13}) + svgText(700, 30, '이상이 일어난 후', {size:13});
+    g += `<path d="M 430 160 h 90 m -12 -8 l 12 8 l -12 8" stroke="#8C8473" stroke-width="3" fill="none"/>`;
+    const base = ['A', 'B', 'C', 'D', 'E', 'F'], bc = base.map(l => (l === 'D' || (stT !== 'del' && stT !== 'dup' && l === 'E')) ? YE : BL);
+    if (stT === 'tra'){
+      g += col(200, base, base.map(l => l === 'E' || l === 'F' ? YE : BL)) + col(300, ['V', 'W', 'X', 'Y', 'Z'], ['V', 'W', 'X', 'Y', 'Z'].map(l => l === 'Z' ? GR : RD));
+      g += col(650, ['A', 'B', 'C', 'D'], [BL, BL, BL, BL]) + seg(lerp(300, 650, k), top + 4 * H, W, H, 'Z', GR);
+      g += col(760, ['V', 'W', 'X', 'Y'], [RD, RD, RD, RD]) + seg(lerp(200, 760, k), top + 4 * H, W, H, 'E', YE) + seg(lerp(200, 760, k), top + 5 * H, W, H, 'F', YE);
+    } else {
+      g += col(250, base, bc);
+      if (stT === 'del'){
+        const after = ['A', 'B', 'C', 'E', 'F'];
+        g += col(700, after, after.map(() => BL), {dy: i => i >= 3 ? lerp(H, 0, k) : 0});
+        g += seg(lerp(700, 830, k), top + 3 * H + lerp(0, 40, k), W, H, 'D', YE, 1 - k);
+      } else if (stT === 'dup'){
+        const after = ['A', 'B', 'C', 'D', 'D', 'E', 'F'];
+        g += col(700, after, after.map((l, i) => i === 3 || i === 4 ? YE : BL), {op: i => i === 4 ? k : 1, dy: i => i >= 5 ? lerp(-H, 0, k) : 0});
+      } else if (stT === 'inv'){
+        g += col(700, ['A', 'B', 'C'], [BL, BL, BL]) + seg(700, top + 5 * H, W, H, 'F', BL);
+        g += `<g transform="rotate(${k * 180} 700 ${top + 4 * H})">${seg(700, top + 3 * H, W, H, 'D', YE)}${seg(700, top + 4 * H, W, H, 'E', YE)}</g>`;
+      }
+    }
+    $('stSvg').innerHTML = g;
+    $('stName').textContent = INFO[stT][0]; $('stText').innerHTML = INFO[stT][1];
+  }
+  $('stType').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stT = b.dataset.t; stP = 0;
+    [...$('stType').children].forEach(x => x.classList.toggle('on', x === b)); stRender(); });
+  $('stPlay').onclick = () => { stP = 0; stPlaying = true; };
+  Loop.add(dt => { if (!stPlaying || S.tab !== 'dis') return; stP = Math.min(1, stP + dt / 1.6); stRender(); if (stP >= 1){ stPlaying = false; stSeen.add(stT); if (stSeen.size >= 4) mission('dis', 'struct'); } });
+
+  /* ---- 핵형 ---- */
+  const KY = [
+    {id:'nF', name:'정상 여자', sex:'XX', n:46},
+    {id:'nM', name:'정상 남자', sex:'XY', n:46},
+    {id:'down', name:'다운증후군', sex:'XX', tri:21, n:47, d:'21번 염색체가 3개이다. 일반적으로 머리가 작고 눈 사이가 멀며, 지적 장애가 나타난다. 남녀 모두에게 나타날 수 있다.'},
+    {id:'ed', name:'에드워드증후군', sex:'XY', tri:18, n:47, d:'18번 염색체가 3개이다. 심한 지적 장애를 동반하며, 심장을 비롯한 여러 장기의 기형으로 유아기에 사망하는 경우가 많다.'},
+    {id:'kl', name:'클라인펠터증후군', sex:'XXY', n:47, d:'성염색체 구성이 XXY이다. 외관상 남자이지만 정소가 비정상적으로 작고 불임이며, 유방 발달과 같은 여자의 신체적 특징이 나타난다.'},
+    {id:'tu', name:'터너증후군', sex:'X', n:45, d:'성염색체 구성이 X이다. 외관상 여자이지만 생식기관이 제대로 발달하지 않아 불임이다. 목이 짧고 두꺼우며 만성적인 중이염을 앓는 경우가 많다.'},
+    {id:'cat', name:'고양이울음증후군', sex:'XY', del5:true, n:46, d:'5번 염색체 일부가 결실되어 나타난다(염색체 구조 이상). 염색체 수는 정상이며, 머리와 턱이 작고 지적 장애를 보인다.'},
+  ];
+  let ky = KY[0], quiz = null, kyScore = 0;
+  $('kyPick').innerHTML = KY.map((k, i) => `<option value="${i}">${k.name}</option>`).join('');
+  function chrom(x, y, len, col, cen, short){
+    const w = 9, l1 = len * cen, l2 = len - l1; let g = '';
+    [-w * 0.6, w * 0.6].forEach(dx => {
+      g += `<rect x="${x + dx - w / 2}" y="${y}" width="${w}" height="${l1 - 2}" rx="4" fill="${col}"/>`;
+      g += `<rect x="${x + dx - w / 2}" y="${y + l1 + 2}" width="${w}" height="${(short ? l2 * 0.45 : l2) - 2}" rx="4" fill="${col}"/>`;
+    });
+    return g;
+  }
+  function kyRender(){
+    const k = quiz || ky; let g = '';
+    const len = i => 78 - i * 2.4;
+    const rows = [[1, 5], [6, 12], [13, 18], [19, 22]];
+    let y = 26;
+    rows.forEach(([a, b], r) => {
+      const gap = 940 / Math.max(b - a + 1, 7);
+      for (let c = a; c <= b; c++){
+        const x = 40 + (c - a) * gap + gap / 2, L = len(c - 1) * [1, 0.8, 0.66, 0.5][r];
+        const cnt = k.tri === c ? 3 : 2;
+        for (let j = 0; j < cnt; j++) g += chrom(x - (cnt - 1) * 13 + j * 26, y, L, '#6E6A86', c <= 3 ? 0.48 : c <= 12 ? 0.38 : 0.2, k.del5 && c === 5 && j === 1);
+        g += svgText(x, y + L + 18, c, {size:12});
+      }
+      y += [110, 92, 82, 64][r];
+    });
+    const sx = 780; let i = 0;
+    [...k.sex].forEach(ch => { const L = ch === 'X' ? 54 : 24; g += chrom(sx + i * 26, y - 64 + (54 - L), L, '#C2566B', ch === 'X' ? 0.38 : 0.3); i++; });
+    g += svgText(sx + (k.sex.length - 1) * 13, y - 64 + 72, '성염색체', {size:12});
+    $('kySvg').innerHTML = g;
+    $('kyBox').innerHTML = quiz ? `<h3>이 핵형은 무엇일까요?</h3><p class="fstep">염색체 수와 성염색체를 세어 보세요.</p><div class="opt-grid" id="kyOpts">${KY.map((x, j) => `<button data-v="${j}">${x.name}</button>`).join('')}</div><div class="fb" id="kyFb"></div>`
+      : `<h3>${k.name}</h3><p class="phase">체세포 염색체 수 <b class="k">${k.n}개</b> · 상염색체 ${k.tri ? '45' : '44'} + 성염색체 <b class="k">${k.sex}</b>${k.d ? '<br>' + k.d : ''}</p>`;
+  }
+  $('kyPick').onchange = () => { quiz = null; ky = KY[+$('kyPick').value]; kyRender(); };
+  $('kyQuiz').onclick = () => { quiz = KY[Math.floor(Math.random() * KY.length)]; kyRender(); };
+  $('kyBox').addEventListener('click', e => {
+    if (e.target.id === 'kyNext'){ $('kyQuiz').click(); return; }
+    const b = e.target.closest('[data-v]'); if (!b || !quiz || $('kyFb').textContent) return;
+    const ok = KY[+b.dataset.v] === quiz;
+    [...$('kyOpts').children].forEach(x => x.className = x === b ? (ok ? 'right' : 'wrong') : (KY[+x.dataset.v] === quiz ? 'right' : ''));
+    $('kyFb').className = 'fb ' + (ok ? 'ok' : 'no');
+    $('kyFb').innerHTML = (ok ? '정답입니다! ' : `정답은 ${quiz.name}입니다. `) + `<span class="why">체세포 염색체 수 ${quiz.n}개, 성염색체 ${quiz.sex}. ${quiz.d || ''}</span><button class="btn sm" id="kyNext" style="margin-top:6px">다음 문제 ▶</button>`;
+    if (ok){ kyScore++; if (kyScore >= 3) mission('dis', 'kary'); }
+  });
+
+  /* ---- 유전병 분류 ---- */
+  const BINS = [['ar', '유전자이상 · 상염색체 열성'], ['ad', '유전자이상 · 상염색체 우성'], ['xr', '유전자이상 · 반성유전(X 열성)'], ['num', '염색체 수 이상'], ['str', '염색체 구조 이상']];
+  const DIS = [['낫모양적혈구빈혈증', 'ar'], ['페닐케톤뇨증', 'ar'], ['알비노증', 'ar'], ['낭성섬유증', 'ar'], ['연골무형성증', 'ad'], ['헌팅턴무도병', 'ad'], ['혈우병', 'xr'], ['적록색맹', 'xr'],
+    ['다운증후군', 'num'], ['에드워드증후군', 'num'], ['클라인펠터증후군', 'num'], ['터너증후군', 'num'], ['고양이울음증후군', 'str'], ['만성골수성백혈병', 'str']];
+  let place = {}, soSel = null, graded = false;
+  function soRender(){
+    const left = DIS.filter(([n]) => !place[n]);
+    const card = n => { let c = ''; if (graded) c = place[n] === DIS.find(d => d[0] === n)[1] ? ' right' : ' wrong'; return `<span class="dcard${soSel === n ? ' sel' : ''}${c}" data-n="${n}">${n}</span>`; };
+    $('soCards').innerHTML = left.length ? left.map(([n]) => card(n)).join('') : '<span class="fstep">모든 카드를 옮겼습니다. 채점해 보세요!</span>';
+    $('soBins').innerHTML = BINS.map(([k, t]) => `<div class="bin" data-b="${k}"><h4>${t}</h4><div class="cards">${DIS.filter(([n]) => place[n] === k).map(([n]) => card(n)).join('')}</div></div>`).join('');
+  }
+  $('soCards').addEventListener('click', e => { const c = e.target.closest('[data-n]'); if (!c) return; soSel = c.dataset.n; graded = false; soRender(); });
+  $('soBins').addEventListener('click', e => {
+    const c = e.target.closest('[data-n]');
+    if (c){ soSel = c.dataset.n; delete place[soSel]; graded = false; soRender(); return; }
+    const b = e.target.closest('[data-b]'); if (!b || !soSel) return;
+    place[soSel] = b.dataset.b; soSel = null; graded = false; soRender();
+  });
+  $('soCheck').onclick = () => {
+    graded = true; const right = DIS.filter(([n, k]) => place[n] === k).length;
+    $('soMsg').className = 'fb ' + (right === DIS.length ? 'ok' : 'no');
+    $('soMsg').textContent = right === DIS.length ? `모두 맞혔습니다! (${right}/${DIS.length})` : `${right} / ${DIS.length} 정답 · 빨간 카드를 눌러 다른 상자로 옮겨 보세요.`;
+    if (right === DIS.length) mission('dis', 'sort');
+    soRender();
+  };
+  $('soReset').onclick = () => { place = {}; soSel = null; graded = false; $('soMsg').textContent = ''; soRender(); };
+  TABS.dis = {show(){ if (sub === 'struct') stRender(); if (sub === 'kary') kyRender(); if (sub === 'sort') soRender(); }};
+})();
+
+/* =====================================================================
+   시작
+   ===================================================================== */
+(() => {
+  MISSIONS = {
+    basic:{goal:'부모의 유전자형으로 자손의 유전자형과 표현형 비율을 예측해 보자.',
+      items:[['ptc', 'PTC 미맹에서 Tt × Tt 교배 결과 확인하기'], ['abo', '자녀에게서 A형·B형·AB형·O형이 모두 나올 수 있는 부모 찾기'], ['xr', '적록색맹에서 아들과 딸의 비율이 다르게 나오는 교배 찾기']],
+      sum:'한 쌍의 대립유전자는 감수분열 때 분리되어 서로 다른 생식세포로 들어가고, 수정으로 다시 쌍을 이룬다. 상염색체 유전은 남녀에서 형질이 나타나는 빈도가 같지만, X 염색체에 있는 유전자에 의한 반성유전은 남녀에 따라 빈도가 다르다.'},
+    solve:{goal:'가계도를 분석해 우열 관계와 유전 방식을 판단하고, 유전자형과 자손의 확률을 구해 보자.',
+      items:[['first', '문제 하나를 끝까지 풀기'], ['x', '반성유전(적록색맹·혈우병) 문제 끝까지 풀기'], ['prob', '확률 문제를 힌트 없이 맞히기'], ['mt', '기출 문항(두 형질 가계도) 하나 끝까지 풀기']],
+      sum:'① 표현형이 같은 부모에게서 다른 표현형의 자녀가 나오면 부모의 표현형이 우성이다. ② X 열성이면 딸이 형질일 때 아버지도 형질이고, 어머니가 형질일 때 아들은 모두 형질이다. ③ 열성 동형접합인 사람부터 유전자형을 확정하고, 부모·자녀 관계로 넓혀 간다. ④ 두 형질 문제는 형질을 하나씩 따로 판단하고, DNA 상대량 표는 ‘가정 → 모순 확인’으로 유전 방식을 좁힌다.'},
+    draw:{goal:'가계도를 직접 그리고, 어떤 유전 방식으로 설명할 수 있는지 판별해 보자.',
+      items:[['build', '부부와 자녀가 있는 가계도 그리기 (4명 이상)'], ['mode', '어떤 유전 방식이 ‘불가능’으로 바뀌도록 형질 표시하기'], ['prob', '부부를 골라 자손의 확률 계산하기']],
+      sum:'가계도는 여러 세대에 걸쳐 가족 구성원의 성별, 혈연 및 결혼 관계, 특정 형질의 표현형을 나타낸 것으로, 분석하면 대립형질의 우열 관계, 구성원의 유전자형, 태어날 자손에서 형질이 나타날 확률을 예측할 수 있다.'},
+    poly:{goal:'여러 쌍의 유전자가 관여하면 표현형의 분포가 어떻게 달라지는지 알아보자.',
+      items:[['born', '자손 100명을 태어나게 해서 분포와 비교하기'], ['n', '유전자 수를 10쌍으로 바꿔 분포 모양 보기'], ['homo', '3쌍에서 부모의 유전자형을 바꿔 표현형 가짓수가 7가지보다 적어지는 경우 찾기']],
+      sum:'다유전자유전은 여러 쌍의 대립유전자가 함께 작용하여 형질을 결정하는 유전 현상이다. 표현형이 다양하고 연속적이며, 분포는 중간값이 큰 종 모양 곡선이 된다. 환경의 영향도 크게 받는다.'},
+    nd:{goal:'감수 1분열과 감수 2분열에서 일어나는 염색체 비분리의 차이를 알아보자.',
+      items:[['mi', '감수 1분열 비분리로 생긴 n+1 생식세포를 수정시켜 보기'], ['mii', '감수 2분열 비분리로 생긴 n+1 생식세포를 수정시켜 보기'], ['quiz', '비분리 추론 문제 2개를 모두 맞히기']],
+      sum:'감수 1분열에서 상동염색체가 비분리되면 생식세포 4개가 모두 비정상(n+1, n−1)이고, 감수 2분열에서 염색 분체가 비분리되면 정상(n) 2개와 비정상 2개가 만들어진다. 비정상 생식세포가 수정하면 다운증후군, 클라인펠터증후군, 터너증후군 등이 나타날 수 있다.'},
+    dis:{goal:'사람의 유전병을 발병 원인에 따라 구분해 보자.',
+      items:[['struct', '염색체 구조 이상 4가지(결실·중복·역위·전좌)를 모두 일으켜 보기'], ['kary', '핵형 맞히기 3번 성공하기'], ['sort', '유전병 분류하기에서 모두 맞히기']],
+      sum:'유전병은 염색체이상(수 이상: 다운·에드워드·클라인펠터·터너증후군 / 구조 이상: 고양이울음증후군, 만성골수성백혈병)과 유전자이상(낫모양적혈구빈혈증, 페닐케톤뇨증, 알비노증, 낭성섬유증, 연골무형성증, 헌팅턴무도병 등)에 의해 나타난다. 염색체이상은 핵형 분석으로 확인할 수 있다.'},
+  };
+  initMissions();
+  $('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+  const link = () => location.href.split('#')[0] + '#ped=' + Draw.encode();
+  $('openTeacher').onclick = () => { $('teacherModal').classList.add('open'); $('tLink').value = link(); $('tMsg').textContent = ''; };
+  document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); }));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.remove('open')); });
+  $('tCopy').onclick = async () => { const url = link(); $('tLink').value = url;
+    try{ await navigator.clipboard.writeText(url); $('tMsg').textContent = '링크를 복사했습니다.'; }catch(e){ $('tLink').select(); $('tMsg').textContent = '위 링크를 선택해 복사하세요.'; } };
+  $('tResetM').onclick = () => { resetMissions(); $('tMsg').textContent = '미션 기록을 초기화했습니다.'; };
+  const h = location.hash.match(/ped=([^&]+)/);
+  if (h && Draw.decode(h[1])) showTab('draw'); else showTab('basic');
+})();
+
+</script>
+</body>
+</html>
