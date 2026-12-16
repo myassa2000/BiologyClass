@@ -324,18 +324,28 @@ function renderQuiz(box, items, onAll){
   qs.innerHTML = items.map((it, i) => `<div class="q" data-i="${i}"><div class="qt"><span class="no">${i + 1}</span>${it.q}</div>
     <div class="opts">${it.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
   const sc = box.querySelector('.score');
-  qs.onclick = e => {
-    const b = e.target.closest('[data-k]'); if (!b) return;
-    const q = b.closest('.q'), i = +q.dataset.i, it = items[i];
-    if (state[i].done) return;
-    const k = +b.dataset.k, ok = k === it.a;
-    state[i] = {done:true, ok};
-    q.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (+x.dataset.k === it.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+  const finish = (q, i, it, ok, picked, msg) => {
     const fb = q.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
-    fb.innerHTML = (ok ? '정답입니다!' : '아쉬워요. 정답은 표시된 보기입니다.') + (it.e ? `<span class="why">${it.e}</span>` : '');
+    q.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (+x.dataset.k === it.a) x.classList.add('right'); else if (x === picked) x.classList.add('wrong'); });
+    fb.innerHTML = msg + (it.e ? `<span class="why">${it.e}</span>` : '');
     const n = state.filter(s => s.done).length, r = state.filter(s => s.ok).length;
-    if (sc) sc.textContent = n === items.length ? `결과: ${items.length}문제 중 ${r}문제 정답 ${r === items.length ? '🎉' : ''}` : '';
+    if (sc) sc.textContent = n === items.length ? `결과: ${items.length}문제 중 ${r}문제 첫 시도 정답 ${r === items.length ? '🎉' : ''}` : '';
     if (n === items.length && onAll) onAll(r, items.length);
+  };
+  qs.onclick = e => {
+    const q = e.target.closest('.q'); if (!q) return;
+    const i = +q.dataset.i, it = items[i];
+    if (state[i].done) return;
+    if (e.target.closest('[data-reveal]')){ state[i] = {done:true, ok:false}; finish(q, i, it, false, null, '정답은 초록색으로 표시된 보기입니다.'); return; }
+    const b = e.target.closest('[data-k]'); if (!b || b.disabled) return;
+    const k = +b.dataset.k, ok = k === it.a;
+    if (ok){ const first = !state[i].tries; state[i] = {done:true, ok:first}; finish(q, i, it, true, null, first ? '정답입니다!' : '정답입니다! 다음에는 한 번에 맞혀 봐요.'); return; }
+    if (it.o.length <= 2){ state[i] = {done:true, ok:false}; finish(q, i, it, false, b, '아쉬워요. 정답은 표시된 보기입니다.'); return; }
+    // 보기가 3개 이상: 정답을 바로 알려 주지 않고 다시 고르게 한다
+    state[i].tries = (state[i].tries || 0) + 1;
+    b.disabled = true; b.classList.add('wrong');
+    const fb = q.querySelector('.fb'); fb.className = 'fb no';
+    fb.innerHTML = '아쉬워요. 다시 골라 보세요.' + (state[i].tries >= 2 ? ' <button class="reveal" data-reveal>정답 보기</button>' : '');
   };
 }
 function markDone(tab, r, n){ const el = document.querySelector(`[data-done="${tab}"]`); if (el && r === n) el.textContent = ' ✓'; }

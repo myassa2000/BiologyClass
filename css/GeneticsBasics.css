@@ -122,3 +122,4 @@ table.pun td.d{background:#E3EDF9;} table.pun td.r{background:#FBE5DA;}
 .hide{display:none !important;}
 
 @media (max-width:600px){ .wrap{padding:16px 12px 40px;} .opts{grid-template-columns:1fr;} }
+.fb .reveal{margin-left:8px; font:inherit; font-size:13px; font-weight:700; color:var(--accent); background:none; border:1px solid var(--rule-2); border-radius:var(--r-btn); padding:4px 10px; min-height:32px; cursor:pointer;}

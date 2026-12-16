@@ -1545,12 +1545,13 @@ const Draw = (() => {
   let qi = 0; const qst = {};
   function qList(){ $('ndQList').innerHTML = NDQ.map((q, i) => `<button class="btn sm${i === qi ? ' on' : ''}${qst[q.id] && qst[q.id].every(x => x.ok) ? ' done' : ''}" data-q="${i}">${i + 1}. ${q.title}<small>${q.ref}</small></button>`).join(''); }
   function qRender(){
-    const Q = NDQ[qi]; qst[Q.id] = qst[Q.id] || Q.qs.map(() => ({sel:null, ok:false, done:false}));
+    const Q = NDQ[qi]; qst[Q.id] = qst[Q.id] || Q.qs.map(() => ({sel:null, ok:false, done:false, wrong:[]}));
     let h = `<p class="phase" style="min-height:0">${Q.intro}</p>`;
     if (Q.ped) h += `<div class="legend">${legendHTML(XR, '적록색맹')}</div><svg class="scene" id="ndQSvg" style="max-height:330px"></svg>`;
     h += Q.qs.map((s, i) => { const st = qst[Q.id][i];
-      return `<div class="step${st.ok ? ' ok' : ''}" data-s="${i}"><div class="sq"><span class="sn">${i + 1}</span>${s.q}</div><div class="opt-grid">${s.options.map((o, k) => { let c = ''; if (st.done){ if (k === s.answer) c = 'right'; else if (st.sel === k) c = 'wrong'; } return `<button class="${c}" data-v="${k}">${o}</button>`; }).join('')}</div>
-        ${st.done ? `<div class="fb ${st.ok ? 'ok' : 'no'}">${st.ok ? '정답입니다!' : '정답은 ' + s.options[s.answer] + ' 입니다.'}<span class="why">${s.explain}</span></div>` : ''}</div>`; }).join('');
+      return `<div class="step${st.ok ? ' ok' : ''}" data-s="${i}"><div class="sq"><span class="sn">${i + 1}</span>${s.q}</div><div class="opt-grid">${s.options.map((o, k) => { let c = ''; if (st.done){ if (k === s.answer) c = 'right'; else if (st.sel === k) c = 'wrong'; } else if (st.wrong.includes(k)) c = 'wrong'; return `<button class="${c}" data-v="${k}"${st.done || st.wrong.includes(k) ? ' disabled' : ''}>${o}</button>`; }).join('')}</div>
+        ${st.done ? `<div class="fb ${st.ok ? 'ok' : 'no'}">${st.ok ? '정답입니다!' : '정답은 ' + s.options[s.answer] + ' 입니다.'}<span class="why">${s.explain}</span></div>`
+          : st.wrong.length ? `<div class="fb no">아쉬워요. 다시 생각해 보세요.${st.wrong.length >= 2 ? ' <button class="btn sm" data-reveal>정답 보기</button>' : ''}</div>` : ''}</div>`; }).join('');
     h += `<div class="tools" style="margin-top:10px"><button class="btn sm" id="ndDemo">🔬 위 시뮬레이션에서 이 상황 재현하기</button></div>`;
     $('ndQ').innerHTML = h;
     if (Q.ped) drawPed($('ndQSvg'), Q.ped, {model:XR});
@@ -1563,9 +1564,13 @@ const Draw = (() => {
       [['ndWho', 'w', who], ['ndChr', 'c', chr], ['ndWhen', 'n', String(when)]].forEach(([id, k, v]) => [...$(id).children].forEach(x => x.classList.toggle('on', x.dataset[k] === v)));
       genoUI(); render(); $('ndSvg').scrollIntoView({behavior:'smooth', block:'center'}); return;
     }
-    const b = e.target.closest('[data-v]'), box = e.target.closest('[data-s]'); if (!b || !box) return;
+    const box = e.target.closest('[data-s]'); if (!box) return;
     const Q = NDQ[qi], i = +box.dataset.s, st = qst[Q.id][i]; if (st.done) return;
-    st.sel = +b.dataset.v; st.done = true; st.ok = st.sel === Q.qs[i].answer;
+    if (e.target.closest('[data-reveal]')){ st.done = true; st.ok = false; st.sel = null; qRender(); return; }
+    const b = e.target.closest('[data-v]'); if (!b || b.disabled) return;
+    const v = +b.dataset.v, s = Q.qs[i];
+    if (v !== s.answer && s.options.length > 2){ st.wrong.push(v); qRender(); return; }   // 보기 3개 이상: 오답이면 다시 고르기
+    st.sel = v; st.done = true; st.ok = v === s.answer;
     if (Object.values(qst).filter(a => a.every(x => x.ok)).length >= 2) mission('nd', 'quiz');
     qRender();
   });
@@ -1670,15 +1675,19 @@ const Draw = (() => {
       : `<h3>${k.name}</h3><p class="phase">체세포 염색체 수 <b class="k">${k.n}개</b> · 상염색체 ${k.tri ? '45' : '44'} + 성염색체 <b class="k">${k.sex}</b>${k.d ? '<br>' + k.d : ''}</p>`;
   }
   $('kyPick').onchange = () => { quiz = null; ky = KY[+$('kyPick').value]; kyRender(); };
-  $('kyQuiz').onclick = () => { quiz = KY[Math.floor(Math.random() * KY.length)]; kyRender(); };
+  $('kyQuiz').onclick = () => { quiz = KY[Math.floor(Math.random() * KY.length)]; quiz.tries = 0; kyRender(); };
   $('kyBox').addEventListener('click', e => {
     if (e.target.id === 'kyNext'){ $('kyQuiz').click(); return; }
-    const b = e.target.closest('[data-v]'); if (!b || !quiz || $('kyFb').textContent) return;
+    const b = e.target.closest('[data-v]'); if (!b || b.disabled || !quiz || $('kyFb').querySelector('#kyNext')) return;
     const ok = KY[+b.dataset.v] === quiz;
-    [...$('kyOpts').children].forEach(x => x.className = x === b ? (ok ? 'right' : 'wrong') : (KY[+x.dataset.v] === quiz ? 'right' : ''));
+    if (!ok && !b.dataset.reveal){ b.disabled = true; b.className = 'wrong'; quiz.tries = (quiz.tries || 0) + 1;
+      $('kyFb').className = 'fb no'; $('kyFb').innerHTML = '아쉬워요. 염색체 수와 성염색체를 다시 세어 보세요.' + (quiz.tries >= 2 ? ' <button class="btn sm" data-v="-1" data-reveal="1">정답 보기</button>' : ''); return; }
+    if (b.dataset.reveal){ [...$('kyOpts').children].forEach(x => { if (KY[+x.dataset.v] === quiz) x.className = 'right'; });
+      $('kyFb').className = 'fb no'; $('kyFb').innerHTML = `정답은 ${quiz.name}입니다. <span class="why">체세포 염색체 수 ${quiz.n}개, 성염색체 ${quiz.sex}. ${quiz.d || ''}</span><button class="btn sm" id="kyNext" style="margin-top:6px">다음 문제 ▶</button>`; return; }
+    [...$('kyOpts').children].forEach(x => { if (x === b) x.className = 'right'; x.disabled = true; });
     $('kyFb').className = 'fb ' + (ok ? 'ok' : 'no');
     $('kyFb').innerHTML = (ok ? '정답입니다! ' : `정답은 ${quiz.name}입니다. `) + `<span class="why">체세포 염색체 수 ${quiz.n}개, 성염색체 ${quiz.sex}. ${quiz.d || ''}</span><button class="btn sm" id="kyNext" style="margin-top:6px">다음 문제 ▶</button>`;
-    if (ok){ kyScore++; if (kyScore >= 3) mission('dis', 'kary'); }
+    if (ok && !quiz.tries){ kyScore++; if (kyScore >= 3) mission('dis', 'kary'); }
   });
 
   /* ---- 유전병 분류 ---- */
