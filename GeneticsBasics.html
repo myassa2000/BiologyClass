@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>유전의 기초와 유전 실험</title>
+<meta name="description" content="유전 형질과 유전자, 우성과 열성, 가계도, 상염색체·성염색체 유전을 개념 설명과 퀴즈로 익히고, 멘델·모건·그리피스·에이버리·허시와 체이스·메셀슨과 스탈의 유전 실험을 직접 해 보는 시뮬레이션">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/GeneticsBasics.css">
+</head>
+<body>
+<div class="wrap">
+  <a class="unit gene" href="index.html" title="시뮬레이션 목록으로">유전</a>
+  <div class="eyebrow">생물의 유전 · Ⅰ. 유전자와 유전물질</div>
+  <h1>유전의 기초와 유전 실험</h1>
+  <p class="sub">각 탭에서 <b class="k">개념 정리 → 직접 해 보기 → 확인 퀴즈</b> 순서로 공부합니다. ‘유전 실험실’에서는 유전 연구의 역사를 바꾼 실험을 직접 해 볼 수 있어요.</p>
+
+  <nav class="tabs" id="tabs">
+    <button data-tab="gene" class="on"><span class="n">1</span>유전 형질과 유전자<span class="done" data-done="gene"></span></button>
+    <button data-tab="dom"><span class="n">2</span>우성과 열성<span class="done" data-done="dom"></span></button>
+    <button data-tab="ped"><span class="n">3</span>가계도<span class="done" data-done="ped"></span></button>
+    <button data-tab="sex"><span class="n">4</span>상염색체·성염색체 유전<span class="done" data-done="sex"></span></button>
+    <button data-tab="lab"><span class="n">5</span>유전 실험실</button>
+    <button data-tab="final"><span class="n">★</span>종합 퀴즈</button>
+  </nav>
+
+  <!-- 1. 유전 형질과 유전자 -->
+  <section class="panel on" id="p-gene">
+    <div class="ptitle"><h2>유전 형질과 유전자</h2></div>
+    <div class="goal"><b>🎯 목표</b> 유전 형질, 유전자, 대립유전자, 유전자형과 표현형의 뜻을 설명할 수 있다.</div>
+    <div class="card">
+      <h3><span class="tag">개념 정리</span></h3>
+      <div class="concepts">
+        <div class="cc"><div class="t">유전 형질</div><div class="d">부모에게서 자손에게 전달되는 특성. 예) 귓불 모양, 보조개 유무, PTC 미맹, ABO식 혈액형</div></div>
+        <div class="cc"><div class="t">유전자</div><div class="d">유전 형질을 결정하는 유전 정보. <b>DNA의 특정 부위</b>에 있으며, 염색체의 일정한 위치에 있다.</div></div>
+        <div class="cc"><div class="t">대립 형질 · 대립유전자</div><div class="d">한 형질에서 서로 뚜렷하게 구별되는 특성이 <b>대립 형질</b>(분리형 ↔ 부착형 귓불), 이를 결정하는 유전자가 <b>대립유전자</b>(E, e)이다.</div></div>
+        <div class="cc"><div class="t">상동 염색체</div><div class="d">모양과 크기가 같은 한 쌍의 염색체. 하나는 아버지, 하나는 어머니에게서 받는다. 대립유전자는 상동 염색체의 <b>같은 위치</b>에 있다.</div></div>
+        <div class="cc"><div class="t">유전자형 · 표현형</div><div class="d">대립유전자 구성을 기호로 나타낸 것이 <b>유전자형</b>(EE, Ee, ee), 겉으로 나타나는 형질이 <b>표현형</b>(분리형, 부착형)이다.</div></div>
+        <div class="cc"><div class="t">동형 접합 · 이형 접합</div><div class="d">대립유전자가 EE, ee처럼 같으면 <b>동형 접합</b>, Ee처럼 다르면 <b>이형 접합</b>이다.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="tag">직접 해 보기</span>상동 염색체 위의 대립유전자</h3>
+      <p class="sub" style="margin:0 0 6px">염색체 위의 대립유전자를 누르면 바뀝니다. 유전자형과 표현형이 어떻게 달라지는지 관찰해 보세요. (대문자: 우성, 소문자: 열성)</p>
+      <div class="grid2">
+        <div class="stage"><svg class="scene" id="chrSvg" viewBox="0 0 420 330"></svg></div>
+        <div id="chrInfo"></div>
+      </div>
+    </div>
+    <div class="card quiz" data-quiz="gene"><h3><span class="tag">확인 퀴즈</span></h3><div class="qs"></div><div class="score"></div></div>
+  </section>
+
+  <!-- 2. 우성과 열성 -->
+  <section class="panel" id="p-dom">
+    <div class="ptitle"><h2>우성과 열성</h2></div>
+    <div class="goal"><b>🎯 목표</b> 우성과 열성의 뜻을 알고, 부모의 유전자형으로 자손의 유전자형과 표현형 비율을 구할 수 있다.</div>
+    <div class="card">
+      <h3><span class="tag">개념 정리</span></h3>
+      <div class="concepts">
+        <div class="cc"><div class="t">우성 · 열성</div><div class="d">대립유전자가 이형 접합(Aa)일 때 <b>표현되는 형질이 우성</b>, 표현되지 않는 형질이 열성이다. 열성 형질은 <b>aa일 때만</b> 나타난다.</div></div>
+        <div class="cc"><div class="t">분리의 원리</div><div class="d">생식세포가 만들어질 때 한 쌍의 대립유전자는 <b>분리되어 서로 다른 생식세포</b>로 들어간다. Aa → A 1/2, a 1/2</div></div>
+        <div class="cc"><div class="t">우성 형질 판단</div><div class="d">표현형이 같은 부모에게서 <b>부모와 다른 표현형</b>의 자녀가 태어나면, 부모의 표현형이 우성이고 부모는 이형 접합이다.</div></div>
+        <div class="cc"><div class="t">검정 교배</div><div class="d">우성 표현형인 개체의 유전자형을 알아보려고 <b>열성 동형 접합(aa)</b>과 교배하는 것. 자손이 모두 우성이면 AA, 우성:열성 = 1:1이면 Aa.</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="tag">직접 해 보기</span>퍼넷 사각형</h3>
+      <div class="row" style="margin-bottom:8px">
+        <span class="lbl">형질</span>
+        <div class="row" id="punTrait"></div>
+      </div>
+      <div class="grid2">
+        <div>
+          <div class="row"><span class="lbl">👨 아버지</span><span class="row" id="punF"></span></div>
+          <div class="row" style="margin-top:6px"><span class="lbl">👩 어머니</span><span class="row" id="punM"></span></div>
+          <div id="punTable" style="margin-top:10px"></div>
+        </div>
+        <div id="punSum" class="result"></div>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="tag">직접 해 보기</span>검정 교배로 숨은 유전자형 찾기</h3>
+      <p class="sub" style="margin:0 0 6px">둥근 완두(우성) 한 그루의 유전자형이 RR인지 Rr인지 모릅니다. 주름진 완두(rr)와 교배해서 자손을 관찰하고 유전자형을 맞혀 보세요.</p>
+      <div class="row">
+        <button class="btn primary" id="tcCross">🌱 rr과 교배해 자손 8개 얻기</button>
+        <button class="btn" id="tcNew">🔄 새 완두로 바꾸기</button>
+      </div>
+      <div class="stage"><svg class="scene" id="tcSvg" viewBox="0 0 700 150"></svg></div>
+      <div class="row"><span class="lbl">이 완두의 유전자형은?</span><button class="btn" data-tc="RR">RR</button><button class="btn" data-tc="Rr">Rr</button></div>
+      <div class="fb" id="tcFb"></div>
+    </div>
+    <div class="card quiz" data-quiz="dom"><h3><span class="tag">확인 퀴즈</span></h3><div class="qs"></div><div class="score"></div></div>
+  </section>
+
+  <!-- 3. 가계도 -->
+  <section class="panel" id="p-ped">
+    <div class="ptitle"><h2>가계도 분석</h2></div>
+    <div class="goal"><b>🎯 목표</b> 가계도 기호를 읽고, 가계도에서 형질의 우열과 유전자 위치를 판단할 수 있다.</div>
+    <div class="grid2">
+      <div class="card">
+        <h3><span class="tag">개념 정리</span>가계도 기호</h3>
+        <div class="stage"><svg class="scene" id="symSvg" viewBox="0 0 440 170"></svg></div>
+        <p style="font-size:14px;color:var(--ink-2);margin:4px 0 0">가계도는 여러 세대에 걸쳐 가족의 성별, 혈연·결혼 관계, 특정 형질의 표현형을 나타낸 그림이다. 사람은 직접 교배 실험을 할 수 없고 자손 수가 적어서 가계도를 분석해 유전 현상을 연구한다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="tag">개념 정리</span>판단 순서</h3>
+        <ol class="steps">
+          <li><b>우열 판단</b>: 표현형이 같은 부모에게서 다른 표현형의 자녀 → 부모의 표현형이 우성</li>
+          <li><b>X 염색체 열성인지</b>: 형질이 나타난 <b>딸의 아버지</b>가 정상이거나, 형질이 나타난 <b>어머니의 아들</b>이 정상이면 X 열성이 아니다.</li>
+          <li><b>X 염색체 우성인지</b>: 형질이 나타난 <b>아버지의 딸</b>이 정상이거나, 형질이 나타난 <b>아들의 어머니</b>가 정상이면 X 우성이 아니다.</li>
+          <li>남은 가능성이 하나면 확정, 여러 개면 <b>“이 가계도만으로는 알 수 없다”</b>.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="card">
+      <h3><span class="tag">직접 해 보기</span>가계도 판독 연습</h3>
+      <div class="ped-list" id="pedList"></div>
+      <div id="pedLegend"></div>
+      <div class="stage"><svg class="scene" id="pedSvg" style="max-height:360px"></svg></div>
+      <div id="pedQs"></div>
+    </div>
+    <div class="card quiz" data-quiz="ped"><h3><span class="tag">확인 퀴즈</span></h3><div class="qs"></div><div class="score"></div></div>
+  </section>
+
+  <!-- 4. 상염색체·성염색체 유전 -->
+  <section class="panel" id="p-sex">
+    <div class="ptitle"><h2>상염색체 유전과 성염색체 유전</h2></div>
+    <div class="goal"><b>🎯 목표</b> 상염색체 유전과 성염색체(반성) 유전의 차이를 설명하고, 성별에 따른 자손의 표현형을 예측할 수 있다.</div>
+    <div class="card">
+      <h3><span class="tag">개념 정리</span></h3>
+      <table class="cmp">
+        <tr><th>구분</th><th>상염색체 유전</th><th>성염색체 유전 (반성유전)</th></tr>
+        <tr><td>유전자 위치</td><td>상염색체 (사람은 22쌍)</td><td>X 염색체</td></tr>
+        <tr><td>남녀의 유전자 수</td><td>남녀 모두 2개 (AA, Aa, aa)</td><td>여자 2개 (X<sup>A</sup>X<sup>A</sup>, X<sup>A</sup>X<sup>a</sup>, X<sup>a</sup>X<sup>a</sup>), 남자 1개 (X<sup>A</sup>Y, X<sup>a</sup>Y)</td></tr>
+        <tr><td>성별에 따른 차이</td><td>남녀에서 형질이 나타나는 빈도가 같다</td><td>남녀에서 빈도가 다르다. X 열성 형질은 <b>남자에게 더 많이</b> 나타난다.</td></tr>
+        <tr><td>전달 방식</td><td>부모 모두에게서 하나씩</td><td>아들의 X는 <b>어머니</b>에게서, 딸은 아버지·어머니에게서 X를 하나씩 받는다.</td></tr>
+        <tr><td>예</td><td>귓불 모양, PTC 미맹, ABO식 혈액형, 알비노증</td><td>적록 색맹, 혈우병</td></tr>
+      </table>
+      <div class="keybox"><b>보인자</b>: 열성 대립유전자를 가지고 있지만 형질이 나타나지 않는 사람. X 열성 형질에서는 X<sup>A</sup>X<sup>a</sup>인 여자가 보인자이다. 남자는 X 염색체가 하나뿐이라 보인자가 없다.</div>
+    </div>
+    <div class="card">
+      <h3><span class="tag">직접 해 보기</span>같은 부모, 다른 유전자 위치</h3>
+      <p class="sub" style="margin:0 0 6px">부모의 대립유전자 구성은 같고 유전자 위치만 다르다고 해 봅시다. 열성 형질(예: 적록 색맹처럼 a가 2개 또는 남자에게 a 1개)이 아들과 딸에게 나타나는 비율을 비교해 보세요.</p>
+      <div class="row"><span class="lbl">👨 아버지</span><span class="row" id="sxF"></span><span class="lbl" style="margin-left:10px">👩 어머니</span><span class="row" id="sxM"></span></div>
+      <div class="grid2" style="margin-top:10px">
+        <div><h4 style="margin:0 0 4px">상염색체에 있을 때</h4><div id="sxA"></div></div>
+        <div><h4 style="margin:0 0 4px">X 염색체에 있을 때</h4><div id="sxX"></div></div>
+      </div>
+      <div class="concl" id="sxConcl"></div>
+    </div>
+    <div class="card quiz" data-quiz="sex"><h3><span class="tag">확인 퀴즈</span></h3><div class="qs"></div><div class="score"></div></div>
+  </section>
+
+  <!-- 5. 유전 실험실 -->
+  <section class="panel" id="p-lab">
+    <div class="ptitle"><h2>유전 실험실</h2><span class="ref">유전 연구의 역사를 바꾼 실험을 직접 해 보기</span></div>
+    <div class="labs" id="labs">
+      <button data-lab="mendel" class="on">🌱 멘델의 완두 교배<small>우열의 원리 · 분리의 원리</small></button>
+      <button data-lab="morgan">🪰 모건의 초파리 교배<small>유전자는 염색체에 있다</small></button>
+      <button data-lab="griffith">🐭 그리피스 실험<small>형질 전환</small></button>
+      <button data-lab="avery">🧪 에이버리 실험<small>형질 전환 물질은 DNA</small></button>
+      <button data-lab="hershey">🦠 허시와 체이스 실험<small>유전 물질은 DNA</small></button>
+      <button data-lab="meselson">⚖️ 메셀슨과 스탈 실험<small>반보존적 복제</small></button>
+    </div>
+
+    <!-- 멘델 -->
+    <div class="lab on" id="lab-mendel">
+      <div class="card">
+        <h3><span class="tag">실험</span>멘델의 완두 교배 실험</h3>
+        <div class="row" style="margin-bottom:8px"><span class="lbl">형질</span><span class="row" id="mdTrait"></span></div>
+        <ol class="steps">
+          <li>순종(동형 접합)인 두 완두를 교배해 잡종 1대(F<sub>1</sub>)를 얻는다.</li>
+          <li>F<sub>1</sub>을 자가 수분해 잡종 2대(F<sub>2</sub>)를 얻고, 표현형별로 개수를 센다.</li>
+        </ol>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="mdP">① 어버이(P) 교배 → F<sub>1</sub></button>
+          <button class="btn" id="mdF2" disabled>② F<sub>1</sub> 자가 수분 → F<sub>2</sub> 100개</button>
+          <button class="btn" id="mdF2b" disabled>F<sub>2</sub> 1000개 더</button>
+          <button class="btn" id="mdReset">↺ 처음부터</button>
+        </div>
+        <div class="stage"><svg class="scene" id="mdSvg" viewBox="0 0 720 250"></svg></div>
+        <div class="tally" id="mdTally"></div>
+        <div class="fb" id="mdNote"></div>
+      </div>
+      <div class="card quiz" data-quiz="mendel"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+
+    <!-- 모건 -->
+    <div class="lab" id="lab-morgan">
+      <div class="card">
+        <h3><span class="tag">실험</span>모건의 초파리 눈 색 교배 실험</h3>
+        <p class="sub" style="margin:0 0 6px">모건은 붉은 눈 초파리 무리에서 <b class="k">흰 눈 수컷</b>을 발견했다. 초파리도 사람처럼 암컷은 XX, 수컷은 XY이다.</p>
+        <div class="row"><span class="lbl">교배</span>
+          <button class="btn sm on" data-mg="a">붉은 눈 ♀ × 흰 눈 ♂</button>
+          <button class="btn sm" data-mg="b">흰 눈 ♀ × 붉은 눈 ♂ (반대 교배)</button></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="mgF1">① 교배 → F<sub>1</sub> 200마리</button>
+          <button class="btn" id="mgF2" disabled>② F<sub>1</sub>끼리 교배 → F<sub>2</sub> 400마리</button>
+          <label class="row" style="gap:6px;font-weight:700;font-size:14px"><input type="checkbox" id="mgGeno"> 유전자형 보기</label>
+        </div>
+        <div class="stage"><svg class="scene" id="mgSvg" viewBox="0 0 720 280"></svg></div>
+        <div class="tally" id="mgTally"></div>
+      </div>
+      <div class="card quiz" data-quiz="morgan"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+
+    <!-- 그리피스 -->
+    <div class="lab" id="lab-griffith">
+      <div class="card">
+        <h3><span class="tag">실험</span>그리피스의 폐렴 쌍구균 실험 (1928)</h3>
+        <div class="grid2">
+          <div class="concepts" style="grid-template-columns:1fr">
+            <div class="cc"><div class="t">S형 균</div><div class="d">피막이 있어 면역 세포에 잡히지 않는다 → <b>병을 일으킨다</b>. 군체 표면이 매끈(Smooth).</div></div>
+            <div class="cc"><div class="t">R형 균</div><div class="d">피막이 없어 면역 세포에 제거된다 → 병을 일으키지 않는다. 군체 표면이 거침(Rough).</div></div>
+          </div>
+          <div><span class="lbl">쥐에게 주사할 것</span>
+            <div class="row" style="margin-top:6px" id="grChoices"></div>
+            <div class="row" style="margin-top:8px"><button class="btn primary" id="grRun">💉 주사하기</button></div>
+          </div>
+        </div>
+        <div class="stage"><svg class="scene" id="grSvg" viewBox="0 0 720 230"></svg></div>
+        <div class="result" id="grRes"></div>
+        <div class="concl hide" id="grConcl"><b>형질 전환</b>: 열처리로 죽은 S형 균의 어떤 물질이 살아 있는 R형 균에 들어가 R형 균을 S형 균으로 바꾸었다. 이 물질이 무엇인지는 이 실험만으로 알 수 없었다.</div>
+      </div>
+      <div class="card quiz" data-quiz="griffith"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+
+    <!-- 에이버리 -->
+    <div class="lab" id="lab-avery">
+      <div class="card">
+        <h3><span class="tag">실험</span>에이버리의 형질 전환 물질 실험 (1944)</h3>
+        <ol class="steps">
+          <li>열처리로 죽인 S형 균에서 추출물을 얻는다.</li>
+          <li>추출물을 효소로 처리해 특정 물질만 분해한다.</li>
+          <li>처리한 추출물을 살아 있는 R형 균과 섞어 배양하고, S형 균이 생기는지 확인한다.</li>
+        </ol>
+        <div class="row" style="margin-top:8px"><span class="lbl">추출물 처리</span><span class="row" id="avChoices"></span></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="avRun">🧫 R형 균과 섞어 배양하기</button></div>
+        <div class="stage"><svg class="scene" id="avSvg" viewBox="0 0 720 220"></svg></div>
+        <div class="result" id="avRes"></div>
+        <table class="cmp" id="avTable" style="margin-top:8px"><tr><th>처리한 효소</th><th>분해된 물질</th><th>S형 균 생김?</th></tr></table>
+      </div>
+      <div class="card quiz" data-quiz="avery"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+
+    <!-- 허시·체이스 -->
+    <div class="lab" id="lab-hershey">
+      <div class="card">
+        <h3><span class="tag">실험</span>허시와 체이스의 박테리오파지 실험 (1952)</h3>
+        <p class="sub" style="margin:0 0 6px">박테리오파지는 <b class="k">단백질 껍질</b>과 그 안의 <b class="k">DNA</b>로만 이루어진 바이러스이다. 단백질에는 황(S)이 있고 인(P)이 거의 없으며, DNA에는 인(P)이 있고 황(S)이 없다.</p>
+        <div class="row"><span class="lbl">표지</span>
+          <button class="btn sm on" data-hc="S">³⁵S로 단백질 표지</button>
+          <button class="btn sm" data-hc="P">³²P로 DNA 표지</button></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn primary" id="hcNext">▶ 다음 단계</button>
+          <button class="btn" id="hcReset">↺ 처음부터</button>
+          <span class="lbl" id="hcStepLbl"></span>
+        </div>
+        <div class="stage"><svg class="scene" id="hcSvg" viewBox="0 0 720 260"></svg></div>
+        <div class="result" id="hcRes"></div>
+        <table class="cmp" id="hcTable" style="margin-top:8px"><tr><th>표지</th><th>방사능이 주로 검출된 곳</th><th>새로 만들어진 파지에서 방사능</th></tr></table>
+      </div>
+      <div class="card quiz" data-quiz="hershey"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+
+    <!-- 메셀슨·스탈 -->
+    <div class="lab" id="lab-meselson">
+      <div class="card">
+        <h3><span class="tag">실험</span>메셀슨과 스탈의 DNA 복제 실험 (1958)</h3>
+        <ol class="steps">
+          <li>대장균을 무거운 질소(<sup>15</sup>N)가 든 배지에서 여러 세대 키워 DNA를 모두 <sup>15</sup>N으로 만든다.</li>
+          <li>이 대장균을 가벼운 질소(<sup>14</sup>N) 배지로 옮겨 1회, 2회, 3회 분열시킨다.</li>
+          <li>세대마다 DNA를 추출해 원심 분리하면, 무거운 DNA일수록 시험관 아래쪽에 띠가 생긴다.</li>
+        </ol>
+        <div class="row" style="margin-top:8px"><span class="lbl">세대</span><span class="row" id="msGen"></span></div>
+        <div class="row" style="margin-top:8px"><span class="lbl">비교할 가설</span>
+          <button class="btn sm on" data-ms="semi">반보존적 복제</button>
+          <button class="btn sm" data-ms="cons">보존적 복제</button>
+          <button class="btn sm" data-ms="disp">분산적 복제</button>
+          <label class="row" style="gap:6px;font-weight:700;font-size:14px;margin-left:6px"><input type="checkbox" id="msShowReal" checked> 실제 실험 결과 함께 보기</label></div>
+        <div class="stage"><svg class="scene" id="msSvg" viewBox="0 0 720 300"></svg></div>
+        <div class="result" id="msRes"></div>
+      </div>
+      <div class="card quiz" data-quiz="meselson"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+  </section>
+
+  <!-- 종합 퀴즈 -->
+  <section class="panel" id="p-final">
+    <div class="ptitle"><h2>종합 퀴즈</h2><span class="ref">문제 은행에서 무작위로 10문제</span></div>
+    <div class="card">
+      <div class="row"><button class="btn primary" id="fnStart">🎲 새 문제 10개 받기</button><span class="lbl" id="fnInfo"></span></div>
+      <div class="quiz" id="fnQuiz"></div>
+      <div class="score" id="fnScore"></div>
+    </div>
+  </section>
+
+  <footer style="margin-top:24px;text-align:center;font-size:13px;color:var(--ink-2);border-top:1px solid var(--line);padding-top:14px">© 2026 <b>광덕고 이재빈</b> · 유전의 기초와 유전 실험 · 교육용으로 자유롭게 사용·수정 가능</footer>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const T = (x, y, s, o = {}) => `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" font-size="${o.s || 13}" font-weight="${o.w || 800}" fill="${o.f || '#1E2321'}">${s}</text>`;
+const sup = (b, s) => `${b}<sup>${s}</sup>`;
+const xs = (a) => `X<sup>${a}</sup>`;
+
+/* ---------- 탭 ---------- */
+const SHOW = {};
+function showTab(id){
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p-' + id));
+  if (SHOW[id]) SHOW[id]();
+  window.scrollTo({top:0});
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(b.dataset.tab); });
+
+/* ---------- 퀴즈 엔진 ---------- */
+function renderQuiz(box, items, onAll){
+  const state = items.map(() => ({done:false, ok:false}));
+  const qs = box.querySelector('.qs') || box;
+  qs.innerHTML = items.map((it, i) => `<div class="q" data-i="${i}"><div class="qt"><span class="no">${i + 1}</span>${it.q}</div>
+    <div class="opts">${it.o.map((o, k) => `<button data-k="${k}">${o}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  const sc = box.querySelector('.score');
+  qs.onclick = e => {
+    const b = e.target.closest('[data-k]'); if (!b) return;
+    const q = b.closest('.q'), i = +q.dataset.i, it = items[i];
+    if (state[i].done) return;
+    const k = +b.dataset.k, ok = k === it.a;
+    state[i] = {done:true, ok};
+    q.querySelectorAll('[data-k]').forEach(x => { x.disabled = true; if (+x.dataset.k === it.a) x.classList.add('right'); else if (x === b) x.classList.add('wrong'); });
+    const fb = q.querySelector('.fb'); fb.className = 'fb ' + (ok ? 'ok' : 'no');
+    fb.innerHTML = (ok ? '정답입니다!' : '아쉬워요. 정답은 표시된 보기입니다.') + (it.e ? `<span class="why">${it.e}</span>` : '');
+    const n = state.filter(s => s.done).length, r = state.filter(s => s.ok).length;
+    if (sc) sc.textContent = n === items.length ? `결과: ${items.length}문제 중 ${r}문제 정답 ${r === items.length ? '🎉' : ''}` : '';
+    if (n === items.length && onAll) onAll(r, items.length);
+  };
+}
+function markDone(tab, r, n){ const el = document.querySelector(`[data-done="${tab}"]`); if (el && r === n) el.textContent = ' ✓'; }
+
+/* =====================================================================
+   1. 유전 형질과 유전자
+   ===================================================================== */
+const TRAITS = [
+  {k:'E', name:'귓불 모양', dom:'분리형', rec:'부착형', di:'👂'},
+  {k:'D', name:'보조개', dom:'있음', rec:'없음', di:'😊'},
+  {k:'T', name:'PTC 맛', dom:'쓴맛을 느낌', rec:'못 느낌 (미맹)', di:'👅'},
+];
+const chr = [['E', 'D', 't'], ['e', 'D', 'T']];   // [아버지에게서 받은 염색체, 어머니에게서 받은 염색체]
+function drawChr(){
+  let g = '';
+  const X = [140, 280], top = 40, h = 240, w = 34;
+  ['아버지에게서', '어머니에게서'].forEach((t, c) => {
+    const x = X[c], col = c ? '#E9A6B8' : '#9CC2EA';
+    g += `<rect x="${x - w / 2}" y="${top}" width="${w}" height="${h}" rx="17" fill="${col}" stroke="#4D524D" stroke-width="1.5"/>`;
+    g += `<rect x="${x - w / 2 - 3}" y="${top + 70}" width="${w + 6}" height="10" rx="5" fill="#ffffff" opacity=".7"/>`;
+    g += T(x, 25, t + ' 받은 염색체', {s:12.5, f:'#4D524D'});
+    chr[c].forEach((a, i) => {
+      const y = top + 110 + i * 50, dom = a === a.toUpperCase();
+      g += `<g data-c="${c}" data-i="${i}" style="cursor:pointer"><rect x="${x - w / 2}" y="${y - 12}" width="${w}" height="24" fill="${dom ? '#2F6FB3' : '#C0582B'}"/>`;
+      g += T(x, y + 6, a, {s:17, f:'#fff'}) + '</g>';
+    });
+  });
+  TRAITS.forEach((t, i) => { const y = top + 110 + i * 50; g += `<line x1="160" y1="${y}" x2="260" y2="${y}" stroke="#B9C3CB" stroke-dasharray="3 3"/>` + T(210, y - 6, t.name, {s:11.5, f:'#4D524D', w:700}); });
+  g += T(210, 316, '상동 염색체 한 쌍 · 같은 위치에 대립유전자가 있다', {s:12, f:'#5F645E', w:700});
+  $('chrSvg').innerHTML = g;
+  let h2 = '<table class="cmp"><tr><th>형질</th><th>유전자형</th><th>접합</th><th>표현형</th></tr>';
+  TRAITS.forEach((t, i) => {
+    const a = chr[0][i], b = chr[1][i], gt = [a, b].sort((p, q) => (p === p.toUpperCase() ? 0 : 1) - (q === q.toUpperCase() ? 0 : 1)).join('');
+    const homo = a === b, dom = gt[0] === t.k;
+    h2 += `<tr><td>${t.di} ${t.name}</td><td style="font-size:18px;font-weight:800">${gt}</td><td>${homo ? '동형 접합' : '이형 접합'}</td><td><b style="color:${dom ? 'var(--dom)' : 'var(--rec)'}">${dom ? t.dom : t.rec}</b> <span style="font-size:12px;color:var(--ink-3)">(${dom ? '우성' : '열성'})</span></td></tr>`;
+  });
+  h2 += '</table><div class="keybox" style="margin-top:10px">이형 접합(예: Ee)이면 <b>우성 형질</b>이 나타난다. 열성 형질은 열성 대립유전자만 2개(ee)일 때 나타난다.</div>';
+  $('chrInfo').innerHTML = h2;
+}
+$('chrSvg').addEventListener('click', e => { const g = e.target.closest('[data-c]'); if (!g) return; const c = +g.dataset.c, i = +g.dataset.i, k = TRAITS[i].k;
+  chr[c][i] = chr[c][i] === k ? k.toLowerCase() : k; drawChr(); });
+drawChr();
+
+const Q_GENE = [
+  {q:'유전자에 대한 설명으로 옳은 것은?', o:['단백질의 한 종류이다', 'DNA의 특정 부위에 있는 유전 정보이다', '세포막에 있다', '부모와 상관없이 새로 만들어진다'], a:1, e:'유전자는 유전 형질을 결정하는 정보로, DNA의 특정 부위에 있다.'},
+  {q:'대립유전자는 어디에 있을까?', o:['같은 염색체의 서로 다른 위치', '상동 염색체의 같은 위치', '성염색체에만', '세포질'], a:1, e:'상동 염색체의 같은 위치에 있으며, 하나는 아버지, 하나는 어머니에게서 받은 것이다.'},
+  {q:'유전자형이 Ee인 사람에 대한 설명으로 옳은 것은?', o:['동형 접합이다', '열성 형질이 나타난다', '이형 접합이며 우성 형질이 나타난다', '대립유전자가 1개이다'], a:2, e:'Ee는 서로 다른 대립유전자를 가진 이형 접합이고, 우성 형질이 나타난다.'},
+  {q:'다음 중 ‘표현형’에 해당하는 것은?', o:['EE', '부착형 귓불', 'Tt', 'X<sup>A</sup>Y'], a:1, e:'겉으로 드러나는 형질(부착형 귓불)이 표현형이고, 기호로 나타낸 것은 유전자형이다.'},
+];
+renderQuiz(document.querySelector('[data-quiz="gene"]'), Q_GENE, (r, n) => markDone('gene', r, n));
+
+/* =====================================================================
+   2. 우성과 열성
+   ===================================================================== */
+const PT = {
+  E:{name:'귓불 (E 분리형 > e 부착형)', d:'분리형', r:'부착형'},
+  T:{name:'PTC 맛 (T 느낌 > t 미맹)', d:'맛을 느낌', r:'미맹'},
+  R:{name:'완두 모양 (R 둥근 > r 주름)', d:'둥근', r:'주름진'},
+};
+let pt = 'E', pf = 'Ee', pm = 'Ee';
+const gts = k => [k + k, k + k.toLowerCase(), k.toLowerCase() + k.toLowerCase()];
+function drawPun(){
+  const k = pt, P = PT[k];
+  $('punTrait').innerHTML = Object.keys(PT).map(x => `<button class="btn sm${x === k ? ' on' : ''}" data-pt="${x}">${PT[x].name}</button>`).join('');
+  const bt = (cur, who) => gts(k).map(g => `<button class="btn sm${g === cur ? ' on' : ''}" data-w="${who}" data-g="${g}">${g}</button>`).join('');
+  $('punF').innerHTML = bt(pf, 'f'); $('punM').innerHTML = bt(pm, 'm');
+  const gF = pf.split(''), gM = pm.split('');
+  const sortG = (a, b) => a === a.toUpperCase() ? a + b : b === b.toUpperCase() ? b + a : a + b;
+  let h = `<table class="pun"><tr><th class="c">♀ \\ ♂</th>${gF.map(a => `<th>${a}</th>`).join('')}</tr>`;
+  const cnt = {};
+  gM.forEach(b => { h += `<tr><th>${b}</th>`; gF.forEach(a => { const g = sortG(a, b), dom = g[0] === k; cnt[g] = (cnt[g] || 0) + 1;
+    h += `<td class="${dom ? 'd' : 'r'}"><b>${g}</b><span>${dom ? P.d : P.r}</span></td>`; }); h += '</tr>'; });
+  $('punTable').innerHTML = h + '</table>';
+  const order = gts(k).filter(g => cnt[g]);
+  const nd = order.filter(g => g[0] === k).reduce((s, g) => s + cnt[g], 0), nr = 4 - nd;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const ratio = arr => { const g = arr.reduce((a, b) => gcd(a, b)); return arr.map(x => x / g).join(' : '); };
+  let s = `<p><b>자손의 유전자형 비</b><br>${order.join(' : ')} = ${ratio(order.map(g => cnt[g]))}</p>`;
+  s += `<p><b>자손의 표현형 비</b><br>${nd && nr ? `${P.d} : ${P.r} = ${ratio([nd, nr])}` : nd ? `모두 ${P.d}` : `모두 ${P.r}`}</p>`;
+  if (pf === k + k.toLowerCase() && pm === pf) s += `<div class="keybox">이형 접합끼리 교배하면 우성 : 열성 = <b>3 : 1</b>. 부모에게 나타나지 않은 열성 형질이 자손의 1/4에서 나타난다.</div>`;
+  if ((pf.endsWith(k.toLowerCase() + k.toLowerCase()) || pm === k.toLowerCase().repeat(2)) && (pf === k + k.toLowerCase() || pm === k + k.toLowerCase())) s += `<div class="keybox">이형 접합 × 열성 동형 접합 = <b>검정 교배</b>. 우성 : 열성 = 1 : 1</div>`;
+  $('punSum').innerHTML = s;
+}
+document.querySelector('#p-dom').addEventListener('click', e => {
+  const b = e.target.closest('[data-pt],[data-w]'); if (!b) return;
+  if (b.dataset.pt){ pt = b.dataset.pt; const h = pt + pt.toLowerCase(); pf = pm = h; }
+  else if (b.dataset.w === 'f') pf = b.dataset.g; else pm = b.dataset.g;
+  drawPun();
+});
+drawPun();
+// 검정 교배
+let tcHidden = pick(['RR', 'Rr']), tcKids = [];
+function drawTC(){
+  let g = T(60, 30, '둥근 ?', {s:13}) + `<circle cx="60" cy="70" r="22" fill="#E6C15A" stroke="#8a6a1f" stroke-width="2"/>` + T(60, 76, '?', {s:18});
+  g += T(120, 76, '×', {s:22}) + `<path d="M 160 70 q 6 -22 22 -20 q 18 2 22 20 q -4 22 -22 22 q -16 0 -22 -22 z" fill="#C9B25A" stroke="#8a6a1f" stroke-width="2"/>` + T(182, 30, '주름진 (rr)', {s:13});
+  tcKids.forEach((k, i) => { const x = 260 + i * 55, y = 70;
+    g += k === 'R' ? `<circle cx="${x}" cy="${y}" r="20" fill="#E6C15A" stroke="#8a6a1f" stroke-width="2"/>` : `<path d="M ${x - 20} ${y} q 6 -20 20 -18 q 16 2 20 18 q -4 20 -20 20 q -14 0 -20 -20 z" fill="#C9B25A" stroke="#8a6a1f" stroke-width="2"/>`;
+    g += T(x, y + 42, k === 'R' ? '둥근' : '주름', {s:11.5, f:'#4D524D'}); });
+  if (!tcKids.length) g += T(460, 76, '← 교배 단추를 눌러 자손을 얻어 보세요', {s:13, f:'#5F645E'});
+  $('tcSvg').innerHTML = g;
+}
+$('tcCross').onclick = () => { tcKids = Array.from({length:8}, () => tcHidden === 'RR' ? 'R' : pick(['R', 'r'])); drawTC(); $('tcFb').textContent = ''; };
+$('tcNew').onclick = () => { tcHidden = pick(['RR', 'Rr']); tcKids = []; drawTC(); $('tcFb').textContent = ''; };
+document.querySelectorAll('[data-tc]').forEach(b => b.onclick = () => {
+  if (!tcKids.length){ $('tcFb').className = 'fb no'; $('tcFb').textContent = '먼저 교배를 해서 자손을 관찰해 보세요.'; return; }
+  const ok = b.dataset.tc === tcHidden, nr = tcKids.filter(k => k === 'r').length;
+  $('tcFb').className = 'fb ' + (ok ? 'ok' : 'no');
+  $('tcFb').innerHTML = (ok ? `정답! 이 완두는 ${tcHidden}입니다.` : `아니에요. 이 완두는 ${tcHidden}입니다.`) + `<span class="why">${nr ? '주름진 자손(rr)이 나왔다는 것은 이 완두가 r을 가지고 있다는 뜻이므로 Rr이다.' : '자손 8개가 모두 둥근 완두이면 RR일 가능성이 높다. (Rr이어도 우연히 모두 둥글 수 있으니, 자손이 많을수록 판단이 정확해진다.)'}</span>`;
+});
+drawTC();
+const Q_DOM = [
+  {q:'유전자형이 Aa인 부모 사이에서 열성 형질의 자녀가 태어날 확률은?', o:['0', '1/4', '1/2', '3/4'], a:1, e:'Aa × Aa → AA : Aa : aa = 1 : 2 : 1, 열성(aa)은 1/4'},
+  {q:'둥근 완두(R_)를 주름진 완두(rr)와 교배했더니 둥근 : 주름진 = 1 : 1이었다. 둥근 완두의 유전자형은?', o:['RR', 'Rr', 'rr', '알 수 없다'], a:1, e:'검정 교배에서 1 : 1이 나오면 이형 접합(Rr)이다.'},
+  {q:'미맹이 아닌 부모 사이에서 미맹인 자녀가 태어났다. 옳은 것은?', o:['미맹은 우성이다', '미맹은 열성이고 부모는 모두 이형 접합이다', '부모 중 한 명은 미맹이다', '자녀는 이형 접합이다'], a:1, e:'표현형이 같은 부모에게서 다른 표현형의 자녀 → 자녀의 형질(미맹)이 열성, 부모는 Tt'},
+  {q:'분리의 원리에 대한 설명으로 옳은 것은?', o:['대립유전자는 생식세포에 함께 들어간다', '한 쌍의 대립유전자는 분리되어 서로 다른 생식세포로 들어간다', '열성 유전자는 생식세포에 들어가지 않는다', '우성 유전자만 자손에게 전달된다'], a:1},
+];
+renderQuiz(document.querySelector('[data-quiz="dom"]'), Q_DOM, (r, n) => markDone('dom', r, n));
+
+/* =====================================================================
+   3. 가계도
+   ===================================================================== */
+const CW = 80, RH = 105, SZ = 34;
+function drawPed(svg, ped){
+  const by = {}; ped.p.forEach(p => by[p[0]] = p);
+  const P = id => [50 + by[id][4] * CW, 40 + by[id][3] * RH];
+  let maxC = 0, maxG = 0; ped.p.forEach(p => { maxC = Math.max(maxC, p[4]); maxG = Math.max(maxG, p[3]); });
+  svg.setAttribute('viewBox', `0 0 ${Math.max(400, 100 + maxC * CW)} ${80 + maxG * RH + 20}`);
+  let L = '', N = '';
+  ped.c.forEach(([a, b, kids]) => {
+    const [ax, ay] = P(a), [bx] = P(b);
+    L += `<line x1="${Math.min(ax, bx) + SZ / 2}" y1="${ay}" x2="${Math.max(ax, bx) - SZ / 2}" y2="${ay}" stroke="#4D524D" stroke-width="2"/>`;
+    if (!kids.length) return;
+    const mx = (ax + bx) / 2, sy = ay + RH * .5, kx = kids.map(k => P(k)[0]);
+    L += `<line x1="${mx}" y1="${ay}" x2="${mx}" y2="${sy}" stroke="#4D524D" stroke-width="2"/><line x1="${Math.min(mx, ...kx)}" y1="${sy}" x2="${Math.max(mx, ...kx)}" y2="${sy}" stroke="#4D524D" stroke-width="2"/>`;
+    kids.forEach(k => { const [x, y] = P(k); L += `<line x1="${x}" y1="${sy}" x2="${x}" y2="${y - SZ / 2}" stroke="#4D524D" stroke-width="2"/>`; });
+  });
+  ped.p.forEach(([id, sex, aff]) => {
+    const [x, y] = P(id), f = aff ? 'var(--aff)' : 'var(--nor)', s = aff ? 'var(--aff-d)' : 'var(--nor-d)';
+    N += sex === 'M' ? `<rect x="${x - SZ / 2}" y="${y - SZ / 2}" width="${SZ}" height="${SZ}" rx="4" fill="${f}" stroke="${s}" stroke-width="2"/>` : `<circle cx="${x}" cy="${y}" r="${SZ / 2}" fill="${f}" stroke="${s}" stroke-width="2"/>`;
+    N += T(x, y + SZ / 2 + 16, id, {s:13, f:'#4D524D'});
+  });
+  svg.innerHTML = L + N;
+}
+function legend(){
+  const sq = (f, s) => `<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="2" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
+  const ci = (f, s) => `<svg width="18" height="18"><circle cx="9" cy="9" r="7" fill="${f}" stroke="${s}" stroke-width="2"/></svg>`;
+  return `<span class="lg">${sq('#D6E6F5', '#3F6E9E')}정상 남자</span><span class="lg">${ci('#D6E6F5', '#3F6E9E')}정상 여자</span><span class="lg">${sq('#E58FA2', '#A8394F')}형질 남자</span><span class="lg">${ci('#E58FA2', '#A8394F')}형질 여자</span>`;
+}
+// 기호 그림
+(() => { let g = ''; const sq = (x, y, a) => `<rect x="${x - 15}" y="${y - 15}" width="30" height="30" rx="4" fill="${a ? '#E58FA2' : '#D6E6F5'}" stroke="${a ? '#A8394F' : '#3F6E9E'}" stroke-width="2"/>`,
+  ci = (x, y, a) => `<circle cx="${x}" cy="${y}" r="15" fill="${a ? '#E58FA2' : '#D6E6F5'}" stroke="${a ? '#A8394F' : '#3F6E9E'}" stroke-width="2"/>`;
+  g += sq(30, 40) + T(30, 76, '남자', {s:12}) + ci(80, 40) + T(80, 76, '여자', {s:12}) + sq(135, 40, 1) + ci(175, 40, 1) + T(155, 76, '형질 발현', {s:12});
+  g += sq(235, 40) + `<line x1="250" y1="40" x2="290" y2="40" stroke="#4D524D" stroke-width="2"/>` + ci(305, 40) + T(270, 76, '부부(결혼)', {s:12});
+  g += sq(350, 40) + `<line x1="365" y1="40" x2="400" y2="40" stroke="#4D524D" stroke-width="2"/>` + ci(415, 40) + `<path d="M 383 40 V 100 M 360 100 H 405 M 360 100 V 118 M 405 100 V 118" stroke="#4D524D" stroke-width="2" fill="none"/>` + sq(360, 132) + ci(405, 132) + T(383, 165, '자녀', {s:12});
+  g += T(150, 130, '위에서 아래로 세대가 내려가고,', {s:12, f:'#4D524D', w:600}) + T(150, 148, '형제자매는 왼쪽부터 태어난 순서대로', {s:12, f:'#4D524D', w:600});
+  $('symSvg').innerHTML = g; })();
+// 가계도: [id, 성별, 형질, 세대, 열]
+const PED = [
+  {name:'가계도 1', p:[['1','M',0,0,0],['2','F',0,0,1],['3','F',1,1,0],['4','M',0,1,1]], c:[['1','2',['3','4']]],
+   qs:[
+    {q:'이 형질은 우성일까, 열성일까?', o:['우성', '열성'], a:1, e:'정상인 부모 1, 2에게서 형질이 나타난 딸 3이 태어났다 → 형질은 열성이다.'},
+    {q:'이 형질의 유전자는 어디에 있을까?', o:['상염색체', 'X 염색체', '이 가계도로는 알 수 없다'], a:0, e:'X 열성이라면 형질이 나타난 딸(X<sup>a</sup>X<sup>a</sup>)의 아버지도 X<sup>a</sup>Y로 형질이 나타나야 한다. 그런데 아버지 1은 정상 → 상염색체 열성이다.'}]},
+  {name:'가계도 2', p:[['1','M',1,0,0],['2','F',1,0,1],['3','F',0,1,0],['4','M',1,1,1],['5','F',1,1,2]], c:[['1','2',['3','4','5']]],
+   qs:[
+    {q:'이 형질은 우성일까, 열성일까?', o:['우성', '열성'], a:0, e:'형질이 나타난 부모 1, 2에게서 정상인 딸 3이 태어났다 → 형질은 우성이다.'},
+    {q:'이 형질의 유전자는 어디에 있을까?', o:['상염색체', 'X 염색체', '이 가계도로는 알 수 없다'], a:0, e:'X 우성이라면 형질이 나타난 아버지(X<sup>A</sup>Y)의 딸은 모두 형질이 나타나야 한다. 그런데 딸 3은 정상 → 상염색체 우성이다.'}]},
+  {name:'가계도 3', p:[['1','M',0,0,0],['2','F',0,0,1],['3','M',1,1,0],['4','F',0,1,1],['5','M',0,1,2]], c:[['1','2',['3','4','5']]],
+   qs:[
+    {q:'이 형질은 우성일까, 열성일까?', o:['우성', '열성'], a:1, e:'정상인 부모에게서 형질이 나타난 아들 3이 태어났다 → 열성'},
+    {q:'이 형질의 유전자는 어디에 있을까?', o:['상염색체', 'X 염색체', '이 가계도로는 알 수 없다'], a:2, e:'상염색체 열성(부모 모두 Aa)으로도, X 열성(어머니가 보인자 X<sup>A</sup>X<sup>a</sup>)으로도 설명할 수 있다. 이처럼 가계도만으로 확정할 수 없는 경우도 있다.'}]},
+  {name:'가계도 4', p:[['1','M',1,0,0],['2','F',0,0,1],['3','F',1,1,0],['4','M',0,1,1],['5','F',1,1,2],['6','M',0,1,3]], c:[['1','2',['3','4','5','6']]],
+   qs:[
+    {q:'이 가계도에서 X 염색체 열성 유전을 배제할 수 있는 근거는?', o:['형질이 나타난 딸 3의 아버지 1도 형질이 나타났다', '정상인 아들 4가 있다', '형질이 나타난 딸 3의 어머니 2가 정상이다', '배제할 수 없다'], a:3,
+     e:'X 열성이라면 1은 X<sup>a</sup>Y, 2는 보인자 X<sup>A</sup>X<sup>a</sup>로 모든 자녀를 설명할 수 있다. 상염색체 우성·열성, X 우성으로도 설명할 수 있어 이 가계도만으로는 유전 방식을 확정할 수 없다.'},
+    {q:'이 형질이 X 염색체 우성이라고 할 때, 1의 딸은?', o:['모두 형질이 나타난다', '모두 정상이다', '절반만 형질이 나타난다'], a:0, e:'아버지(X<sup>A</sup>Y)의 X<sup>A</sup>는 딸에게 반드시 전달되므로 딸은 모두 형질이 나타난다. 실제로 딸 3, 5 모두 형질이 나타났다.'}]},
+];
+let pedI = 0;
+function showPed(){
+  $('pedList').innerHTML = PED.map((p, i) => `<button class="btn sm${i === pedI ? ' on' : ''}" data-pi="${i}">${p.name}</button>`).join('');
+  $('pedLegend').innerHTML = legend();
+  const P = PED[pedI];
+  drawPed($('pedSvg'), {p:P.p, c:P.c});
+  const box = $('pedQs'); box.innerHTML = '<div class="qs"></div>'; renderQuiz(box, P.qs);
+}
+$('pedList').addEventListener('click', e => { const b = e.target.closest('[data-pi]'); if (b){ pedI = +b.dataset.pi; showPed(); } });
+SHOW.ped = showPed;
+const Q_PED = [
+  {q:'가계도에서 ○ 기호가 나타내는 것은?', o:['남자', '여자', '부부', '쌍둥이'], a:1},
+  {q:'형질이 나타난 부모 사이에서 정상인 자녀가 태어났다면?', o:['형질은 열성이다', '형질은 우성이다', '유전자는 X 염색체에 있다', '알 수 없다'], a:1, e:'부모와 다른 표현형의 자녀 → 부모의 표현형(형질)이 우성'},
+  {q:'형질이 나타난 딸의 아버지가 정상이다. 이 형질에 대해 확실히 말할 수 있는 것은?', o:['X 염색체 열성이 아니다', 'X 염색체 우성이다', '상염색체 우성이다', '열성이다'], a:0, e:'X 열성이면 딸(X<sup>a</sup>X<sup>a</sup>)은 아버지에게서 X<sup>a</sup>를 받으므로 아버지도 형질이 나타나야 한다.'},
+  {q:'사람의 유전을 가계도로 연구하는 까닭으로 옳지 않은 것은?', o:['자유로운 교배 실험이 불가능하다', '한 세대가 길다', '자손 수가 적다', '사람은 유전 형질이 없다'], a:3},
+];
+renderQuiz(document.querySelector('[data-quiz="ped"]'), Q_PED, (r, n) => markDone('ped', r, n));
+
+/* =====================================================================
+   4. 상염색체·성염색체 유전
+   ===================================================================== */
+let sf = 'A', sm = 'Aa';   // 아버지: 가진 대립유전자 (상염색체에선 2개 필요 → AA/Aa/aa 중 X와 맞추어 하나 + ?)
+const SF = [['A', '정상 (A 하나)'], ['a', '형질 (a 하나)']], SM = [['AA', '정상 (AA)'], ['Aa', '보인자 (Aa)'], ['aa', '형질 (aa)']];
+function frac(n, d){ if (!n) return '0'; if (n === d) return '모두'; const g = (a, b) => b ? g(b, a % b) : a; const k = g(n, d); return `${n / k}/${d / k}`; }
+function drawSex(){
+  $('sxF').innerHTML = SF.map(([k, t]) => `<button class="btn sm${k === sf ? ' on' : ''}" data-sf="${k}">${t}</button>`).join('');
+  $('sxM').innerHTML = SM.map(([k, t]) => `<button class="btn sm${k === sm ? ' on' : ''}" data-sm="${k}">${t}</button>`).join('');
+  // 상염색체: 아버지는 X 경우와 표현형이 같도록 A → Aa? 정상 남자는 AA 또는 Aa 가능 → 여기선 '정상'=Aa, '형질'=aa 로 둔다 (같은 대립유전자 a를 가진 상황)
+  const fa = sf === 'A' ? 'Aa' : 'aa';
+  const ga = fa.split(''), gm = sm.split('');
+  let affA = 0; ga.forEach(a => gm.forEach(b => { if (a === 'a' && b === 'a') affA++; }));
+  $('sxA').innerHTML = `<p style="margin:0 0 4px">아버지 <b>${fa}</b> × 어머니 <b>${sm}</b></p>
+    <table class="cmp"><tr><th></th><th>형질이 나타날 확률</th></tr><tr><td>아들</td><td><b>${frac(affA, 4)}</b></td></tr><tr><td>딸</td><td><b>${frac(affA, 4)}</b></td></tr></table>
+    <p style="font-size:13px;color:var(--ink-3);margin:4px 0 0">(정상 아버지는 a를 가진 Aa로 가정)</p>`;
+  // X: 아버지 X^f Y, 어머니 X X
+  let son = 0, dau = 0; gm.forEach(b => { if (b === 'a') son++; if (b === 'a' && sf === 'a') dau++; });
+  $('sxX').innerHTML = `<p style="margin:0 0 4px">아버지 <b>${xs(sf)}Y</b> × 어머니 <b>${xs(gm[0])}${xs(gm[1])}</b></p>
+    <table class="cmp"><tr><th></th><th>형질이 나타날 확률</th></tr><tr><td>아들</td><td><b>${frac(son, 2)}</b> <span style="font-size:12px;color:var(--ink-3)">(어머니의 X 하나를 받음)</span></td></tr><tr><td>딸</td><td><b>${frac(dau, 2)}</b> <span style="font-size:12px;color:var(--ink-3)">(아버지의 ${xs(sf)} + 어머니의 X)</span></td></tr></table>`;
+  let c = '';
+  if (son !== dau) c = `X 염색체에 있으면 <b>아들과 딸에서 형질이 나타나는 비율이 다르다</b>. 아들은 어머니에게서만 X를 받기 때문이다.`;
+  else c = `이 조합에서는 아들과 딸의 비율이 같다. 다른 조합(예: 정상 아버지 × 보인자 어머니)도 눌러 비교해 보세요.`;
+  if (sf === 'A' && sm === 'Aa') c += ` 정상 아버지 × 보인자 어머니 → 딸은 모두 정상(절반은 보인자), 아들의 1/2에서 형질이 나타난다. 적록 색맹이 <b>남자에게 더 많은</b> 까닭이다.`;
+  if (sm === 'aa') c += ` 어머니가 형질이 나타나면(${xs('a')}${xs('a')}) <b>아들은 모두</b> 형질이 나타난다.`;
+  $('sxConcl').innerHTML = c;
+}
+document.querySelector('#p-sex').addEventListener('click', e => { const b = e.target.closest('[data-sf],[data-sm]'); if (!b) return;
+  if (b.dataset.sf) sf = b.dataset.sf; else sm = b.dataset.sm; drawSex(); });
+drawSex();
+const Q_SEX = [
+  {q:'아들의 X 염색체는 누구에게서 온 것일까?', o:['아버지', '어머니', '아버지 또는 어머니', '알 수 없다'], a:1, e:'아버지는 아들에게 Y 염색체를 준다.'},
+  {q:'적록 색맹인 아버지(X<sup>a</sup>Y)와 정상인 어머니(X<sup>A</sup>X<sup>A</sup>) 사이의 딸은?', o:['모두 적록 색맹', '모두 정상이며 보인자', '절반이 적록 색맹', '모두 정상이며 보인자가 아님'], a:1, e:'딸은 아버지에게서 X<sup>a</sup>, 어머니에게서 X<sup>A</sup>를 받아 X<sup>A</sup>X<sup>a</sup>(정상, 보인자)이다.'},
+  {q:'X 염색체 열성 형질이 여자보다 남자에게 더 많이 나타나는 까닭은?', o:['남자는 X 염색체가 하나뿐이라 a 하나만 있어도 나타나서', '남자에게만 유전자가 있어서', 'Y 염색체에 a가 있어서', '남자는 보인자가 될 수 있어서'], a:0},
+  {q:'다음 중 상염색체 유전 형질은?', o:['적록 색맹', '혈우병', 'ABO식 혈액형', '모두 성염색체 유전'], a:2, e:'ABO식 혈액형 유전자는 9번 상염색체에 있다.'},
+];
+renderQuiz(document.querySelector('[data-quiz="sex"]'), Q_SEX, (r, n) => markDone('sex', r, n));
+
+/* =====================================================================
+   5. 유전 실험실
+   ===================================================================== */
+$('labs').addEventListener('click', e => { const b = e.target.closest('[data-lab]'); if (!b) return;
+  document.querySelectorAll('#labs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.lab').forEach(x => x.classList.toggle('on', x.id === 'lab-' + b.dataset.lab)); });
+
+/* ---- 멘델 ---- */
+const MD = {
+  shape:{name:'완두 모양', k:'R', d:'둥근', r:'주름진', dc:'#E6C15A', rc:'#C9B25A', draw:(x, y, d, c) => d ? `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#8a6a1f" stroke-width="2"/>` : `<path d="M ${x - 17} ${y} q 5 -17 17 -15 q 14 2 17 15 q -3 17 -17 17 q -12 0 -17 -17 z" fill="${c}" stroke="#8a6a1f" stroke-width="2"/>`},
+  color:{name:'완두 색', k:'Y', d:'노란색', r:'초록색', dc:'#F2D23C', rc:'#7FB34A', draw:(x, y, d, c) => `<circle cx="${x}" cy="${y}" r="17" fill="${c}" stroke="#5c5c2a" stroke-width="2"/>`},
+  flower:{name:'꽃 색', k:'P', d:'보라색', r:'흰색', dc:'#8C5BC0', rc:'#F4F2F7', draw:(x, y, d, c) => [0, 72, 144, 216, 288].map(a => `<circle cx="${x + 10 * Math.cos(a * Math.PI / 180)}" cy="${y + 10 * Math.sin(a * Math.PI / 180)}" r="8" fill="${c}" stroke="#6b5a7a" stroke-width="1.2"/>`).join('') + `<circle cx="${x}" cy="${y}" r="5" fill="#F2D23C"/>`},
+};
+let md = 'shape', mdStage = 0, mdD = 0, mdR = 0;
+function mdDraw(){
+  const M = MD[md], k = M.k, r = k.toLowerCase();
+  $('mdTrait').innerHTML = Object.keys(MD).map(x => `<button class="btn sm${x === md ? ' on' : ''}" data-md="${x}">${MD[x].name}</button>`).join('');
+  let g = T(60, 25, '어버이 (P)', {s:13, a:'start'});
+  g += M.draw(90, 60, 1, M.dc) + T(90, 98, `${M.d} (${k}${k})`, {s:12}) + T(160, 66, '×', {s:22}) + M.draw(230, 60, 0, M.rc) + T(230, 98, `${M.r} (${r}${r})`, {s:12});
+  if (mdStage >= 1){
+    g += `<path d="M 160 105 v 25" stroke="#4D524D" stroke-width="2" marker-end=""/>` + T(60, 150, '잡종 1대 (F₁)', {s:13, a:'start'});
+    for (let i = 0; i < 6; i++) g += M.draw(90 + i * 42, 185, 1, M.dc);
+    g += T(205, 225, `모두 ${M.d} (${k}${r})`, {s:12.5});
+  }
+  if (mdStage >= 2){
+    const tot = mdD + mdR;
+    g += T(420, 25, `잡종 2대 (F₂) ${tot}개`, {s:13, a:'start'});
+    const show = Math.min(tot, 60), nd = Math.round(show * mdD / tot);
+    const arr = shuffle(Array.from({length:show}, (_, i) => i < nd));
+    arr.forEach((d, i) => { const x = 440 + (i % 10) * 27, y = 55 + Math.floor(i / 10) * 30; g += `<g transform="translate(${x},${y}) scale(.6) translate(${-x},${-y})">${M.draw(x, y, d, d ? M.dc : M.rc)}</g>`; });
+    if (tot > 60) g += T(570, 245, `(${tot}개 중 60개만 표시)`, {s:11, f:'#5F645E', w:600});
+  }
+  $('mdSvg').innerHTML = g;
+  if (mdStage >= 2){
+    const tot = mdD + mdR;
+    $('mdTally').innerHTML = `<div class="tc"><div class="l">${M.d} (우성)</div><div class="n">${mdD}</div></div><div class="tc"><div class="l">${M.r} (열성)</div><div class="n">${mdR}</div></div>
+      <div class="tc" style="flex:1;min-width:200px"><div class="l">${M.d} : ${M.r}</div><div class="n">${(mdD / Math.max(1, mdR)).toFixed(2)} : 1</div>
+      <div class="bar"><i style="width:${mdD / tot * 100}%;background:${M.dc}"></i><i style="width:${mdR / tot * 100}%;background:${M.rc}"></i></div></div>`;
+    $('mdNote').className = 'fb ok';
+    $('mdNote').innerHTML = `F₂에서 ${M.d} : ${M.r}는 약 <b>3 : 1</b>이다. 개수가 많아질수록 3 : 1에 더 가까워진다.<span class="why">F₁(${k}${r})이 만드는 생식세포는 ${k} : ${r} = 1 : 1(분리의 원리) → F₂는 ${k}${k} : ${k}${r} : ${r}${r} = 1 : 2 : 1 → 우성 : 열성 = 3 : 1. F₁에서 사라졌던 열성 형질이 F₂에서 다시 나타난다.</span>`;
+  } else if (mdStage === 1){
+    $('mdTally').innerHTML = ''; $('mdNote').className = 'fb ok';
+    $('mdNote').innerHTML = `F₁은 모두 <b>${M.d}</b>이다. 이형 접합(${k}${r})에서 나타나는 ${M.d}이 <b>우성</b>, 나타나지 않는 ${M.r}이 <b>열성</b>이다(우열의 원리).`;
+  } else { $('mdTally').innerHTML = ''; $('mdNote').textContent = ''; }
+  $('mdF2').disabled = mdStage < 1; $('mdF2b').disabled = mdStage < 2;
+}
+function mdAdd(n){ for (let i = 0; i < n; i++){ const a = Math.random() < .5, b = Math.random() < .5; if (a || b) mdD++; else mdR++; } }
+$('mdTrait').addEventListener('click', e => { const b = e.target.closest('[data-md]'); if (b){ md = b.dataset.md; mdStage = 0; mdD = mdR = 0; mdDraw(); } });
+$('mdP').onclick = () => { mdStage = Math.max(mdStage, 1); mdDraw(); };
+$('mdF2').onclick = () => { mdStage = 2; mdAdd(100); mdDraw(); };
+$('mdF2b').onclick = () => { mdAdd(1000); mdDraw(); };
+$('mdReset').onclick = () => { mdStage = 0; mdD = mdR = 0; mdDraw(); };
+mdDraw();
+renderQuiz(document.querySelector('[data-quiz="mendel"]'), [
+  {q:'순종 둥근 완두와 순종 주름진 완두를 교배한 F₁이 모두 둥근 완두였다. 이 결과로 알 수 있는 것은?', o:['둥근 모양이 우성이다', '주름진 모양이 우성이다', '두 형질은 우열이 없다', '주름진 유전자는 사라졌다'], a:0, e:'이형 접합(Rr)에서 나타나는 형질이 우성이다. 주름진 유전자(r)는 사라지지 않고 F₂에서 다시 나타난다.'},
+  {q:'F₂에서 둥근 : 주름진 = 3 : 1로 나타난 까닭은?', o:['F₁이 R과 r을 1:1로 가진 생식세포를 만들기 때문', 'F₁이 R만 가진 생식세포를 만들기 때문', '환경의 영향 때문', '돌연변이 때문'], a:0, e:'분리의 원리: Rr에서 R과 r이 분리되어 생식세포로 들어간다.'},
+  {q:'F₂의 둥근 완두 중 이형 접합(Rr)인 것의 비율은?', o:['1/4', '1/3', '1/2', '2/3'], a:3, e:'둥근 완두는 RR : Rr = 1 : 2이므로 Rr은 2/3이다.'},
+]);
+
+/* ---- 모건 ---- */
+let mg = 'a', mgStage = 0, mgCounts = null;
+const fly = (x, y, red, male, s = 1) => `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="8" rx="${male ? 9 : 11}" ry="${male ? 14 : 17}" fill="#B38B5A" stroke="#6b4d2a" stroke-width="1.2"/>
+  ${male ? '<ellipse cx="0" cy="17" rx="7" ry="5" fill="#3a2a18"/>' : '<path d="M -9 14 h 18 M -10 19 h 20" stroke="#6b4d2a" stroke-width="2"/>'}
+  <ellipse cx="-14" cy="2" rx="11" ry="6" fill="#E8EEF4" opacity=".85" stroke="#9aa5b5"/><ellipse cx="14" cy="2" rx="11" ry="6" fill="#E8EEF4" opacity=".85" stroke="#9aa5b5"/>
+  <circle cx="0" cy="-10" r="7" fill="#B38B5A" stroke="#6b4d2a"/><circle cx="-5" cy="-12" r="4" fill="${red ? '#D2312B' : '#FFFFFF'}" stroke="#6b4d2a"/><circle cx="5" cy="-12" r="4" fill="${red ? '#D2312B' : '#FFFFFF'}" stroke="#6b4d2a"/></g>`;
+function mgCross(fX, mX1, mX2, n){   // 아버지 X 하나, 어머니 X 두 개, n마리 → 개수
+  const c = {fr:0, fw:0, mr:0, mw:0};
+  for (let i = 0; i < n; i++){ const mx = Math.random() < .5 ? mX1 : mX2; if (Math.random() < .5){ const red = mx === 'R' || fX === 'R'; red ? c.fr++ : c.fw++; } else { mx === 'R' ? c.mr++ : c.mw++; } }
+  return c;
+}
+function mgDraw(){
+  const geno = $('mgGeno').checked, P = mg === 'a' ? {f:['R', 'R'], m:'r'} : {f:['r', 'r'], m:'R'};
+  let g = T(20, 25, '어버이 (P)', {s:13, a:'start'}) + fly(90, 60, P.f[0] === 'R', false) + T(90, 105, (P.f[0] === 'R' ? '붉은 눈 ♀' : '흰 눈 ♀') + (geno ? ' ' + P.f.map(x => 'X' + (x === 'R' ? 'ᴿ' : 'ʳ')).join('') : ''), {s:12});
+  g += T(150, 66, '×', {s:22}) + fly(210, 60, P.m === 'R', true) + T(210, 105, (P.m === 'R' ? '붉은 눈 ♂' : '흰 눈 ♂') + (geno ? ' X' + (P.m === 'R' ? 'ᴿ' : 'ʳ') + 'Y' : ''), {s:12});
+  const row = (y, title, c, gs) => {
+    let s = T(20, y - 30, title, {s:13, a:'start'});
+    const items = [['fr', true, false, '붉은 눈 ♀'], ['fw', false, false, '흰 눈 ♀'], ['mr', true, true, '붉은 눈 ♂'], ['mw', false, true, '흰 눈 ♂']];
+    items.forEach(([k, red, male, t], i) => { const x = 80 + i * 150; s += `<g opacity="${c[k] ? 1 : .2}">${fly(x, y, red, male, .85)}</g>` + T(x + 45, y, `${c[k]}`, {s:20, a:'start'}) + T(x + 45, y + 18, t + (geno && gs[k] ? ' ' + gs[k] : ''), {s:11, a:'start', f:'#4D524D'}); });
+    return s;
+  };
+  if (mgStage >= 1){
+    const gs = mg === 'a' ? {fr:'XᴿXʳ', mr:'XᴿY'} : {fr:'XᴿXʳ', mw:'XʳY'};
+    g += row(165, '잡종 1대 (F₁)', mgCounts.f1, gs);
+  }
+  if (mgStage >= 2){
+    const gs = mg === 'a' ? {fr:'XᴿXᴿ, XᴿXʳ', mr:'XᴿY', mw:'XʳY'} : {fr:'XᴿXʳ', fw:'XʳXʳ', mr:'XᴿY', mw:'XʳY'};
+    g += row(250, '잡종 2대 (F₂)', mgCounts.f2, gs);
+  }
+  $('mgSvg').setAttribute('viewBox', `0 0 720 ${mgStage >= 2 ? 290 : mgStage >= 1 ? 210 : 120}`);
+  $('mgSvg').innerHTML = g;
+  let t = '';
+  if (mgStage >= 1){
+    const f1 = mgCounts.f1;
+    t += `<div class="tc" style="flex:1"><div class="l">F₁</div>${mg === 'a' ? '암수 모두 <b>붉은 눈</b> → 붉은 눈이 우성' : '암컷은 모두 <b>붉은 눈</b>, 수컷은 모두 <b>흰 눈</b> → 성별에 따라 다르다!'}</div>`;
+  }
+  if (mgStage >= 2){
+    const c = mgCounts.f2;
+    t += `<div class="tc" style="flex:1"><div class="l">F₂</div>${mg === 'a' ? `흰 눈은 <b>수컷에서만</b> 나타났다 (흰 눈 수컷 ${c.mw}마리, 흰 눈 암컷 ${c.fw}마리)` : `암수 모두 붉은 눈 : 흰 눈 ≈ 1 : 1`}</div>`;
+  }
+  $('mgTally').innerHTML = t + (mgStage >= 2 ? `<div class="concl" style="flex-basis:100%"><b>결론</b>: 눈 색 유전자가 <b>X 염색체</b>에 있다고 하면 결과를 모두 설명할 수 있다. 수컷은 X가 하나라 Xʳ 하나만 있어도 흰 눈이 된다. → 유전자가 염색체에 있다는 <b>염색체설</b>을 실험으로 뒷받침했다.</div>` : '');
+  $('mgF2').disabled = mgStage < 1;
+}
+$('mgF1').onclick = () => { const P = mg === 'a' ? {f:['R', 'R'], m:'r'} : {f:['r', 'r'], m:'R'}; mgCounts = {f1:mgCross(P.m, P.f[0], P.f[1], 200)}; mgStage = 1; mgDraw(); };
+$('mgF2').onclick = () => { // F1 암컷 XᴿXʳ, F1 수컷: a → XᴿY, b → XʳY
+  mgCounts.f2 = mgCross(mg === 'a' ? 'R' : 'r', 'R', 'r', 400); mgStage = 2; mgDraw(); };
+document.querySelectorAll('[data-mg]').forEach(b => b.onclick = () => { mg = b.dataset.mg; document.querySelectorAll('[data-mg]').forEach(x => x.classList.toggle('on', x === b)); mgStage = 0; mgDraw(); });
+$('mgGeno').onchange = mgDraw;
+mgDraw();
+renderQuiz(document.querySelector('[data-quiz="morgan"]'), [
+  {q:'붉은 눈 암컷 × 흰 눈 수컷의 F₂에서 흰 눈은 누구에게서 나타났나?', o:['암컷에서만', '수컷에서만', '암수 모두 같은 비율로'], a:1},
+  {q:'이 결과를 가장 잘 설명하는 것은?', o:['눈 색 유전자는 상염색체에 있다', '눈 색 유전자는 X 염색체에 있다', '눈 색 유전자는 Y 염색체에 있다', '흰 눈은 우성이다'], a:1, e:'X 염색체에 있으면 수컷은 Xʳ 하나만으로 흰 눈이 되어 수컷에게 더 많이 나타난다.'},
+  {q:'반대 교배(흰 눈 암컷 × 붉은 눈 수컷)의 F₁ 수컷이 모두 흰 눈인 까닭은?', o:['수컷은 어머니에게서 X 염색체를 받기 때문', '수컷은 아버지에게서 X 염색체를 받기 때문', '흰 눈이 우성이기 때문'], a:0, e:'어머니(XʳXʳ)의 Xʳ를 받은 아들은 모두 XʳY(흰 눈)이다.'},
+]);
+
+/* ---- 그리피스 ---- */
+const GR = [
+  {k:'S', t:'살아 있는 S형 균', dead:true, live:'S형 균'},
+  {k:'R', t:'살아 있는 R형 균', dead:false, live:'R형 균 (면역 세포에 제거됨)'},
+  {k:'hS', t:'열처리로 죽은 S형 균', dead:false, live:'없음'},
+  {k:'hSR', t:'죽은 S형 균 + 살아 있는 R형 균', dead:true, live:'<b>S형 균</b> (R형 균 일부가 S형 균으로 바뀜)'},
+];
+let grSel = 'S'; const grDone = new Set();
+const mouse = (x, y, dead) => `<g transform="translate(${x},${y})"><ellipse cx="0" cy="0" rx="34" ry="20" fill="${dead ? '#B8B2AC' : '#D9D2CB'}" stroke="#6b625a" stroke-width="2"/>
+  <circle cx="30" cy="-10" r="12" fill="${dead ? '#B8B2AC' : '#D9D2CB'}" stroke="#6b625a" stroke-width="2"/><circle cx="26" cy="-22" r="6" fill="#E8B5B5" stroke="#6b625a"/>
+  ${dead ? '<path d="M 31 -14 l 6 6 M 37 -14 l -6 6" stroke="#3a3a3a" stroke-width="2"/>' : '<circle cx="34" cy="-12" r="2.5" fill="#222"/>'}
+  <path d="M -34 2 q -24 6 -30 -10" fill="none" stroke="#6b625a" stroke-width="2"/></g>`;
+const bact = (x, y, s, dead) => `<g transform="translate(${x},${y})">${s ? `<ellipse cx="0" cy="0" rx="13" ry="9" fill="#F5D7A1" opacity=".9" stroke="#C99C52" stroke-width="2"/>` : ''}<ellipse cx="0" cy="0" rx="8" ry="5" fill="${dead ? '#B5B5B5' : s ? '#C2563A' : '#5A86C2'}"/>${dead ? '<path d="M -6 -5 l 12 10" stroke="#555" stroke-width="1.5"/>' : ''}</g>`;
+function grDraw(run){
+  $('grChoices').innerHTML = GR.map(o => `<button class="btn sm${o.k === grSel ? ' on' : ''}" data-gr="${o.k}">${o.t}</button>`).join('');
+  const o = GR.find(x => x.k === grSel);
+  let g = T(110, 25, '주사한 것', {s:13});
+  const b = [];
+  if (o.k === 'S') b.push([0, 1, 0], [1, 1, 0], [2, 1, 0]); if (o.k === 'R') b.push([0, 0, 0], [1, 0, 0], [2, 0, 0]);
+  if (o.k === 'hS') b.push([0, 1, 1], [1, 1, 1], [2, 1, 1]); if (o.k === 'hSR') b.push([0, 1, 1], [1, 0, 0], [2, 1, 1], [3, 0, 0]);
+  b.forEach(([i, s, d]) => g += bact(70 + i * 28, 70, s, d));
+  g += `<rect x="40" y="45" width="150" height="50" rx="10" fill="none" stroke="#B9C3CB" stroke-dasharray="4 3"/>`;
+  g += `<path d="M 205 70 h 70 m -10 -7 l 10 7 l -10 7" stroke="#4D524D" stroke-width="2.5" fill="none"/>` + T(240, 60, '💉 주사', {s:12});
+  if (run){
+    g += mouse(360, 80, o.dead) + T(360, 135, o.dead ? '죽는다' : '산다', {s:15, f:o.dead ? '#A3352B' : '#2F6B3E'});
+    g += `<path d="M 430 80 h 60 m -10 -7 l 10 7 l -10 7" stroke="#4D524D" stroke-width="2" fill="none"/>` + T(460, 70, '혈액 조사', {s:11.5});
+    g += T(600, 50, '죽은 쥐의 혈액에서 발견된 균', {s:12}) + `<foreignObject x="500" y="60" width="210" height="60"><div xmlns="http://www.w3.org/1999/xhtml" style="font-size:13px;text-align:center">${o.dead ? o.live : '(쥐가 살아 있음)'}</div></foreignObject>`;
+  } else g += T(460, 80, '‘주사하기’를 눌러 결과를 확인하세요', {s:13, f:'#5F645E'});
+  $('grSvg').innerHTML = g;
+  if (run){ grDone.add(o.k); $('grRes').innerHTML = `<b>${o.t}</b> → 쥐가 <b>${o.dead ? '죽었다' : '살았다'}</b>.`; }
+  $('grConcl').classList.toggle('hide', !grDone.has('hSR'));
+}
+$('grChoices').addEventListener('click', e => { const b = e.target.closest('[data-gr]'); if (b){ grSel = b.dataset.gr; grDraw(false); $('grRes').textContent = ''; } });
+$('grRun').onclick = () => grDraw(true);
+grDraw(false);
+renderQuiz(document.querySelector('[data-quiz="griffith"]'), [
+  {q:'열처리로 죽은 S형 균만 주사한 쥐가 산 까닭은?', o:['S형 균이 죽어 병을 일으키지 못해서', '쥐가 면역을 가지고 있어서', 'R형 균이 S형 균을 죽여서'], a:0},
+  {q:'죽은 S형 균 + 살아 있는 R형 균을 주사한 쥐의 혈액에서 살아 있는 S형 균이 발견되었다. 이 현상을 무엇이라 하나?', o:['돌연변이', '형질 전환', '감수 분열', '자연 선택'], a:1, e:'다른 세포에서 온 유전 물질이 들어가 형질이 바뀌는 현상을 형질 전환이라고 한다.'},
+  {q:'그리피스 실험으로 알 수 없었던 것은?', o:['R형 균이 S형 균으로 바뀔 수 있다', '죽은 S형 균에 형질을 바꾸는 물질이 있다', '형질 전환을 일으킨 물질이 DNA이다'], a:2, e:'형질 전환 물질이 DNA라는 것은 에이버리의 실험으로 밝혀졌다.'},
+]);
+
+/* ---- 에이버리 ---- */
+const AV = [
+  {k:'none', t:'처리 안 함', sub:'없음', S:true},
+  {k:'pro', t:'단백질 분해 효소', sub:'단백질', S:true},
+  {k:'rna', t:'RNA 분해 효소', sub:'RNA', S:true},
+  {k:'dna', t:'DNA 분해 효소', sub:'DNA', S:false},
+];
+let avSel = 'none'; const avDone = new Set();
+function avDraw(run){
+  $('avChoices').innerHTML = AV.map(o => `<button class="btn sm${o.k === avSel ? ' on' : ''}" data-av="${o.k}">${o.t}</button>`).join('');
+  const o = AV.find(x => x.k === avSel);
+  let g = `<path d="M 40 40 h 60 l -8 110 h -44 z" fill="#F5E7C8" stroke="#8a7a5a" stroke-width="2"/>` + T(70, 175, 'S형 균 추출물', {s:12});
+  ['단백질', 'RNA', 'DNA'].forEach((m, i) => { const gone = o.sub === m; g += `<text x="70" y="${85 + i * 22}" text-anchor="middle" font-size="12" font-weight="800" fill="${gone ? '#A3352B' : '#1E2321'}"${gone ? ' text-decoration="line-through"' : ''}>${m}</text>`; });
+  g += T(170, 95, '+ ' + o.t, {s:12.5}) + T(170, 120, '+ 살아 있는 R형 균', {s:12.5});
+  g += `<path d="M 250 100 h 60 m -10 -7 l 10 7 l -10 7" stroke="#4D524D" stroke-width="2.5" fill="none"/>`;
+  g += `<ellipse cx="420" cy="105" rx="90" ry="60" fill="#FBF6EA" stroke="#B9A888" stroke-width="3"/>` + T(420, 185, '배양 접시', {s:12});
+  if (run){
+    for (let i = 0; i < 12; i++){ const a = i * 0.52, r = 25 + (i % 3) * 14, x = 420 + r * Math.cos(a), y = 105 + r * .6 * Math.sin(a);
+      const s = o.S && i % 4 === 0; g += `<circle cx="${x}" cy="${y}" r="${s ? 9 : 7}" fill="${s ? '#E9B562' : '#C9D4E3'}" stroke="${s ? '#B07B2A' : '#8FA0B8'}" stroke-width="1.5"/>`; }
+    g += T(610, 90, o.S ? 'R형 균 + S형 균 군체' : 'R형 균 군체만', {s:13, f:o.S ? '#86610F' : '#24589A'});
+    g += `<circle cx="560" cy="120" r="7" fill="#C9D4E3" stroke="#8FA0B8"/>` + T(600, 125, 'R형 (거침)', {s:11, a:'start', f:'#4D524D', w:600});
+    g += `<circle cx="560" cy="145" r="8" fill="#E9B562" stroke="#B07B2A"/>` + T(600, 150, 'S형 (매끈)', {s:11, a:'start', f:'#4D524D', w:600});
+  } else g += T(420, 110, '배양 전', {s:13, f:'#5F645E'});
+  $('avSvg').innerHTML = g;
+  if (run){
+    avDone.add(o.k);
+    $('avRes').innerHTML = o.S ? `S형 균이 <b>생겼다</b> → 분해된 ${o.sub === '없음' ? '물질 없이도' : o.sub + '은(는)'} 형질 전환 물질이 ${o.sub === '없음' ? '추출물에 들어 있다' : '아니다'}.` : `S형 균이 <b>생기지 않았다</b> → DNA를 분해하자 형질 전환이 일어나지 않았다. <b>형질 전환 물질은 DNA</b>이다.`;
+    $('avTable').innerHTML = '<tr><th>처리한 효소</th><th>분해된 물질</th><th>S형 균 생김?</th></tr>' + AV.filter(x => avDone.has(x.k)).map(x => `<tr><td>${x.t}</td><td>${x.sub}</td><td style="font-weight:800;color:${x.S ? 'var(--warn)' : 'var(--accent)'}">${x.S ? '생김' : '생기지 않음'}</td></tr>`).join('');
+  }
+}
+$('avChoices').addEventListener('click', e => { const b = e.target.closest('[data-av]'); if (b){ avSel = b.dataset.av; avDraw(false); $('avRes').textContent = ''; } });
+$('avRun').onclick = () => avDraw(true);
+avDraw(false);
+renderQuiz(document.querySelector('[data-quiz="avery"]'), [
+  {q:'S형 균 추출물을 어떤 효소로 처리했을 때 형질 전환이 일어나지 않았나?', o:['단백질 분해 효소', 'RNA 분해 효소', 'DNA 분해 효소', '모든 효소'], a:2},
+  {q:'에이버리 실험의 결론으로 옳은 것은?', o:['형질 전환 물질은 단백질이다', '형질 전환 물질은 DNA이다', '형질 전환은 일어나지 않는다', 'R형 균이 S형 균을 먹는다'], a:1},
+  {q:'단백질 분해 효소로 처리했을 때도 S형 균이 생긴 것은 무엇을 뜻할까?', o:['단백질은 형질 전환에 꼭 필요하지 않다', '단백질이 형질 전환 물질이다', '효소가 작용하지 않았다'], a:0},
+]);
+
+/* ---- 허시·체이스 ---- */
+let hc = 'S', hcStep = 0; const hcDone = new Set();
+const HC_STEPS = ['표지된 파지 준비', '① 대장균에 감염시키기', '② 믹서로 흔들어 파지 껍질 떼어 내기', '③ 원심 분리', '④ 방사능 측정'];
+const phage = (x, y, lab, empty) => `<g transform="translate(${x},${y})"><polygon points="0,-22 16,-12 16,6 0,16 -16,6 -16,-12" fill="${lab === 'S' ? '#F7C948' : '#E9EEF3'}" stroke="#4D524D" stroke-width="1.5"/>
+  ${empty ? '' : `<path d="M -8 -10 q 8 6 0 12 q -8 6 8 8" stroke="${lab === 'P' ? '#D2312B' : '#3a3a3a'}" stroke-width="2.4" fill="none"/>`}
+  <rect x="-3" y="16" width="6" height="16" fill="${lab === 'S' ? '#F7C948' : '#E9EEF3'}" stroke="#4D524D"/><path d="M -3 32 l -10 10 M 3 32 l 10 10 M 0 32 v 12" stroke="#4D524D" stroke-width="1.5"/></g>`;
+function hcDraw(){
+  const lab = hc; let g = '';
+  $('hcStepLbl').textContent = `${hcStep + 1} / ${HC_STEPS.length} · ${HC_STEPS[hcStep]}`;
+  g += `<rect x="560" y="10" width="150" height="40" rx="8" fill="#F7F9FB" stroke="#D4DCE2"/>` + T(635, 27, lab === 'S' ? '노란색: ³⁵S (단백질 껍질)' : '빨간색: ³²P (DNA)', {s:11.5, f:lab === 'S' ? '#86610F' : '#A3352B'}) + T(635, 43, '방사성 표지', {s:10.5, f:'#5F645E', w:600});
+  if (hcStep === 0){ for (let i = 0; i < 4; i++) g += phage(120 + i * 70, 120, lab); g += T(225, 200, `${lab === 'S' ? '³⁵S로 단백질 껍질을' : '³²P로 DNA를'} 표지한 파지`, {s:13}); }
+  else if (hcStep === 1 || hcStep === 2){
+    for (let i = 0; i < 3; i++){ const x = 160 + i * 150, y = 160;
+      g += `<rect x="${x - 50}" y="${y - 22}" width="100" height="44" rx="22" fill="#CFE3C8" stroke="#5F8A52" stroke-width="2"/>`;
+      g += `<path d="M ${x - 30} ${y} q 10 -10 20 0 q 10 10 20 0 q 8 -8 14 0" stroke="${lab === 'P' ? '#D2312B' : '#3a3a3a'}" stroke-width="2.4" fill="none"/>`;
+      if (hcStep === 1) g += phage(x, y - 62, lab, true); else g += phage(x - 30 + i * 20, 60, lab, true);
+    }
+    g += T(310, 230, hcStep === 1 ? '파지는 껍질은 밖에 둔 채 DNA만 대장균 안으로 넣는다' : '믹서로 흔들어 대장균 표면의 빈 껍질을 떼어 낸다', {s:13});
+  } else {
+    // 원심분리관
+    g += `<path d="M 300 30 h 80 v 170 q -40 40 -80 0 z" fill="#F1F6FA" stroke="#4D524D" stroke-width="2"/>`;
+    g += `<rect x="302" y="80" width="76" height="110" fill="#F7F3E0"/>` + `<ellipse cx="340" cy="205" rx="30" ry="12" fill="#CFE3C8" stroke="#5F8A52"/>`;
+    const sup = lab === 'S', hot = hcStep >= 4;
+    if (hot){ g += sup ? `<rect x="302" y="80" width="76" height="110" fill="#F7C948" opacity=".55"/>` : `<ellipse cx="340" cy="205" rx="30" ry="12" fill="#D2312B" opacity=".7"/>`; }
+    g += T(450, 130, '상층액: 가벼운 파지 껍질', {s:12.5, a:'start'}) + `<line x1="385" y1="126" x2="445" y2="126" stroke="#4D524D"/>`;
+    g += T(450, 205, '침전물: 무거운 대장균 (+ 들어간 파지 DNA)', {s:12.5, a:'start'}) + `<line x1="372" y1="202" x2="445" y2="202" stroke="#4D524D"/>`;
+    if (hot) g += T(150, 120, '☢ 방사능 검출:', {s:14, f:'#A3352B'}) + T(150, 142, sup ? '상층액' : '침전물', {s:18, f:'#A3352B'});
+  }
+  $('hcSvg').innerHTML = g;
+  if (hcStep >= 4){
+    hcDone.add(lab);
+    $('hcRes').innerHTML = lab === 'S' ? '³⁵S(단백질)는 대부분 <b>상층액</b>에서 검출되었다 → 단백질 껍질은 대장균 안으로 들어가지 않았다.' : '³²P(DNA)는 대부분 <b>침전물(대장균)</b>에서 검출되었다 → 파지의 DNA가 대장균 안으로 들어갔고, 이 DNA로 새로운 파지가 만들어졌다.';
+    $('hcTable').innerHTML = '<tr><th>표지</th><th>방사능이 주로 검출된 곳</th><th>새로 만들어진 파지에서 방사능</th></tr>' + ['S', 'P'].filter(x => hcDone.has(x)).map(x => x === 'S' ? '<tr><td>³⁵S (단백질)</td><td>상층액</td><td>거의 없음</td></tr>' : '<tr><td>³²P (DNA)</td><td>침전물 (대장균)</td><td>일부 검출</td></tr>').join('')
+      + (hcDone.size === 2 ? '<tr><td colspan="3" style="color:var(--accent-strong);font-weight:800">결론: 파지가 대장균에 넣은 유전 물질은 단백질이 아니라 DNA이다.</td></tr>' : '');
+  } else $('hcRes').textContent = '';
+  $('hcNext').disabled = hcStep >= HC_STEPS.length - 1;
+}
+$('hcNext').onclick = () => { hcStep = Math.min(hcStep + 1, HC_STEPS.length - 1); hcDraw(); };
+$('hcReset').onclick = () => { hcStep = 0; hcDraw(); };
+document.querySelectorAll('[data-hc]').forEach(b => b.onclick = () => { hc = b.dataset.hc; document.querySelectorAll('[data-hc]').forEach(x => x.classList.toggle('on', x === b)); hcStep = 0; hcDraw(); });
+hcDraw();
+renderQuiz(document.querySelector('[data-quiz="hershey"]'), [
+  {q:'파지의 DNA만 표지하려면 어떤 방사성 동위 원소를 써야 할까?', o:['³⁵S', '³²P', '¹⁵N', '¹⁴C'], a:1, e:'DNA에는 인(P)이 있고 황(S)이 없다. 단백질은 그 반대이다.'},
+  {q:'³²P로 표지한 실험에서 방사능이 주로 침전물에서 검출된 것은 무엇을 뜻할까?', o:['파지 껍질이 대장균 안으로 들어갔다', '파지 DNA가 대장균 안으로 들어갔다', '대장균이 파지를 먹었다'], a:1},
+  {q:'허시와 체이스 실험의 결론은?', o:['유전 물질은 단백질이다', '유전 물질은 DNA이다', '바이러스는 유전 물질이 없다'], a:1},
+]);
+
+/* ---- 메셀슨·스탈 ---- */
+let msG = 0, msH = 'semi';
+const POS = {H:90, M:150, L:210};  // 띠 위치 (아래로 갈수록 무거움 → 위가 가벼움): L(14N) 위, M 가운데, H(15N) 아래
+function msBands(model, g){
+  // 반환: [{pos, frac}]
+  if (g === 0) return [{p:'H', f:1}];
+  if (model === 'semi'){ const hyb = 2 / 2 ** g; return [{p:'M', f:hyb}, {p:'L', f:1 - hyb}].filter(b => b.f > 0); }
+  if (model === 'cons'){ const heavy = 1 / 2 ** g; return [{p:'H', f:heavy}, {p:'L', f:1 - heavy}]; }
+  // 분산적: 한 띠가 점점 가벼워짐
+  const w = 1 / 2 ** g; return [{p:'D', f:1, y:lerpY(w)}];
+}
+function lerpY(heavyFrac){ return 90 + (1 - heavyFrac) * 120; }
+function tube(x, bands, label){
+  let g = `<path d="M ${x - 24} 40 h 48 v 190 q -24 30 -48 0 z" fill="#F4F7FA" stroke="#4D524D" stroke-width="2"/>`;
+  bands.forEach(b => { const y = b.p === 'D' ? b.y : b.p === 'H' ? 210 : b.p === 'M' ? 150 : 90; g += `<rect x="${x - 22}" y="${y - 4}" width="44" height="${Math.max(3, 9 * b.f)}" rx="2" fill="#3B6FB8" opacity="${.35 + .65 * b.f}"/>`; });
+  return g + T(x, 268, label, {s:12});
+}
+function msDraw(){
+  $('msGen').innerHTML = [0, 1, 2, 3].map(g => `<button class="btn sm${g === msG ? ' on' : ''}" data-mg2="${g}">${g === 0 ? '0세대 (¹⁵N)' : g + '세대 (¹⁴N에서 ' + g + '회 분열)'}</button>`).join('');
+  let g = T(30, 94, '가벼움 (¹⁴N-¹⁴N)', {s:11.5, a:'start', f:'#5F645E'}) + T(30, 154, '중간 (¹⁵N-¹⁴N)', {s:11.5, a:'start', f:'#5F645E'}) + T(30, 214, '무거움 (¹⁵N-¹⁵N)', {s:11.5, a:'start', f:'#5F645E'});
+  [90, 150, 210].forEach(y => g += `<line x1="150" y1="${y}" x2="700" y2="${y}" stroke="#D4DCE2" stroke-dasharray="3 4"/>`);
+  const name = {semi:'반보존적 복제 예측', cons:'보존적 복제 예측', disp:'분산적 복제 예측'};
+  g += tube(260, msBands(msH, msG), name[msH]);
+  if ($('msShowReal').checked) g += tube(400, msBands('semi', msG), '실제 실험 결과');
+  // DNA 모식도
+  const strands = model => { if (msG === 0) return [['H', 'H']]; if (model === 'semi'){ const arr = [['H', 'L'], ['L', 'H']]; for (let i = 2; i < 2 ** msG; i++) arr.push(['L', 'L']); return arr; }
+    if (model === 'cons'){ const arr = [['H', 'H']]; for (let i = 1; i < 2 ** msG; i++) arr.push(['L', 'L']); return arr; } return Array.from({length:2 ** msG}, () => ['D', 'D']); };
+  const sl = strands(msH).slice(0, 8);
+  g += T(590, 30, 'DNA 분자 (' + 2 ** msG + '개' + (2 ** msG > 8 ? ', 8개만 표시' : '') + ')', {s:12});
+  sl.forEach((s, i) => { const x = 500 + (i % 4) * 50, y = 60 + Math.floor(i / 4) * 90;
+    s.forEach((t, j) => g += `<rect x="${x + j * 14}" y="${y}" width="9" height="60" rx="3" fill="${t === 'H' ? '#24589A' : t === 'L' ? '#9EC3EA' : 'url(#dsp)'}"/>`); });
+  g = `<defs><linearGradient id="dsp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#24589A"/><stop offset=".3" stop-color="#9EC3EA"/><stop offset=".6" stop-color="#24589A"/><stop offset="1" stop-color="#9EC3EA"/></linearGradient></defs>` + g;
+  g += `<rect x="500" y="250" width="10" height="10" fill="#24589A"/>` + T(515, 259, '¹⁵N 가닥', {s:11, a:'start', w:600}) + `<rect x="580" y="250" width="10" height="10" fill="#9EC3EA"/>` + T(595, 259, '¹⁴N 가닥', {s:11, a:'start', w:600});
+  $('msSvg').innerHTML = g;
+  const real = msBands('semi', msG), pred = msBands(msH, msG);
+  const same = JSON.stringify(real.map(b => [b.p, +b.f.toFixed(3)])) === JSON.stringify(pred.map(b => [b.p, +b.f.toFixed(3)]));
+  const desc = {0:'무거운 띠 하나', 1:'중간 띠 하나', 2:'중간 : 가벼운 = 1 : 1', 3:'중간 : 가벼운 = 1 : 3'};
+  $('msRes').innerHTML = `실제 결과(${msG}세대): <b>${desc[msG]}</b>. ` + (msG === 0 ? '' : same ? `<span style="color:var(--ok);font-weight:800">${name[msH].replace(' 예측', '')} 가설과 일치한다.</span>` : `<span style="color:var(--no);font-weight:800">${name[msH].replace(' 예측', '')} 가설과 일치하지 않는다.</span>`)
+    + (msG >= 1 && msH === 'cons' ? ' (보존적 복제라면 1세대에서 무거운 띠와 가벼운 띠가 따로 나타나야 한다.)' : '') + (msG >= 2 && msH === 'disp' ? ' (분산적 복제라면 띠가 하나만 나타나며 점점 가벼워져야 한다.)' : '');
+}
+document.querySelector('#lab-meselson').addEventListener('click', e => {
+  const b = e.target.closest('[data-mg2],[data-ms]'); if (!b) return;
+  if (b.dataset.mg2 !== undefined) msG = +b.dataset.mg2; else { msH = b.dataset.ms; document.querySelectorAll('[data-ms]').forEach(x => x.classList.toggle('on', x === b)); }
+  msDraw();
+});
+$('msShowReal').onchange = msDraw;
+msDraw();
+renderQuiz(document.querySelector('[data-quiz="meselson"]'), [
+  {q:'¹⁴N 배지에서 1회 분열한 대장균의 DNA는 원심 분리 후 어디에 띠가 생기나?', o:['무거운 위치', '중간 위치', '가벼운 위치', '무거운 위치와 가벼운 위치'], a:1, e:'반보존적 복제로 모든 DNA가 ¹⁵N 가닥 하나와 ¹⁴N 가닥 하나로 이루어진다.'},
+  {q:'1세대 결과로 기각할 수 있는 가설은?', o:['반보존적 복제', '보존적 복제', '분산적 복제'], a:1, e:'보존적 복제라면 무거운 띠와 가벼운 띠 두 개가 나타나야 한다.'},
+  {q:'3세대(3회 분열) 후 중간 띠와 가벼운 띠의 DNA 양의 비는?', o:['1 : 1', '1 : 3', '1 : 7', '3 : 1'], a:1, e:'DNA 8개 중 ¹⁵N 가닥을 가진 것은 2개(중간), 나머지 6개는 ¹⁴N-¹⁴N(가벼움) → 2 : 6 = 1 : 3'},
+]);
+
+/* =====================================================================
+   종합 퀴즈
+   ===================================================================== */
+const BANK = [...Q_GENE, ...Q_DOM, ...Q_PED, ...Q_SEX,
+  {q:'멘델의 실험에서 F₁에 나타나지 않던 형질이 F₂에서 나타난 비율은?', o:['1/2', '1/4', '3/4', '0'], a:1},
+  {q:'모건의 초파리 실험이 뒷받침한 것은?', o:['유전자는 염색체에 있다', 'DNA는 이중 나선이다', '유전 물질은 단백질이다'], a:0},
+  {q:'형질 전환 물질이 DNA임을 밝힌 과학자는?', o:['그리피스', '에이버리', '멘델', '모건'], a:1},
+  {q:'허시와 체이스가 파지의 단백질을 표지한 원소는?', o:['³²P', '³⁵S', '¹⁵N', '¹⁸O'], a:1},
+  {q:'DNA가 반보존적으로 복제된다는 것을 밝힌 실험은?', o:['허시와 체이스 실험', '메셀슨과 스탈 실험', '그리피스 실험', '멘델의 교배 실험'], a:1},
+  {q:'혈우병 보인자인 어머니(X<sup>H</sup>X<sup>h</sup>)와 정상 아버지 사이에서 혈우병 아들이 태어날 확률(아들일 때)은?', o:['0', '1/4', '1/2', '1'], a:2, e:'아들은 어머니의 X 중 하나를 받으므로 X<sup>h</sup>를 받을 확률은 1/2'},
+];
+$('fnStart').onclick = () => {
+  const items = shuffle(BANK).slice(0, 10);
+  const box = $('fnQuiz'); box.innerHTML = '<div class="qs"></div><div class="score"></div>';
+  renderQuiz(box, items);
+  $('fnInfo').textContent = `문제 은행 ${BANK.length}문제 중 10문제`;
+};
+$('fnStart').click();
+showTab('gene');
+</script>
+</body>
+</html>

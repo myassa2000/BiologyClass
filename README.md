@@ -37,6 +37,7 @@
 ### 유전 정보와 세포 분열
 | 파일 | 내용 | 확인 문제 |
 |---|---|:---:|
+| [`GeneticsBasics.html`](GeneticsBasics.html) | 유전 형질과 유전자, 우성과 열성, 가계도, 상염색체·성염색체 유전 개념·퀴즈, 6가지 유전 실험(멘델·모건·그리피스·에이버리·허시와 체이스·메셀슨과 스탈) | ✅ |
 | [`CentralDogma.html`](CentralDogma.html) | DNA 구조·복제부터 전사, RNA 가공, 번역, 돌연변이, 발현 조절까지 2D·3D 통합 시뮬레이션 | ✅ |
 | [`DNARep.html`](DNARep.html) | 반보존적 복제, 선도가닥·지연가닥 합성 | |
 | [`RNATrans.html`](RNATrans.html) | mRNA 서열 입력 → 코돈·tRNA·라이보솜으로 폴리펩타이드 합성 | |
