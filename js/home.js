@@ -1,5 +1,9 @@
 /* 첫 화면의 '지금 우리 수업' 카드: 대항전 상위 3반, 최근 방명록, 최근 사진 */
 (function () {
+  /* 시뮬레이션 수: 아래 목록의 슬라이드 개수를 세어 자동으로 맞춘다 */
+  const sc = document.getElementById("simCount");
+  if (sc) sc.textContent = document.querySelectorAll("main a.slide").length;
+
   if (!window.DB) return;
   const E = DB.esc, N = DB.config.classes || 10, G = DB.config.grade || 2;
   const $ = id => document.getElementById(id);
