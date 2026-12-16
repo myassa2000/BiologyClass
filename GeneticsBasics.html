@@ -21,6 +21,7 @@
     <button data-tab="ped"><span class="n">3</span>가계도<span class="done" data-done="ped"></span></button>
     <button data-tab="sex"><span class="n">4</span>상염색체·성염색체 유전<span class="done" data-done="sex"></span></button>
     <button data-tab="lab"><span class="n">5</span>유전 실험실</button>
+    <button data-tab="my"><span class="n">6</span>나만의 가계도</button>
     <button data-tab="final"><span class="n">★</span>종합 퀴즈</button>
   </nav>
 
@@ -282,6 +283,61 @@
         <div class="result" id="msRes"></div>
       </div>
       <div class="card quiz" data-quiz="meselson"><h3><span class="tag">결과 해석</span></h3><div class="qs"></div></div>
+    </div>
+  </section>
+
+  <!-- 6. 나만의 가계도 -->
+  <section class="panel" id="p-my">
+    <div class="ptitle"><h2>나만의 가계도 만들기</h2><span class="ref">3. 가계도 탭의 판단 순서를 우리 가족에 적용해 보기</span></div>
+    <div class="goal"><b>🎯 목표</b> 우리 가족(또는 가상 가족)의 형질을 조사해 가계도로 나타내고, 그 형질이 어떤 방식으로 유전되는지 분석할 수 있다.</div>
+    <div class="card">
+      <ol class="mysteps">
+        <li><b>형질 고르기</b> 조사할 형질을 고른다.</li>
+        <li><b>가족 꾸리기</b> 형제자매, 고모·삼촌, 이모·외삼촌을 더한다.</li>
+        <li><b>표현형 칠하기</b> 사람을 눌러 선택하고, 한 번 더 누르면 표현형이 바뀐다.</li>
+        <li><b>분석하기</b> 가능한 유전 방식을 예상한 뒤 확인한다.</li>
+        <li><b>저장하기</b> 완성한 가계도를 이미지로 저장한다.</li>
+      </ol>
+      <p class="mynote">🔒 실제 가족 대신 <b>상상 속 가족이나 가상 가족</b>으로 해도 좋아요. 입력한 내용은 이 기기의 브라우저에만 저장되고 어디로도 전송되지 않아요.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <span class="lbl">형질</span>
+        <div class="seg" id="myTrait"></div>
+      </div>
+      <div class="row hide" id="myCustom" style="margin-bottom:10px">
+        <span class="lbl">형질 이름</span><input class="tin" id="myCName" maxlength="12" value="">
+        <span class="lbl">칠할 표현형</span><input class="tin" id="myCOn" maxlength="12" value="">
+        <span class="lbl">나머지 표현형</span><input class="tin" id="myCOff" maxlength="12" value="">
+      </div>
+      <div class="mytraitinfo" id="myTraitInfo"></div>
+      <div class="row" style="margin:10px 0 4px">
+        <span class="lbl">가족 더하기</span>
+        <button class="btn sm" data-add="kid">+ 형제자매</button>
+        <button class="btn sm" data-add="pat">+ 아버지 쪽 형제 (고모·삼촌)</button>
+        <button class="btn sm" data-add="mat">+ 어머니 쪽 형제 (이모·외삼촌)</button>
+        <span class="sep"></span>
+        <button class="btn sm" id="myRandom">🎲 가상 가족 만들기</button>
+        <button class="btn sm" id="myClear">↺ 처음부터</button>
+      </div>
+      <div id="myLegend" class="row" style="gap:4px 0"></div>
+      <div class="mygrid">
+        <div class="stage"><svg class="scene" id="mySvg" role="img" aria-label="나만의 가계도"></svg></div>
+        <div class="myedit" id="myEdit"></div>
+      </div>
+      <div class="row">
+        <label class="chk"><input type="checkbox" id="myShowG"> 유전자형 표시</label>
+        <span class="lbl">가정한 유전 방식</span>
+        <div class="seg" id="myMode"></div>
+        <span class="sep"></span>
+        <button class="btn sm" id="mySave">🖼️ 이미지로 저장</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3><span class="tag">분석하기</span>이 가계도로 설명할 수 있는 유전 방식은?</h3>
+      <div id="myAna"></div>
     </div>
   </section>
 
@@ -883,6 +939,331 @@ const BANK = [...Q_GENE, ...Q_DOM, ...Q_PED, ...Q_SEX,
   {q:'DNA가 반보존적으로 복제된다는 것을 밝힌 실험은?', o:['허시와 체이스 실험', '메셀슨과 스탈 실험', '그리피스 실험', '멘델의 교배 실험'], a:1},
   {q:'혈우병 보인자인 어머니(X<sup>H</sup>X<sup>h</sup>)와 정상 아버지 사이에서 혈우병 아들이 태어날 확률(아들일 때)은?', o:['0', '1/4', '1/2', '1'], a:2, e:'아들은 어머니의 X 중 하나를 받으므로 X<sup>h</sup>를 받을 확률은 1/2'},
 ];
+/* =====================================================================
+   6. 나만의 가계도 만들기
+   ===================================================================== */
+(() => {
+  const TR = {
+    ear:{name:'귓불 모양', on:'부착형 귓불', off:'분리형 귓불', mode:'AR', s:'E'},
+    dimple:{name:'보조개', on:'보조개 있음', off:'보조개 없음', mode:'AD', s:'D'},
+    tongue:{name:'혀 말기', on:'혀 말기 가능', off:'혀 말기 못 함', mode:'AD', s:'R'},
+    ptc:{name:'PTC 맛', on:'PTC 미맹', off:'쓴맛을 느낌', mode:'AR', s:'T'},
+    cb:{name:'적록색맹', on:'적록색맹', off:'정상 색각', mode:'XR', s:'R'},
+    custom:{name:'직접 입력', on:'형질 있음', off:'형질 없음', mode:null, s:'A'},
+  };
+  const MODES = {AD:{n:'상염색체 우성', x:0, dom:1}, AR:{n:'상염색체 열성', x:0, dom:0}, XD:{n:'X 염색체 우성', x:1, dom:1}, XR:{n:'X 염색체 열성', x:1, dom:0}};
+  const SUPU = {A:'ᴬ', a:'ᵃ', D:'ᴰ', d:'ᵈ', E:'ᴱ', e:'ᵉ', R:'ᴿ', r:'ʳ', T:'ᵀ', t:'ᵗ'};
+  const KEY = 'gb-myped';
+  const COL = {on:['#E58FA2', '#A8394F'], off:['#D6E6F5', '#3F6E9E'], unk:['#F1F2F0', '#8C948F']};
+  const ROLE_LAB = {gf1:'친할아버지', gm1:'친할머니', gf2:'외할아버지', gm2:'외할머니', fa:'아버지', mo:'어머니', me:'나'};
+  const defLab = (role, sex, n) => ROLE_LAB[role] || (role === 'pat' ? (sex === 'M' ? '삼촌' : '고모') : role === 'mat' ? (sex === 'M' ? '외삼촌' : '이모') : '형제자매 ' + n);
+  let uid = 0;
+  const P = (role, sex, ph = -1) => ({id:'p' + (++uid), role, sex, ph, lab:'', auto:true});
+
+  let S, sel = null, guess = new Set(), revealed = false;
+  function fresh(){
+    return {trait:'ear', custom:{name:'', on:'', off:''}, mode:null, showG:false,
+      gp:[P('gf1', 'M'), P('gm1', 'F'), P('gf2', 'M'), P('gm2', 'F')], fa:P('fa', 'M'), mo:P('mo', 'F'),
+      pat:[], mat:[], kids:[P('me', 'F')]};
+  }
+  function load(){
+    try{
+      const d = JSON.parse(localStorage.getItem(KEY));
+      if (d && d.gp && d.kids){ S = d; [...d.gp, d.fa, d.mo, ...d.pat, ...d.mat, ...d.kids].forEach(p => { const n = +String(p.id).slice(1); if (n > uid) uid = n; }); return; }
+    }catch(e){}
+    S = fresh();
+  }
+  const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} };
+  const all = () => [...S.gp, S.fa, S.mo, ...S.pat, ...S.mat, ...S.kids];
+  const byId = id => all().find(p => p.id === id);
+  const tr = () => S.trait === 'custom'
+    ? {...TR.custom, name:S.custom.name || '내가 정한 형질', on:S.custom.on || TR.custom.on, off:S.custom.off || TR.custom.off} : TR[S.trait];
+  const curMode = () => S.mode || tr().mode || 'AR';
+  const lab = p => p.auto ? defLab(p.role, p.sex, S.kids.filter(k => k.role === 'kid').indexOf(p) + 1) : p.lab;
+  const jong = w => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : 0; };
+  const J = (w, a, b) => esc(w) + (jong(w) ? a : b);   // 받침에 따라 조사 붙이기
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+
+  /* ---------- 유전 계산 ---------- */
+  const G = (m, p) => MODES[m].x && p.sex === 'M' ? [0, 1] : [0, 1, 2];   // 우성 대립유전자(대문자) 개수
+  const shows = (m, g) => MODES[m].dom ? g >= 1 : g === 0;
+  const fits = (m, p, g) => p.ph < 0 || shows(m, g) === !!p.ph;
+  const al = c => c === 2 ? [1, 1] : c === 1 ? [1, 0] : [0, 0];
+  function kidDist(m, f, mo, sex){   // 자녀 유전자형 → 경우의 수
+    const d = {};
+    if (!MODES[m].x){ al(f).forEach(a => al(mo).forEach(b => d[a + b] = (d[a + b] || 0) + 1)); }
+    else if (sex === 'F'){ al(mo).forEach(b => { d[f + b] = (d[f + b] || 0) + 2; }); }
+    else { al(mo).forEach(b => { d[b] = (d[b] || 0) + 2; }); }
+    return d;
+  }
+  const kidSet = (m, f, mo, sex) => Object.keys(kidDist(m, f, mo, sex)).map(Number);
+  function solve(m){
+    const [g1, m1, g2, m2] = S.gp, poss = {}; all().forEach(p => poss[p.id] = new Set()); let n = 0;
+    const opt = p => G(m, p).filter(g => fits(m, p, g));
+    const kidsOk = (list, f, mo) => { const r = []; for (const k of list){ const s = opt(k).filter(g => kidSet(m, f, mo, k.sex).includes(g)); if (!s.length) return null; r.push([k, s]); } return r; };
+    for (const a of opt(g1)) for (const b of opt(m1)) for (const c of opt(g2)) for (const d of opt(m2))
+      for (const f of opt(S.fa).filter(g => kidSet(m, a, b, 'M').includes(g)))
+        for (const mo of opt(S.mo).filter(g => kidSet(m, c, d, 'F').includes(g))){
+          const r1 = kidsOk(S.pat, a, b), r2 = r1 && kidsOk(S.mat, c, d), r3 = r2 && kidsOk(S.kids, f, mo);
+          if (!r3) continue;
+          n++;
+          [[g1, a], [m1, b], [g2, c], [m2, d], [S.fa, f], [S.mo, mo]].forEach(([p, g]) => poss[p.id].add(g));
+          [...r1, ...r2, ...r3].forEach(([k, s]) => s.forEach(g => poss[k.id].add(g)));
+        }
+    return {ok:n > 0, poss};
+  }
+  function gText(m, p, set){
+    const s = tr().s, U = s.toUpperCase(), L = s.toLowerCase(), arr = [...set].sort((x, y) => y - x);
+    if (!arr.length) return '';
+    if (MODES[m].x){
+      const X = c => 'X' + (c ? SUPU[U] : SUPU[L]);
+      if (p.sex === 'M') return arr.length === 2 ? '?' : X(arr[0]) + 'Y';
+      const one = c => c === 2 ? X(1) + X(1) : c === 1 ? X(1) + X(0) : X(0) + X(0);
+      if (arr.length === 3) return '?';
+      if (arr.join() === '2,1') return X(1) + 'X_';
+      return arr.map(one).join('/');
+    }
+    const one = c => c === 2 ? U + U : c === 1 ? U + L : L + L;
+    if (arr.length === 3) return '?';
+    if (arr.join() === '2,1') return U + '_';
+    return arr.map(one).join('/');
+  }
+
+  /* ---------- 근거 찾기 ---------- */
+  function families(){ return [[S.gp[0], S.gp[1], [...S.pat, S.fa]], [S.gp[2], S.gp[3], [S.mo, ...S.mat]], [S.fa, S.mo, S.kids]]; }
+  function evidence(){
+    const t = tr(), ph = p => p.ph ? t.on : t.off, ev = {AD:[], AR:[], XD:[], XR:[]}, dom = [];
+    families().forEach(([f, mo, kids]) => {
+      if (f.ph >= 0 && f.ph === mo.ph){
+        const odd = kids.filter(k => k.ph >= 0 && k.ph !== f.ph);
+        if (odd.length){
+          const line = `<b>${J(lab(f), '과', '와')}</b> <b>${J(lab(mo), '은', '는')}</b> 모두 ‘${esc(ph(f))}’인데 <b>${J(odd.map(k => lab(k)).join(', '), '은', '는')}</b> ‘${esc(ph(odd[0]))}’ → 부모의 표현형 ‘${esc(ph(f))}’${jong(ph(f)) ? '이' : '가'} <b>우성</b>`;
+          dom.push(line);
+          const why = `‘${esc(ph(f))}’${jong(ph(f)) ? '이' : '가'} 우성이므로 ‘${esc(t.on)}’${jong(t.on) ? '은' : '는'} ${f.ph ? '우성' : '열성'} 형질이다 (우열 판단 근거 참고)`;
+          (f.ph ? ['AR', 'XR'] : ['AD', 'XD']).forEach(k => ev[k].push(why));
+        }
+      }
+      kids.forEach(k => {
+        if (k.ph === 1 && k.sex === 'F' && f.ph === 0) ev.XR.push(`‘${esc(t.on)}’인 딸 <b>${esc(lab(k))}</b>의 아버지 <b>${J(lab(f), '이', '가')}</b> ‘${esc(t.off)}’ → X 열성이면 아버지도 ‘${esc(t.on)}’이어야 한다`);
+        if (k.ph === 0 && k.sex === 'M' && mo.ph === 1) ev.XR.push(`‘${esc(t.on)}’인 어머니 <b>${esc(lab(mo))}</b>의 아들 <b>${J(lab(k), '이', '가')}</b> ‘${esc(t.off)}’ → X 열성이면 아들도 ‘${esc(t.on)}’이어야 한다`);
+        if (k.ph === 0 && k.sex === 'F' && f.ph === 1) ev.XD.push(`‘${esc(t.on)}’인 아버지 <b>${esc(lab(f))}</b>의 딸 <b>${J(lab(k), '이', '가')}</b> ‘${esc(t.off)}’ → X 우성이면 딸도 ‘${esc(t.on)}’이어야 한다`);
+        if (k.ph === 1 && k.sex === 'M' && mo.ph === 0) ev.XD.push(`‘${esc(t.on)}’인 아들 <b>${esc(lab(k))}</b>의 어머니 <b>${J(lab(mo), '이', '가')}</b> ‘${esc(t.off)}’ → X 우성이면 어머니도 ‘${esc(t.on)}’이어야 한다`);
+      });
+    });
+    return {ev, dom};
+  }
+
+  /* ---------- 배치와 그리기 ---------- */
+  const CW = 92, RH = 130, SZ = 36, TOP = 48;
+  function layout(){
+    const k = S.pat.length, m = S.mat.length, g = Math.max(1, 2 - (k + m) / 2), pos = {};
+    S.pat.forEach((p, i) => pos[p.id] = [i, 1]);
+    pos[S.fa.id] = [k, 1]; pos[S.mo.id] = [k + g, 1];
+    S.mat.forEach((p, j) => pos[p.id] = [k + g + 1 + j, 1]);
+    pos[S.gp[0].id] = [k / 2 - .5, 0]; pos[S.gp[1].id] = [k / 2 + .5, 0];
+    const mc = k + g + m / 2; pos[S.gp[2].id] = [mc - .5, 0]; pos[S.gp[3].id] = [mc + .5, 0];
+    const cc = k + g / 2, n = S.kids.length; S.kids.forEach((p, i) => pos[p.id] = [cc - (n - 1) / 2 + i, 2]);
+    const cols = Object.values(pos).map(v => v[0]), lo = Math.min(...cols), hi = Math.max(...cols);
+    const xy = {}; for (const id in pos) xy[id] = [70 + (pos[id][0] - lo) * CW, TOP + pos[id][1] * RH];
+    return {xy, W:140 + (hi - lo) * CW, H:TOP + 2 * RH + 78};
+  }
+  function svgMarkup(forExport){
+    const {xy, W, H} = layout(), t = tr(), m = curMode(), sol = S.showG ? solve(m) : null;
+    let L = '', N = '';
+    const line = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#4D524D" stroke-width="2"/>`;
+    families().forEach(([f, mo, kids]) => {
+      const [ax, ay] = xy[f.id], [bx] = xy[mo.id];
+      L += line(Math.min(ax, bx) + SZ / 2, ay, Math.max(ax, bx) - SZ / 2, ay);
+      if (!kids.length) return;
+      const mx = (ax + bx) / 2, sy = ay + RH * .5, kx = kids.map(k => xy[k.id][0]);
+      L += line(mx, ay, mx, sy) + line(Math.min(mx, ...kx), sy, Math.max(mx, ...kx), sy);
+      kids.forEach(k => { const [x, y] = xy[k.id]; L += line(x, sy, x, y - SZ / 2); });
+    });
+    all().forEach(p => {
+      const [x, y] = xy[p.id], c = p.ph < 0 ? COL.unk : p.ph ? COL.on : COL.off, dash = p.ph < 0 ? ' stroke-dasharray="5 3"' : '';
+      let g = `<g data-id="${p.id}" style="cursor:pointer">`;
+      if (!forExport && sel === p.id) g += p.sex === 'M' ? `<rect x="${x - SZ / 2 - 6}" y="${y - SZ / 2 - 6}" width="${SZ + 12}" height="${SZ + 12}" rx="8" fill="none" stroke="#24589A" stroke-width="3"/>` : `<circle cx="${x}" cy="${y}" r="${SZ / 2 + 6}" fill="none" stroke="#24589A" stroke-width="3"/>`;
+      g += p.sex === 'M' ? `<rect x="${x - SZ / 2}" y="${y - SZ / 2}" width="${SZ}" height="${SZ}" rx="4" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"${dash}/>`
+                         : `<circle cx="${x}" cy="${y}" r="${SZ / 2}" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"${dash}/>`;
+      if (p.ph < 0) g += T(x, y + 6, '?', {s:17, f:'#6B726D'});
+      if (p.role === 'me') g += `<path d="M ${x - SZ / 2 - 20} ${y + SZ / 2 + 12} L ${x - SZ / 2 - 3} ${y + SZ / 2 - 3}" stroke="#1E2321" stroke-width="2.4"/><path d="M ${x - SZ / 2 - 3} ${y + SZ / 2 - 3} l -9 2 l 6 6 z" fill="#1E2321"/>`;
+      g += T(x, y + SZ / 2 + 18, esc(lab(p)), {s:13, f:'#1E2321'});
+      if (sol && sol.ok) g += T(x, y + SZ / 2 + 36, esc(gText(m, p, sol.poss[p.id])), {s:13.5, f:'#6A3F8E'});
+      g += `<rect x="${x - CW / 2 + 2}" y="${y - SZ / 2 - 8}" width="${CW - 4}" height="${SZ + 50}" fill="transparent"/></g>`;
+      N += g;
+    });
+    let head = '';
+    if (forExport){
+      head = T(20, 28, esc(`우리 가족 가계도 — ${t.name}`), {a:'start', s:16}) ;
+      const lx = 20, ly = H + 38;
+      head += `<rect x="${lx}" y="${ly}" width="16" height="16" rx="3" fill="${COL.on[0]}" stroke="${COL.on[1]}" stroke-width="2"/>` + T(lx + 22, ly + 13, esc(t.on), {a:'start', s:13, w:700});
+      head += `<rect x="${lx + 150}" y="${ly}" width="16" height="16" rx="3" fill="${COL.off[0]}" stroke="${COL.off[1]}" stroke-width="2"/>` + T(lx + 172, ly + 13, esc(t.off), {a:'start', s:13, w:700});
+      head += `<rect x="${lx + 300}" y="${ly}" width="16" height="16" rx="3" fill="${COL.unk[0]}" stroke="${COL.unk[1]}" stroke-width="2" stroke-dasharray="4 2"/>` + T(lx + 322, ly + 13, '모름', {a:'start', s:13, w:700});
+    }
+    const h = forExport ? H + 66 : H, w = forExport ? Math.max(W, 420) : W;
+    return {w, h, body:forExport ? head + `<g transform="translate(0,30)">${L + N}</g>` : L + N};
+  }
+  function draw(){
+    const {w, h, body} = svgMarkup(false);
+    $('mySvg').setAttribute('viewBox', `0 0 ${w} ${h}`);
+    $('mySvg').style.maxWidth = Math.max(420, w * 1.15) + 'px';
+    $('mySvg').innerHTML = body;
+  }
+
+  /* ---------- 화면 ---------- */
+  function legendUI(){
+    const t = tr(), box = (c, d) => `<svg width="18" height="18"><rect x="2" y="2" width="14" height="14" rx="3" fill="${c[0]}" stroke="${c[1]}" stroke-width="2"${d ? ' stroke-dasharray="3 2"' : ''}/></svg>`;
+    $('myLegend').innerHTML = `<span class="lg">${box(COL.on)}${esc(t.on)} (칠함)</span><span class="lg">${box(COL.off)}${esc(t.off)}</span><span class="lg">${box(COL.unk, 1)}모름</span><span class="lg">□ 남자 · ○ 여자 · ↗ 나</span>`;
+  }
+  function traitUI(){
+    $('myTrait').innerHTML = Object.entries(TR).map(([k, v]) => `<button class="${S.trait === k ? 'on' : ''}" data-t="${k}">${v.name}</button>`).join('');
+    $('myCustom').classList.toggle('hide', S.trait !== 'custom');
+    $('myCName').value = S.custom.name; $('myCOn').value = S.custom.on; $('myCOff').value = S.custom.off;
+    const t = tr();
+    $('myTraitInfo').innerHTML = S.trait === 'custom'
+      ? '조사하고 싶은 형질과 두 가지 표현형을 직접 적어 보세요. 유전 방식은 아래 분석에서 가정해 볼 수 있어요.'
+      : `칠할 표현형: <b>${t.on}</b> · 칠하지 않을 표현형: <b>${t.off}</b> · 교과서에서 다루는 유전 방식: <b>${MODES[t.mode].n}</b>`
+        + (S.trait === 'cb' ? '' : ' <span class="muted">(실제로는 여러 유전자나 환경의 영향도 받는다는 연구가 있어, 우리 가족 결과가 교과서와 다를 수도 있어요.)</span>');
+    $('myMode').innerHTML = Object.entries(MODES).map(([k, v]) => `<button class="${curMode() === k ? 'on' : ''}" data-m="${k}">${v.n}</button>`).join('');
+    $('myShowG').checked = S.showG;
+  }
+  function editUI(){
+    const p = sel && byId(sel), t = tr();
+    if (!p){ $('myEdit').innerHTML = `<p class="muted" style="margin:0">가계도에서 사람을 눌러 선택하세요.<br>선택한 사람을 <b>한 번 더 누르면</b> 표현형이 <b>모름 → ${esc(t.off)} → ${esc(t.on)}</b> 순서로 바뀌어요.</p>`; return; }
+    const sexFree = ['me', 'kid', 'pat', 'mat'].includes(p.role), movable = ['me', 'kid', 'pat', 'mat'].includes(p.role), del = ['kid', 'pat', 'mat'].includes(p.role);
+    $('myEdit').innerHTML = `<div class="lbl">선택한 사람</div>
+      <input class="tin" id="myLab" maxlength="8" value="${esc(lab(p))}" aria-label="이름">
+      <div class="lbl" style="margin-top:10px">표현형</div>
+      <div class="phbtns">
+        <button data-ph="-1" class="${p.ph < 0 ? 'on' : ''}">? 모름</button>
+        <button data-ph="0" class="${p.ph === 0 ? 'on' : ''}">${esc(t.off)}</button>
+        <button data-ph="1" class="${p.ph === 1 ? 'on' : ''} onph">${esc(t.on)}</button>
+      </div>
+      ${sexFree ? `<div class="lbl" style="margin-top:10px">성별</div><div class="seg"><button data-sex="M" class="${p.sex === 'M' ? 'on' : ''}">남자 □</button><button data-sex="F" class="${p.sex === 'F' ? 'on' : ''}">여자 ○</button></div>` : ''}
+      <div class="row" style="margin-top:10px">
+        ${movable ? '<button class="btn sm" data-mv="-1">◀ 왼쪽으로</button><button class="btn sm" data-mv="1">오른쪽으로 ▶</button>' : ''}
+        ${del ? '<button class="btn sm danger" data-del="1">🗑 삭제</button>' : ''}
+      </div>`;
+    $('myLab').oninput = e => { p.lab = e.target.value.trim(); p.auto = !p.lab; changed(false); };
+  }
+  function anaUI(){
+    const t = tr(), {ev, dom} = evidence(), res = {}; Object.keys(MODES).forEach(k => res[k] = solve(k).ok);
+    const known = all().filter(p => p.ph >= 0).length, onN = all().filter(p => p.ph === 1).length;
+    let h = `<div class="mystat"><span>조사한 사람 <b>${known}</b> / ${all().length}명</span><span>‘${esc(t.on)}’ <b>${onN}</b>명</span><span>‘${esc(t.off)}’ <b>${known - onN}</b>명</span></div>`;
+    if (known < 3){ $('myAna').innerHTML = h + '<p class="muted">표현형을 3명 이상 칠하면 분석할 수 있어요.</p>'; return; }
+    h += `<p style="margin:8px 0 6px;font-weight:700">먼저 예상해 보세요. 이 가계도로 설명할 수 있는 유전 방식을 <u>모두</u> 고르세요.</p>
+      <div class="guess">${Object.entries(MODES).map(([k, v]) => { let c = guess.has(k) ? ' on' : ''; if (revealed) c += res[k] ? ' yes' : ' no';
+        return `<button class="${c}" data-g="${k}"${revealed ? ' disabled' : ''}>${revealed ? (res[k] ? '✔ ' : '✘ ') : ''}${v.n}</button>`; }).join('')}</div>`;
+    if (!revealed){ h += `<div class="row" style="margin-top:8px"><button class="btn primary sm" id="myCheck">확인하기</button></div>`; $('myAna').innerHTML = h; return; }
+    const right = Object.keys(MODES).every(k => guess.has(k) === res[k]);
+    h += `<div class="fb ${right ? 'ok' : 'no'}">${right ? '정확해요! 🎉' : '초록색(✔)이 설명 가능한 유전 방식, 빨간색(✘)이 설명할 수 없는 유전 방식이에요.'}</div>`;
+    if (dom.length) h += `<div class="lbl" style="margin-top:10px">우열 판단 근거</div>` + dom.map(x => `<div class="ev">${x}</div>`).join('');
+    else h += `<p class="muted" style="margin:10px 0 0">부모의 표현형이 같은데 자녀의 표현형이 다른 경우가 없어서, 이 가계도만으로는 우열을 정할 수 없어요.</p>`;
+    const no = Object.keys(MODES).filter(k => !res[k]);
+    if (no.length){
+      h += `<div class="lbl" style="margin-top:10px">설명할 수 없는 까닭</div>`;
+      no.forEach(k => { const r = ev[k][0]; h += `<div class="ev no"><b>✘ ${MODES[k].n}</b> — ${r || '가족 전체의 유전자형을 맞춰 보면 모순이 생긴다'}</div>`; });
+    }
+    const ok = Object.keys(MODES).filter(k => res[k]);
+    h += `<div class="concl" style="margin-top:10px">` + (ok.length === 1 ? `이 가계도는 <b>${MODES[ok[0]].n}</b>으로만 설명할 수 있어요.`
+      : ok.length ? `이 가계도는 <b>${ok.map(k => MODES[k].n).join(', ')}</b>으로 설명할 수 있어요. 가족을 더 조사하면 하나로 좁힐 수 있을지도 몰라요!`
+      : `이 가계도는 단순한 멘델 유전 방식 어느 것으로도 설명되지 않아요. 실제 형질은 여러 유전자나 환경의 영향을 받기도 하고, 조사 과정에서 표현형을 잘못 기록했을 수도 있어요.`) + `</div>`;
+    if (S.trait !== 'custom' && !res[t.mode]) h += `<div class="keybox">교과서에서는 ${J(t.name, '을', '를')} <b>${MODES[t.mode].n}</b>으로 다루지만, 이 가계도는 그렇게 설명되지 않아요. 왜 그럴지 생각해 보세요.</div>`;
+    h += probHTML();
+    $('myAna').innerHTML = h;
+  }
+  function probHTML(){
+    const m = curMode(), sol = solve(m), t = tr();
+    if (!sol.ok) return '';
+    const fs = [...sol.poss[S.fa.id]], ms = [...sol.poss[S.mo.id]];
+    const head = `<div class="lbl" style="margin-top:12px">🍼 동생이 한 명 더 태어난다면? <span class="muted">(${MODES[m].n}이라고 가정)</span></div>`;
+    if (fs.length !== 1 || ms.length !== 1) return head + `<p class="muted" style="margin:4px 0 0">아버지(${esc(gText(m, S.fa, sol.poss[S.fa.id]))})와 어머니(${esc(gText(m, S.mo, sol.poss[S.mo.id]))})의 유전자형이 하나로 정해지지 않아서 확률을 구할 수 없어요. 조부모나 형제자매의 표현형을 더 조사해 보세요.</p>`;
+    const pr = sex => { const d = kidDist(m, fs[0], ms[0], sex); let a = 0, n = 0; for (const g in d){ n += d[g]; if (shows(m, +g)) a += d[g]; } return fr(a, n); };
+    const body = MODES[m].x ? `남동생일 때 <b>${pr('M')}</b>, 여동생일 때 <b>${pr('F')}</b>` : `<b>${pr('M')}</b>`;
+    return head + `<p style="margin:4px 0 0">부모가 ${esc(gText(m, S.fa, sol.poss[S.fa.id]))} × ${esc(gText(m, S.mo, sol.poss[S.mo.id]))}이므로, ‘${esc(t.on)}’인 동생이 태어날 확률은 ${body}이에요.</p>`;
+  }
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const fr = (a, n) => a === 0 ? '0' : a === n ? '1' : `${a / gcd(a, n)}/${n / gcd(a, n)}`;
+
+  function changed(redrawEdit = true){ revealed = false; save(); draw(); if (redrawEdit) editUI(); anaUI(); }
+  function render(){ traitUI(); legendUI(); draw(); editUI(); anaUI(); }
+
+  /* ---------- 이벤트 ---------- */
+  $('myTrait').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; S.trait = b.dataset.t; S.mode = null; guess.clear(); revealed = false; save(); render(); });
+  ['myCName', 'myCOn', 'myCOff'].forEach((id, i) => $(id).addEventListener('input', e => { S.custom[['name', 'on', 'off'][i]] = e.target.value.trim(); save(); legendUI(); draw(); editUI(); anaUI(); }));
+  $('myMode').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (!b) return; S.mode = b.dataset.m; save(); traitUI(); draw(); anaUI(); });
+  $('myShowG').onchange = e => { S.showG = e.target.checked; save(); draw(); };
+  $('mySvg').addEventListener('click', e => {
+    const g = e.target.closest('[data-id]'); if (!g) return;
+    const p = byId(g.dataset.id);
+    if (sel === p.id){ p.ph = p.ph < 0 ? 0 : p.ph === 0 ? 1 : -1; changed(); }
+    else { sel = p.id; draw(); editUI(); }
+  });
+  document.querySelector('[data-add="kid"]').closest('.row').addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b) return;
+    const r = b.dataset.add, sex = Math.random() < .5 ? 'M' : 'F', p = P(r === 'kid' ? 'kid' : r, sex);
+    (r === 'kid' ? S.kids : S[r]).push(p); sel = p.id; changed();
+  });
+  $('myEdit').addEventListener('click', e => {
+    const p = sel && byId(sel); if (!p) return;
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ph != null) p.ph = +b.dataset.ph;
+    else if (b.dataset.sex) p.sex = b.dataset.sex;
+    else if (b.dataset.mv){
+      const arr = p.role === 'pat' ? S.pat : p.role === 'mat' ? S.mat : S.kids, i = arr.indexOf(p), j = i + +b.dataset.mv;
+      if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]];
+    } else if (b.dataset.del){
+      const arr = p.role === 'pat' ? S.pat : p.role === 'mat' ? S.mat : S.kids; arr.splice(arr.indexOf(p), 1); sel = null;
+    } else return;
+    changed();
+  });
+  $('myAna').addEventListener('click', e => {
+    const g = e.target.closest('[data-g]');
+    if (g && !revealed){ guess.has(g.dataset.g) ? guess.delete(g.dataset.g) : guess.add(g.dataset.g); anaUI(); return; }
+    if (e.target.id === 'myCheck'){ revealed = true; anaUI(); }
+  });
+  $('myClear').onclick = () => { if (!confirm('지금까지 만든 가계도를 지우고 처음부터 시작할까요?')) return; const tk = S.trait, cu = S.custom; S = fresh(); S.trait = tk; S.custom = cu; sel = null; guess.clear(); changed(); traitUI(); };
+  $('myRandom').onclick = () => {
+    if (all().some(p => p.ph >= 0) && !confirm('지금 가계도 대신 가상 가족을 새로 만들까요?')) return;
+    const m = tr().mode || curMode(), x = MODES[m].x, ri = n => Math.floor(Math.random() * n);
+    const founder = sex => x && sex === 'M' ? ri(2) : ri(2) + ri(2);
+    const child = (f, mo, sex) => { const d = kidDist(m, f, mo, sex), bag = []; for (const g in d) for (let i = 0; i < d[g]; i++) bag.push(+g); return pick(bag); };
+    let best = null;
+    for (let tries = 0; tries < 60; tries++){
+      const T2 = fresh(); T2.trait = S.trait; T2.custom = S.custom; T2.mode = S.mode; T2.showG = S.showG;
+      const gg = T2.gp.map(p => founder(p.sex));
+      T2.pat = Array.from({length:ri(3)}, () => P('pat', ri(2) ? 'M' : 'F'));
+      T2.mat = Array.from({length:ri(3)}, () => P('mat', ri(2) ? 'M' : 'F'));
+      const nk = 1 + ri(3); T2.kids = Array.from({length:nk}, () => P('kid', ri(2) ? 'M' : 'F')); const me = T2.kids[ri(nk)]; me.role = 'me';
+      const gs = {};
+      T2.gp.forEach((p, i) => gs[p.id] = gg[i]);
+      gs[T2.fa.id] = child(gg[0], gg[1], 'M'); gs[T2.mo.id] = child(gg[2], gg[3], 'F');
+      T2.pat.forEach(p => gs[p.id] = child(gg[0], gg[1], p.sex)); T2.mat.forEach(p => gs[p.id] = child(gg[2], gg[3], p.sex));
+      T2.kids.forEach(p => gs[p.id] = child(gs[T2.fa.id], gs[T2.mo.id], p.sex));
+      [...T2.gp, T2.fa, T2.mo, ...T2.pat, ...T2.mat, ...T2.kids].forEach(p => p.ph = shows(m, gs[p.id]) ? 1 : 0);
+      const keep = S; S = T2; const nOk = Object.keys(MODES).filter(k => solve(k).ok).length, onN = all().filter(p => p.ph).length; S = keep;
+      const score = (nOk <= 2 ? 2 : 0) + (onN >= 2 && onN <= all().length - 2 ? 1 : 0);
+      if (!best || score > best[0]) best = [score, T2];
+      if (score === 3) break;
+    }
+    S = best[1]; sel = null; guess.clear(); changed(); traitUI();
+  };
+  $('mySave').onclick = () => {
+    const {w, h, body} = svgMarkup(true), sc = 2;
+    const src = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" font-family="Pretendard, 'Noto Sans KR', 'Malgun Gothic', sans-serif"><rect width="100%" height="100%" fill="#ffffff"/>${body}</svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = w * sc; c.height = h * sc;
+      const x = c.getContext('2d'); x.scale(sc, sc); x.drawImage(img, 0, 0);
+      const a = document.createElement('a'); a.download = `나만의가계도_${tr().name.replace(/\s+/g, '')}.png`; c.toBlob(bl => { a.href = URL.createObjectURL(bl); document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(src);
+  };
+
+  load();
+  SHOW.my = render;
+})();
+
 $('fnStart').onclick = () => {
   const items = shuffle(BANK).slice(0, 10);
   const box = $('fnQuiz'); box.innerHTML = '<div class="qs"></div><div class="score"></div>';
