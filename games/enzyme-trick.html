@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>저해제 트릭 | 쨉쌤 생명과학</title>
+<meta name="claude:search" content="저해제 트릭은 봇 3명과 겨루는 트릭 테이킹 카드 게임이다. 라운드마다 이길 판 수를 정하고, 녹말·단백질·지방 기질 카드와 경쟁적·비경쟁적 저해제, 고온·강산 카드로 효소 반응 판을 가져간다. 내 차례에는 지금 이기는 카드가 표시된다.">
+<style>
+  :root{color-scheme:light}
+  :root{--bg:#1f2b3a;--felt:#25624f;--felt2:#1d5143;--ink:#1f2a37;--paper:#fffdf7;--muted:#6b7280;
+    --amy:#3d6fb6;--pep:#c94a4a;--lip:#c49322;--sp:#5b4a8b;--gold:#f2c94c}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:#fff;
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  button{font-family:inherit}
+  .wrap{max-width:900px;margin:0 auto;padding:10px 10px 24px}
+  h1{font-size:1.3rem;margin:4px 0 8px}
+  h1 small{font-size:.75rem;opacity:.75;font-weight:500;margin-left:6px}
+  .screen{display:none}.screen.on{display:block}
+  .panel{background:var(--paper);color:var(--ink);border-radius:16px;padding:14px 16px;margin-top:10px}
+  .panel h2{font-size:1.05rem;margin:0 0 8px}
+  .panel ul,.panel ol{margin:4px 0;padding-left:20px;line-height:1.65;font-size:.93rem}
+  .big{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;
+    background:var(--gold);color:var(--ink);cursor:pointer;margin-top:12px}
+  .big.alt{background:#fff}
+  .table{background:radial-gradient(circle at 50% 40%,var(--felt),var(--felt2));border-radius:20px;padding:10px;margin-top:6px}
+  .topbar{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+  .roundbox{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:.88rem;min-width:110px;text-align:center}
+  .roundbox b{display:block;font-size:1.1rem}
+  .seats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .seat{background:rgba(255,255,255,.12);border-radius:10px;padding:6px;text-align:center;font-size:.8rem;border:2px solid transparent}
+  .seat.turn{border-color:var(--gold)}
+  .seat .nm{font-weight:800;font-size:.86rem}
+  .seat .bw{margin-top:2px}
+  .seat .sc{opacity:.8}
+  .trick{min-height:150px;display:flex;justify-content:center;align-items:flex-end;gap:8px;margin:10px 0 4px;flex-wrap:wrap}
+  .slot{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:.75rem}
+  .slot.win .card{box-shadow:0 0 0 4px var(--gold),0 4px 0 rgba(0,0,0,.25)}
+  .conc{text-align:center;font-size:.85rem;min-height:1.3em;opacity:.95}
+  .explain{background:rgba(0,0,0,.28);border-radius:12px;padding:8px 10px;font-size:.9rem;line-height:1.5;min-height:3.1em;margin-top:6px}
+  .hand{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px;padding:8px;background:rgba(0,0,0,.2);border-radius:14px;min-height:130px}
+  .handlabel{text-align:center;font-size:.8rem;opacity:.85;margin-top:8px}
+  .card{position:relative;width:74px;height:108px;border-radius:10px;background:var(--paper);color:var(--ink);
+    border:3px solid var(--c);box-shadow:0 4px 0 rgba(0,0,0,.25);display:flex;flex-direction:column;align-items:center;
+    justify-content:space-between;padding:4px 3px;cursor:pointer;user-select:none;transition:transform .12s}
+  .card .n{font-size:1.75rem;font-weight:900;color:var(--c);line-height:1}
+  .card .t{font-size:.72rem;font-weight:800;text-align:center;line-height:1.15;word-break:keep-all}
+  .card .e{font-size:.62rem;color:var(--muted);text-align:center;line-height:1.1;word-break:keep-all}
+  .card svg{width:40px;height:34px}
+  .card.legal:hover{transform:translateY(-6px)}
+  .card.illegal{opacity:.38;cursor:not-allowed}
+  .card .off{position:absolute;top:36%;left:-4px;right:-4px;background:#374151;color:#fff;font-size:.62rem;font-weight:800;
+    text-align:center;padding:2px 0;transform:rotate(-12deg)}
+  .card.small{width:62px;height:90px}
+  .card.small .n{font-size:1.4rem}
+  .card.small svg{width:32px;height:28px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:10;padding:12px}
+  .modal.on{display:flex}
+  .modal .box{background:var(--paper);color:var(--ink);border-radius:16px;padding:16px;max-width:520px;width:100%;max-height:92vh;overflow:auto}
+  .modal h3{margin:0 0 6px}
+  .bids{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .bids button{flex:1 0 54px;padding:12px 0;font-size:1.2rem;font-weight:900;border-radius:12px;border:2px solid #d9cfb9;background:#fff;cursor:pointer}
+  .bids button:hover{background:#fff4cc}
+  .mini{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:8px 0}
+  .log{font-size:.8rem;opacity:.85;margin-top:8px;max-height:110px;overflow:auto;background:rgba(0,0,0,.2);border-radius:10px;padding:6px 8px;line-height:1.45}
+  table.res{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+  table.res td,table.res th{border-bottom:1px solid #e8dfcc;padding:6px;text-align:center}
+  .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;margin-top:6px}
+  .legend div{display:flex;gap:8px;align-items:center;font-size:.86rem;line-height:1.35}
+  .card .win{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:#2f9e5b;color:#fff;font-size:.62rem;font-weight:800;padding:2px 6px;border-radius:999px;white-space:nowrap}
+  .goal{flex:1 1 260px;background:rgba(0,0,0,.25);border-radius:12px;padding:8px 10px;font-size:.92rem;line-height:1.45}
+  .goal b{font-size:1.05rem;color:var(--gold)}
+  .nextbtn{display:block;margin:8px auto 0;border:0;border-radius:12px;padding:10px 22px;font-weight:900;font-size:1rem;background:var(--gold);color:var(--ink);cursor:pointer}
+  .threat{margin-top:6px;font-size:.85rem;line-height:1.55;background:rgba(0,0,0,.22);border-radius:10px;padding:6px 10px}
+  .threat:empty{display:none}
+  .threat b{color:var(--gold)}
+  .ref{font-size:.85rem;background:#fff4cc;border-radius:10px;padding:6px 10px;margin-top:8px}
+  footer{margin-top:18px;text-align:center;font-size:.75rem;opacity:.6}
+  @media (max-width:420px){ .card{width:62px;height:94px} .card .n{font-size:1.45rem} .seat{font-size:.72rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>저해제 트릭 <small>효소 반응을 몇 번 가져갈지 맞힌다</small></h1>
+
+  <section class="screen on" id="scStart">
+    <div class="panel">
+      <h2>이렇게 한다</h2>
+      <ol>
+        <li>카드를 받으면 이번 라운드에 <b>판을 몇 번 이길지</b> 정한다.</li>
+        <li>판을 시작한 사람이 낸 기질이 그 판의 기질이 된다. 같은 기질 카드가 있으면 그 카드를 내야 한다. 특수 카드는 언제든 낼 수 있다.</li>
+        <li>그 판의 기질 카드 중 숫자가 가장 큰 카드가 이긴다.</li>
+        <li>정한 수만큼 정확히 이기면 점수를 얻는다. 더 이겨도, 덜 이겨도 점수가 깎인다.</li>
+      </ol>
+      <p class="ref">내 차례에는 낼 수 있는 카드만 밝게 보이고, 지금 내면 이기는 카드에는 <b>지금은 이김</b> 표시가 붙는다. 카드 아래에는 뒤에 어떤 카드가 나오면 지는지도 나온다.</p>
+    </div>
+    <div class="panel">
+      <h2>카드</h2>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="panel">
+      <h2>점수</h2>
+      <ul>
+        <li>정한 수를 맞히면: 정한 수 × 20점 (0판을 맞히면 카드 수 × 10점)</li>
+        <li>틀리면: 차이 × −10점 (0판을 정했는데 이기면 카드 수 × −10점)</li>
+        <li>맞힌 라운드에서, 기질을 3장 모아 경쟁적 저해제를 이긴 판마다 +10점</li>
+      </ul>
+    </div>
+    <button class="big" id="btnStart">시작 (봇 3명과 대결)</button>
+  </section>
+
+  <section class="screen" id="scGame">
+    <div class="table">
+      <div class="topbar">
+        <div class="goal" id="goalBox"></div>
+        <div class="roundbox" id="roundBox"></div>
+      </div>
+      <div class="seats" id="seats"></div>
+      <div class="trick" id="trick"></div>
+      <div class="conc" id="conc"></div>
+      <div class="explain" id="explain">카드를 받는 중이다.</div>
+      <div class="handlabel" id="handLabel">내 카드</div>
+      <div class="hand" id="hand"></div>
+      <div class="threat" id="threat"></div>
+      <div class="log" id="log"></div>
+    </div>
+  </section>
+
+  <section class="screen" id="scEnd">
+    <div class="panel">
+      <h2 id="endTitle">결과</h2>
+      <table class="res" id="endTable"></table>
+    </div>
+    <div class="panel">
+      <h2>개념 정리</h2>
+      <ul>
+        <li>효소는 특정 기질에만 작용한다(기질 특이성).</li>
+        <li>경쟁적 저해제는 기질과 모양이 비슷해 활성 부위를 두고 기질과 경쟁한다. 기질 농도가 높아지면 저해 효과가 줄어든다.</li>
+        <li>비경쟁적 저해제는 활성 부위가 아닌 다른 부위에 결합해 활성 부위의 모양을 바꾼다. 기질 농도를 높여도 저해 효과가 줄지 않는다.</li>
+        <li>효소는 주성분이 단백질이라 높은 온도에서 변성되어 기능을 잃는다. 효소마다 잘 작용하는 pH가 달라서, 펩신은 강한 산성에서 잘 작용한다.</li>
+      </ul>
+    </div>
+    <button class="big" id="btnAgain">다시 하기</button>
+  </section>
+
+  <div class="modal" id="bidModal"><div class="box">
+    <h3>이번 라운드에 몇 판 이길까?</h3>
+    <div style="font-size:.9rem;line-height:1.5">카드 <b id="bidN"></b>장으로 판을 <b id="bidN2"></b>번 한다.</div>
+    <div class="mini" id="bidHand"></div>
+    <div class="ref" id="bidRef"></div>
+    <div class="bids" id="bidBtns"></div>
+  </div></div>
+
+  <div class="modal" id="roundModal"><div class="box">
+    <h3 id="rmTitle">라운드 결과</h3>
+    <table class="res" id="rmTable"></table>
+    <button class="big" id="rmNext">다음 라운드</button>
+  </div></div>
+
+  <footer>쨉쌤의 생명과학 게임 · 저해제 트릭 시제품 2</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------- 기본 데이터 ---------- */
+const SUITS={
+  amy:{sub:"녹말", enz:"아밀레이스", col:"var(--amy)"},
+  pep:{sub:"단백질", enz:"펩신", col:"var(--pep)"},
+  lip:{sub:"지방", enz:"라이페이스", col:"var(--lip)"}
+};
+const ROUNDS=6;
+const NAMES=["나","봇 가","봇 나","봇 다"];
+const BOT_DELAY=1000;
+
+const ICON={
+  comp:`<svg viewBox="0 0 40 34"><path d="M4,6 H36 V30 H4 Z" fill="#e8e1f5" stroke="#5b4a8b" stroke-width="2"/>
+        <path d="M14,6 L20,16 L26,6" fill="#fffdf7" stroke="#5b4a8b" stroke-width="2"/>
+        <path d="M14,2 L20,13 L26,2 Z" fill="#5b4a8b"/></svg>`,
+  non:`<svg viewBox="0 0 40 34"><path d="M4,6 H36 V30 H4 Z" fill="#e8e1f5" stroke="#5b4a8b" stroke-width="2"/>
+        <path d="M14,6 L20,14 L26,6" fill="#fffdf7" stroke="#5b4a8b" stroke-width="2" stroke-dasharray="3 2"/>
+        <circle cx="36" cy="22" r="6" fill="#5b4a8b"/></svg>`,
+  heat:`<svg viewBox="0 0 40 34"><path d="M20,2 C26,10 30,14 30,21 A10,10 0 0 1 10,21 C10,15 14,12 16,7 C17,12 19,14 21,15 C22,10 21,6 20,2 Z" fill="#e8613a" stroke="#9b2c1a" stroke-width="1.5"/></svg>`,
+  acid:`<svg viewBox="0 0 40 34"><path d="M20,2 C25,10 29,15 29,21 A9,9 0 0 1 11,21 C11,15 15,10 20,2 Z" fill="#7cc36b" stroke="#2f6b2a" stroke-width="1.5"/><text x="20" y="25" text-anchor="middle" font-size="9" font-weight="800" fill="#173d14">pH1</text></svg>`
+};
+
+/* ---------- 카드 ---------- */
+function makeDeck(){
+  const d=[]; let id=0;
+  for(const s of Object.keys(SUITS)) for(let v=1;v<=10;v++) d.push({id:id++,type:"num",suit:s,v});
+  for(const s of Object.keys(SUITS)) d.push({id:id++,type:"comp",suit:s});
+  d.push({id:id++,type:"non"},{id:id++,type:"non"},{id:id++,type:"heat"},{id:id++,type:"acid"});
+  return d;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function cardName(c){
+  if(c.type==="num") return `${SUITS[c.suit].sub} ${c.v}`;
+  if(c.type==="comp") return `${SUITS[c.suit].sub} 경쟁적 저해제`;
+  if(c.type==="non") return "비경쟁적 저해제";
+  if(c.type==="acid") return "강산";
+  return "고온";
+}
+function cardHTML(c,opts={}){
+  let col="var(--sp)", inner="";
+  if(c.type==="num"){ col=SUITS[c.suit].col;
+    inner=`<div class="t">${SUITS[c.suit].sub}</div><div class="n">${c.v}</div><div class="e">${SUITS[c.suit].enz}</div>`; }
+  else if(c.type==="comp"){ col=SUITS[c.suit].col;
+    inner=`<div class="t">경쟁적<br>저해제</div>${ICON.comp}<div class="e">${SUITS[c.suit].sub}과 닮음</div>`; }
+  else if(c.type==="non"){ inner=`<div class="t">비경쟁적<br>저해제</div>${ICON.non}<div class="e">언제나 이김</div>`; }
+  else if(c.type==="acid"){ col="#2f6b2a"; inner=`<div class="t">강산</div>${ICON.acid}<div class="e">단백질 판 빼고 무효</div>`; }
+  else { col="#c2410c"; inner=`<div class="t">고온</div>${ICON.heat}<div class="e">판이 무효</div>`; }
+  return `<div class="card ${opts.cls||""}" style="--c:${col}" data-id="${c.id}">${inner}${opts.win?'<div class="win">지금은 이김</div>':""}</div>`;
+}
+function sortHand(h){
+  const ord={heat:0,acid:1,non:2,comp:3,num:4}, so={amy:0,pep:1,lip:2};
+  return h.sort((a,b)=>ord[a.type]-ord[b.type] || (so[a.suit]??-1)-(so[b.suit]??-1) || (a.v||0)-(b.v||0));
+}
+
+/* ---------- 규칙 판정 ---------- */
+function leadSuitOf(trick){ const f=trick.find(t=>t.card.type==="num"||t.card.type==="comp"); return f?f.card.suit:null; }
+function legalCards(hand,trick){
+  const ls=leadSuitOf(trick);
+  if(!ls) return hand.slice();
+  const follow=hand.filter(c=>c.type==="num"&&c.suit===ls);
+  if(!follow.length) return hand.slice();
+  return hand.filter(c=>c.type!=="num"||c.suit===ls);
+}
+/* 판 결과: winner가 null이면 무효. 무효는 고온·강산 카드에서만 생긴다 */
+function resolve(trick){
+  const heat=trick.find(t=>t.card.type==="heat");
+  if(heat) return {winner:null,reason:"heat",nextLead:heat.p};
+  const ls=leadSuitOf(trick);
+  const acid=trick.find(t=>t.card.type==="acid");
+  if(acid && ls!=="pep") return {winner:null,reason:"acid",suit:ls,nextLead:acid.p};
+  const non=trick.find(t=>t.card.type==="non");
+  if(non) return {winner:non.p,reason:"non",acidOk:!!acid};
+  if(!ls) return {winner:trick[0].p,reason:"none"};
+  const nums=trick.filter(t=>t.card.type==="num"&&t.card.suit===ls);
+  const comp=trick.find(t=>t.card.type==="comp"&&t.card.suit===ls);
+  const best=nums.length?nums.reduce((a,b)=>b.card.v>a.card.v?b:a):null;
+  if(comp){
+    if(nums.length>=3) return {winner:best.p,reason:"overcome",suit:ls,n:nums.length,acidOk:!!acid};
+    return {winner:comp.p,reason:"comp",suit:ls,n:nums.length,acidOk:!!acid};
+  }
+  if(best) return {winner:best.p,reason:"normal",suit:ls,acidOk:!!acid};
+  return {winner:trick[0].p,reason:"none"};
+}
+function josa(w,pair){const [a,b]=pair.split("/");const c=w.charCodeAt(w.length-1);const has=c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28!==0;return w+(has?a:b);}
+function explainResult(r){
+  const who=r.winner===null?"":NAMES[r.winner]+" 승리. ";
+  const S=r.suit?SUITS[r.suit]:null;
+  const acidNote=r.acidOk?" 강산이 나왔지만 펩신은 강한 산성에서 잘 작용해서 판이 그대로 진행되었다.":"";
+  switch(r.reason){
+    case "heat": return "고온 때문에 효소 단백질이 변성되었다. 이 판은 아무도 가져가지 못한다.";
+    case "acid": return `강산 때문에 ${S?josa(S.enz,"이/가"):"효소가"} 작용하지 못한다. 이 판은 아무도 가져가지 못한다. (단백질 판이었다면 펩신은 강한 산성에서도 작용한다.)`;
+    case "non": return `${who}비경쟁적 저해제가 활성 부위가 아닌 다른 부위에 붙어 효소 모양을 바꿨다. 기질이 많아도 막을 수 없다.`+acidNote;
+    case "comp": return `${who}경쟁적 저해제가 ${S.enz}의 활성 부위를 먼저 차지했다. ${S.sub} 카드가 ${r.n}장뿐이라 기질이 경쟁에서 졌다. (3장이 모이면 기질이 이긴다)`+acidNote;
+    case "overcome": return `${who}${S.sub} 카드가 ${r.n}장 모여 기질 농도가 높다. 기질이 경쟁적 저해제를 밀어내고 반응했다. (목표를 맞히면 +10점)`+acidNote;
+    case "normal": return `${who}${S.sub} 카드 중 숫자가 가장 큰 카드가 이겼다.`+acidNote;
+    default: return `${who}`;
+  }
+}
+
+/* ---------- 상태 ---------- */
+let seen=[], round=0, hands=[[],[],[],[]], bids=[0,0,0,0], won=[0,0,0,0], bonus=[0,0,0,0],
+    scores=[0,0,0,0], trick=[], leader=0, turn=0, busy=false, history=[], bidding=false, waitNext=null;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));}
+
+function buildLegend(){
+  const ex=[{type:"num",suit:"amy",v:7,id:-1},{type:"comp",suit:"pep",id:-2},{type:"non",id:-3},{type:"heat",id:-4},{type:"acid",id:-5}];
+  const txt=[
+    "기질 카드(녹말·단백질·지방, 1~10): 숫자는 반응 속도이다. 같은 기질끼리 겨뤄서 큰 숫자가 이긴다.",
+    "경쟁적 저해제(기질마다 1장): 예를 들어 녹말 판에 녹말 경쟁적 저해제를 내면 숫자와 상관없이 이긴다. 단, 그 판에 녹말 카드가 3장 이상 나오면 기질이 많아 저해제가 밀려나고, 녹말 카드 중 가장 큰 숫자가 이긴다. 다른 기질 판에서는 아무 힘이 없다.",
+    "비경쟁적 저해제(2장): 어떤 판이든 이긴다. 기질이 많아도 소용없다. 2장이 함께 나오면 먼저 낸 카드가 이긴다.",
+    "고온(1장): 효소가 변성되어 판이 무효가 된다. 아무도 가져가지 못한다.",
+    "강산(1장): 판이 무효가 된다. 단, 단백질 판이면 펩신이 강한 산성에서 잘 작용해서 아무 일도 없다."];
+  $("legend").innerHTML=ex.map((c,i)=>`<div>${cardHTML(c,{cls:"small"})}<span>${txt[i]}</span></div>`).join("");
+}
+
+function newGame(){
+  round=0; scores=[0,0,0,0]; history=[]; $("log").innerHTML="";
+  show("scGame"); startRound();
+}
+function startRound(){
+  round++;
+  const n=round;
+  const deck=shuffle(makeDeck());
+  hands=[0,1,2,3].map(()=>sortHand(deck.splice(0,n)));
+  bids=[0,0,0,0]; won=[0,0,0,0]; bonus=[0,0,0,0]; trick=[]; seen=[];
+  leader=(round-1)%4; turn=-1; bidding=true;
+  renderAll();
+  setExplain(`${round}라운드: 카드 ${n}장을 받았다. 몇 판 이길지 정한다.`);
+  openBid();
+}
+function estimate(h){ // 손패로 대략 몇 판 이길지
+  let e=0;
+  for(const c of h){
+    if(c.type==="non") e+=0.9;
+    else if(c.type==="comp") e+=0.4;
+    else if(c.type==="num") e+= c.v>=10?0.75 : c.v>=8?0.5 : c.v>=6?0.25 : 0.05;
+  }
+  return e*(h.length<=2?1:0.9);
+}
+function openBid(){
+  $("bidN").textContent=round; $("bidN2").textContent=round;
+  $("bidHand").innerHTML=hands[0].map(c=>cardHTML(c,{cls:"small"})).join("");
+  const e=Math.round(estimate(hands[0]));
+  const strong=hands[0].filter(c=>c.type==="non"||(c.type==="num"&&c.v>=8)).length;
+  $("bidRef").innerHTML=`참고: 비경쟁적 저해제나 8 이상 카드가 <b>${strong}장</b> 있다. 대략 <b>${e}판</b> 정도 이길 수 있다.`;
+  const b=$("bidBtns"); b.innerHTML="";
+  for(let i=0;i<=round;i++){ const x=document.createElement("button"); x.textContent=i; x.onclick=()=>chooseBid(i); b.appendChild(x); }
+  $("bidModal").classList.add("on");
+}
+function chooseBid(i){
+  $("bidModal").classList.remove("on");
+  bids[0]=i; bidding=false;
+  for(let p=1;p<4;p++) bids[p]=botBid(hands[p]);
+  addLog(`${round}라운드 목표 — `+NAMES.map((nm,p)=>`${nm} ${bids[p]}`).join(", "));
+  turn=leader; nextTurn();
+}
+
+/* ---------- 봇 ---------- */
+function botBid(h){
+  const b=Math.round(estimate(h)+(Math.random()*0.8-0.4));
+  return Math.max(0,Math.min(h.length,b));
+}
+function power(c){ return c.type==="num"?c.v:(c.type==="comp"?11:(c.type==="non"?20:0)); }
+function isVoid(c){ return c.type==="heat"||c.type==="acid"; }
+function botChoose(p){
+  const hand=hands[p], legal=legalCards(hand,trick);
+  const need=bids[p]-won[p];
+  if(trick.length===0){
+    if(need>0){
+      const strong=legal.filter(c=>c.type==="num").sort((a,b)=>b.v-a.v)[0];
+      const non=legal.find(c=>c.type==="non");
+      if(strong && strong.v>=8) return strong;
+      if(non) return non;
+      if(strong) return strong;
+    } else {
+      const low=legal.filter(c=>c.type==="num").sort((a,b)=>a.v-b.v)[0];
+      if(low) return low;
+    }
+    return legal.slice().sort((a,b)=>power(a)-power(b))[0];
+  }
+  const winsNow=c=>resolve([...trick,{p,card:c}]).winner===p;
+  const last=trick.length===3;
+  if(need>0){
+    const winners=legal.filter(winsNow).sort((a,b)=>power(a)-power(b));
+    if(winners.length){
+      if(last) return winners[0];
+      const safe=winners.filter(c=>c.type==="non"||(c.type==="num"&&c.v>=8));
+      return (safe[0]||winners[0]);
+    }
+    const dumps=legal.filter(c=>!isVoid(c)).sort((a,b)=>power(a)-power(b));
+    return dumps[0]||legal[0];
+  } else {
+    const losers=legal.filter(c=>!winsNow(c)&&!isVoid(c)).sort((a,b)=>power(b)-power(a));
+    if(losers.length) return losers[0];
+    const v=legal.find(c=>isVoid(c)&&!winsNow(c));
+    if(v) return v;
+    return legal.slice().sort((a,b)=>power(a)-power(b))[0];
+  }
+}
+
+/* ---------- 진행 ---------- */
+function nextTurn(){
+  renderAll();
+  if(trick.length===4){ finishTrick(); return; }
+  if(turn===0){
+    setHandInteractive(true);
+    const ls=leadSuitOf(trick);
+    if(trick.length===0) setExplain("내가 판을 시작한다. 내가 낸 기질이 이번 판의 기질이 된다.");
+    else if(ls && hands[0].some(c=>c.type==="num"&&c.suit===ls)) setExplain(`이번 판 기질은 ${SUITS[ls].sub}이다. ${SUITS[ls].sub} 카드가 있으니 ${SUITS[ls].sub} 카드나 특수 카드를 낸다.`);
+    else if(ls) setExplain(`이번 판 기질은 ${SUITS[ls].sub}인데 나는 ${SUITS[ls].sub} 카드가 없다. 아무 카드나 낼 수 있다. 다른 기질 카드는 이 판을 이기지 못한다.`);
+    else setExplain("아무 카드나 낼 수 있다.");
+  } else {
+    setHandInteractive(false);
+    busy=true;
+    setExplain(`${NAMES[turn]}가 카드를 고르는 중이다.`);
+    setTimeout(()=>{ busy=false; play(turn, botChoose(turn)); }, BOT_DELAY);
+  }
+}
+function play(p,card){
+  seen.push(card);
+  hands[p]=hands[p].filter(c=>c.id!==card.id);
+  trick.push({p,card});
+  turn=(turn+1)%4;
+  nextTurn();
+}
+function finishTrick(){
+  const r=resolve(trick);
+  if(r.winner!==null){ won[r.winner]++; if(r.reason==="overcome") bonus[r.winner]++; }
+  turn=-1;
+  renderAll(r);
+  setHandInteractive(false);
+  addLog(trick.map(t=>`${NAMES[t.p]}:${cardName(t.card)}`).join(" / ")+" → "+(r.winner===null?"무효":NAMES[r.winner]));
+  const done=hands.every(h=>h.length===0);
+  $("explain").innerHTML="";
+  const t=document.createElement("div"); t.textContent=explainResult(r); $("explain").appendChild(t);
+  const btn=document.createElement("button"); btn.className="nextbtn"; btn.id="btnNext";
+  btn.textContent= done?"라운드 결과 보기":"다음 판";
+  $("explain").appendChild(btn);
+  waitNext=()=>{
+    waitNext=null; trick=[];
+    if(done){ endRound(); return; }
+    leader = r.winner!==null ? r.winner : r.nextLead;
+    turn=leader; nextTurn();
+  };
+  btn.onclick=()=>{ if(waitNext) waitNext(); };
+}
+function roundPoints(p){
+  const n=round, b=bids[p], w=won[p];
+  if(b===0) return w===0? n*10 : -n*10;
+  if(b===w) return b*20 + bonus[p]*10;
+  return -10*Math.abs(b-w);
+}
+function endRound(){
+  const pts=[0,1,2,3].map(roundPoints);
+  pts.forEach((x,p)=>scores[p]+=x);
+  history.push({round,bids:bids.slice(),won:won.slice(),pts});
+  $("rmTitle").textContent=`${round}라운드 결과`;
+  $("rmTable").innerHTML=`<tr><th></th><th>목표</th><th>이긴 판</th><th>점수</th><th>합계</th></tr>`+
+    [0,1,2,3].map(p=>`<tr><td><b>${NAMES[p]}</b></td><td>${bids[p]}</td><td>${won[p]}</td><td>${pts[p]>0?"+":""}${pts[p]}${bonus[p]&&bids[p]===won[p]&&bids[p]>0?` (보너스 ${bonus[p]*10})`:""}</td><td>${scores[p]}</td></tr>`).join("");
+  $("rmNext").textContent= round>=ROUNDS?"최종 결과 보기":"다음 라운드";
+  $("roundModal").classList.add("on");
+}
+$("rmNext").onclick=()=>{ $("roundModal").classList.remove("on"); if(round>=ROUNDS) endGame(); else startRound(); };
+function endGame(){
+  show("scEnd");
+  const order=[0,1,2,3].sort((a,b)=>scores[b]-scores[a]);
+  const myRank=order.indexOf(0)+1;
+  $("endTitle").textContent= myRank===1?"1등이다!":`${myRank}등이다`;
+  $("endTable").innerHTML=`<tr><th>순위</th><th>이름</th><th>점수</th><th>목표 맞힘</th></tr>`+
+    order.map((p,i)=>`<tr><td>${i+1}</td><td><b>${NAMES[p]}</b></td><td>${scores[p]}</td><td>${history.filter(h=>h.bids[p]===h.won[p]).length} / ${ROUNDS}</td></tr>`).join("");
+}
+
+/* ---------- 화면 ---------- */
+function goalText(){
+  if(bidding) return "몇 판 이길지 정하는 중이다.";
+  const need=bids[0]-won[0];
+  const left=hands[0].length;
+  let msg;
+  if(need>0) msg=`앞으로 <b>${need}판</b> 더 이겨야 한다.`;
+  else if(need===0) msg=`목표를 채웠다. <b>더 이기면 안 된다.</b>`;
+  else msg=`목표보다 ${-need}판 더 이겼다. 이번 라운드는 점수가 깎인다.`;
+  if(need>left) msg=`남은 카드로는 목표를 채우기 어렵다. (${need}판 더 필요, 카드 ${left}장)`;
+  return `내 목표 ${bids[0]}판 · 지금 ${won[0]}판 이김<br>${msg}`;
+}
+function renderAll(result){
+  $("goalBox").innerHTML=goalText();
+  $("roundBox").innerHTML=`라운드<b>${round} / ${ROUNDS}</b>카드 ${round}장`;
+  $("seats").innerHTML=[0,1,2,3].map(p=>`<div class="seat ${turn===p?"turn":""}">
+      <div class="nm">${NAMES[p]}</div><div class="bw">목표 ${bidding?"?":bids[p]} · 이김 ${won[p]}</div><div class="sc">${scores[p]}점 · 남은 ${hands[p].length}</div></div>`).join("");
+  $("trick").innerHTML=trick.map(t=>`<div class="slot ${result&&result.winner===t.p?"win":""}">${cardHTML(t.card,{cls:"small"})}<span>${NAMES[t.p]}</span></div>`).join("")
+    || `<div style="opacity:.6;align-self:center">판이 비어 있다</div>`;
+  const ls=leadSuitOf(trick);
+  if(ls){
+    const n=trick.filter(t=>t.card.type==="num"&&t.card.suit===ls).length;
+    const hasComp=trick.some(t=>t.card.type==="comp"&&t.card.suit===ls);
+    $("conc").innerHTML=`이번 판 기질: <b>${SUITS[ls].sub}</b> · ${SUITS[ls].sub} 카드 ${"●".repeat(n)}${"○".repeat(Math.max(0,3-n))}`+
+      (hasComp?` · 경쟁적 저해제가 있다 (●가 3개면 기질이 이긴다)`:"");
+  } else $("conc").textContent="";
+  renderHand();
+}
+let handActive=false;
+function setHandInteractive(on){ handActive=on; renderHand(); }
+/* 지금 이기는 카드가 뒤에 어떤 카드 때문에 질 수 있는지: 이번 라운드에 아직 안 나온 카드만 따진다 */
+function threatsFor(card){
+  const left=3-trick.length; // 내 뒤에 낼 사람 수
+  if(left<=0) return "내가 마지막이라 이 판은 확실히 이긴다.";
+  const out=[...hands[0],...seen];
+  const same=(a,b)=>a.type===b.type&&a.suit===b.suit&&a.v===b.v;
+  const unseen=makeDeck().filter(c=>c.type!=="non"&&!out.some(k=>same(k,c)));
+  // 비경쟁적 저해제는 2장이라 따로 센다
+  const nonLeft=2-[...hands[0],...seen].filter(c=>c.type==="non").length;
+  const pool=unseen.slice(); if(nonLeft>0) pool.push({type:"non",id:-9});
+  const base=[...trick,{p:0,card}];
+  const lose=[], voids=[], bigger=[];
+  const ls=leadSuitOf(base);
+  for(const u of pool){
+    const r=resolve([...base,{p:1,card:u}]);
+    if(r.winner===0) continue;
+    if(r.winner===null){ voids.push(cardName(u)); continue; }
+    if(u.type==="num") bigger.push(u.v); else lose.push(cardName(u));
+  }
+  if(bigger.length) lose.unshift(`더 큰 ${SUITS[ls].sub} 카드(${bigger.sort((a,b)=>a-b).join(", ")})`);
+  // 경쟁적 저해제로 이기는 중이면: 같은 기질 카드가 모여 3장이 되면 진다
+  if(card.type==="comp"&&ls===card.suit){
+    const n=base.filter(t=>t.card.type==="num"&&t.card.suit===ls).length;
+    const need=3-n, avail=unseen.filter(c=>c.type==="num"&&c.suit===ls).length;
+    if(need>0&&need<=left&&avail>=need) lose.unshift(`${SUITS[ls].sub} 카드가 ${need}장 더 나와 3장이 될 때`);
+  }
+  let t="";
+  if(lose.length) t+=`지는 경우 — ${lose.join(", ")}. `;
+  if(voids.length) t+=`무효가 되는 경우 — ${voids.join(", ")}.`;
+  return t||"뒤에 어떤 카드가 나와도 이긴다.";
+}
+function renderHand(){
+  const legal= handActive? new Set(legalCards(hands[0],trick).map(c=>c.id)) : new Set();
+  const wins=new Set();
+  if(handActive && trick.length>0) for(const c of hands[0]) if(legal.has(c.id) && resolve([...trick,{p:0,card:c}]).winner===0) wins.add(c.id);
+  $("hand").innerHTML=hands[0].map(c=>cardHTML(c,{cls: handActive?(legal.has(c.id)?"legal":"illegal"):"", win:wins.has(c.id)})).join("") || `<div style="opacity:.6;align-self:center">카드가 없다</div>`;
+  $("handLabel").textContent = handActive?"내 차례: 낼 카드를 누른다":"내 카드";
+  $("threat").innerHTML = [...wins].map(id=>{ const c=hands[0].find(x=>x.id===id); return `<div><b>${cardName(c)}</b>: ${threatsFor(c)}</div>`; }).join("");
+  $("hand").querySelectorAll(".card").forEach(el=>{
+    el.addEventListener("click",()=>{
+      if(!handActive||busy) return;
+      const id=+el.dataset.id;
+      if(!legal.has(id)){ setExplain("그 카드는 지금 낼 수 없다. 이번 판 기질과 같은 카드가 있으면 그 카드나 특수 카드를 낸다."); return; }
+      handActive=false;
+      play(0, hands[0].find(c=>c.id===id));
+    });
+  });
+}
+function setExplain(t){ $("explain").textContent=t; }
+function addLog(t){ const d=document.createElement("div"); d.textContent=t; $("log").prepend(d); }
+
+$("btnStart").onclick=newGame;
+$("btnAgain").onclick=newGame;
+buildLegend();
+</script>
+<script src="../js/backlink.js"></script>
+</body>
+</html>

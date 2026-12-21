@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>짝꿍 카드 | 쨉쌤 생명과학</title>
+<meta name="claude:search" content="짝꿍 카드는 두 원형 카드에서 서로 짝이 되는 한 쌍을 빠르게 찾는 반응 속도 카드 게임이다. 주형 DNA와 mRNA, DNA 두 가닥, 항원과 항체 모양처럼 규칙만 알면 찾을 수 있는 덱이 있다. 60초 도전이나 봇 대결로 혼자 즐긴다.">
+<style>
+  :root{color-scheme:light}
+  :root{
+    --bg:#f4f1ea; --ink:#1f2a37; --muted:#6b7280; --card:#fffdf8; --line:#e5dccb;
+    --accent:#2f7d6d; --accent2:#e07a3f; --bad:#d64545; --good:#2f9e5b;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  button{font-family:inherit}
+  .wrap{max-width:860px;margin:0 auto;padding:12px 12px 28px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  h1{font-size:1.35rem;margin:4px 0}
+  h1 small{font-size:.75rem;color:var(--muted);font-weight:500;margin-left:6px}
+  .pill{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:6px 12px;font-weight:700}
+  .screen{display:none}
+  .screen.on{display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:12px}
+  .panel h2{margin:0 0 8px;font-size:1.1rem}
+  .muted{color:var(--muted)}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:var(--ink)}
+  .opt b{display:block;font-size:1rem;margin-bottom:4px}
+  .opt span{font-size:.82rem;color:var(--muted)}
+  .opt.sel{border-color:var(--accent);background:#eef7f4}
+  .big{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;
+    background:var(--accent);color:#fff;cursor:pointer;margin-top:14px}
+  .big.alt{background:#fff;color:var(--ink);border:2px solid var(--line)}
+  ol.rules{margin:6px 0 0;padding-left:20px;line-height:1.6;font-size:.95rem}
+  .hud{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+  .hud .pill.timer{min-width:86px;justify-content:center}
+  .board{display:flex;gap:14px;justify-content:center;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .cardwrap{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .cardlabel{font-size:.8rem;font-weight:700;color:var(--muted)}
+  .disc{position:relative;width:min(88vw,380px);aspect-ratio:1;border-radius:50%;background:var(--card);
+    border:3px solid var(--ink);box-shadow:0 6px 0 rgba(31,42,55,.15);overflow:hidden;touch-action:manipulation}
+  .disc.lock{filter:grayscale(.6);opacity:.75}
+  .item{position:absolute;transform:translate(-50%,-50%) rotate(var(--r)) scale(var(--s));
+    border:2px solid var(--c);background:#fff;color:var(--ink);border-radius:12px;padding:6px 8px;
+    font-weight:800;font-size:clamp(12px,3.4vw,15px);line-height:1.2;text-align:center;max-width:34%;
+    cursor:pointer;user-select:none;word-break:keep-all;transition:box-shadow .12s, background .12s}
+  .item small{display:block;font-weight:600;font-size:.72em;color:var(--muted);margin-top:2px}
+  .item.svgi{padding:2px;border-radius:14px;max-width:none}
+  .item.svgi svg{display:block;width:clamp(56px,15vw,70px);height:clamp(56px,15vw,70px)}
+  .item.picked{background:#fff6cf;box-shadow:0 0 0 4px #f2c94c}
+  .item.hit{background:#dff5e7;box-shadow:0 0 0 4px var(--good)}
+  .item.botsaw{background:#ffe2e2;box-shadow:0 0 0 4px var(--bad)}
+  .item.wrong{animation:shake .35s}
+  @keyframes shake{0%,100%{transform:translate(-50%,-50%) rotate(var(--r)) scale(var(--s))}
+    25%{transform:translate(-56%,-50%) rotate(var(--r)) scale(var(--s))}
+    75%{transform:translate(-44%,-50%) rotate(var(--r)) scale(var(--s))}}
+  .rule{margin-top:8px;background:#1f2a37;color:#fff;border-radius:12px;padding:8px 12px;font-weight:800;text-align:center;font-size:.95rem}
+  .msg{min-height:3.2em;margin-top:10px;text-align:center;font-weight:700;padding:8px;border-radius:12px}
+  .msg.good{background:#e5f6ec;color:#1e6b3e}
+  .msg.bad{background:#fde8e8;color:#9b2c2c}
+  .msg.info{background:#eef2f7;color:#334155}
+  .review{margin-top:8px;font-size:.92rem;line-height:1.7}
+  .review li{margin-bottom:2px}
+  footer{margin-top:22px;text-align:center;font-size:.75rem;color:var(--muted)}
+  @media (min-width:820px){ .disc{width:380px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>짝꿍 카드 <small>두 카드 사이에 짝은 딱 하나다</small></h1>
+    <span class="pill" id="deckPill" style="display:none"></span>
+  </header>
+
+  <!-- 시작 화면 -->
+  <section class="screen on" id="scStart">
+    <div class="panel">
+      <h2>규칙</h2>
+      <ol class="rules">
+        <li>두 카드에는 서로 짝이 되는 것이 <b>딱 한 쌍</b> 있다. 외울 필요 없이 화면 위의 규칙만 알면 찾을 수 있다.</li>
+        <li>내 카드에서 하나, 가운데 카드에서 하나를 눌러 짝을 맞춘다.</li>
+        <li>맞히면 가운데 카드가 내 카드가 되고, 새 카드가 나온다.</li>
+        <li>틀리면 1.5초 동안 카드를 누를 수 없다. 왜 틀렸는지 확인한다.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>덱 고르기</h2>
+      <div class="grid2" id="deckOpts"></div>
+    </div>
+    <div class="panel">
+      <h2>방식 고르기</h2>
+      <div class="grid2" id="modeOpts"></div>
+    </div>
+    <button class="big" id="btnStart">시작</button>
+  </section>
+
+  <!-- 게임 화면 -->
+  <section class="screen" id="scGame">
+    <div class="hud">
+      <span class="pill" id="hudScore">내 점수 0</span>
+      <span class="pill timer" id="hudTimer">60초</span>
+      <span class="pill" id="hudBot" style="display:none">봇 0</span>
+    </div>
+    <div class="rule" id="rule"></div>
+    <div class="board">
+      <div class="cardwrap"><div class="cardlabel">내 카드</div><div class="disc" id="cardA"></div></div>
+      <div class="cardwrap"><div class="cardlabel">가운데 카드</div><div class="disc" id="cardB"></div></div>
+    </div>
+    <div class="msg info" id="msg">두 카드에서 짝이 되는 개념을 하나씩 누른다.</div>
+  </section>
+
+  <!-- 결과 화면 -->
+  <section class="screen" id="scEnd">
+    <div class="panel">
+      <h2 id="endTitle">끝</h2>
+      <p id="endText"></p>
+      <div id="endReview"></div>
+    </div>
+    <button class="big" id="btnAgain">한 번 더</button>
+    <button class="big alt" id="btnHome">처음으로</button>
+  </section>
+
+  <footer>쨉쌤의 생명과학 게임 · 짝꿍 카드 시제품 2</footer>
+</div>
+
+<script>
+"use strict";
+/* ---------------- 덱 데이터 ----------------
+   각 짝은 [A, B] 형태. 한 덱 안에서 모든 항목은 짝이 정확히 하나여야 한다. */
+const DECKS = {
+  dna: {
+    name: "주형 DNA와 mRNA", sub: "생물의 유전 · 전사 · 규칙: A→U, T→A, G→C, C→G",
+    tagA: "주형 가닥", tagB: "mRNA",
+    rule: "주형 가닥 → mRNA: A는 U, T는 A, G는 C, C는 G와 짝짓는다.",
+    pairs: null, // 매 판 새로 만든다
+    explain: (a,b)=>`주형 가닥 ${josa(a.replace(/ \(.*\)$/,""),"을/를")} 전사하면 mRNA ${josa(b.replace(/ \(.*\)$/,""),"이/가")} 된다.`
+  },
+  dna2: {
+    name: "DNA 두 가닥", sub: "생물의 유전 · 유전물질 · 규칙: A–T, G–C",
+    tagA: "DNA 한 가닥", tagB: "마주 보는 가닥",
+    rule: "DNA 두 가닥: A는 T와, G는 C와 짝을 이룬다.",
+    pairs: null,
+    explain: (a,b)=>`${a}와 ${b}는 A–T, G–C로 모두 짝이 맞는다(상보적 염기쌍).`
+  },
+  shape: {
+    name: "항원과 항체 (모양)", sub: "생명과학 · 면역 · 규칙: 돌기와 홈이 꼭 맞아야 한다",
+    tagA: "항원", tagB: "항체",
+    rule: "항원의 돌기 모양과 항체의 홈 모양이 왼쪽부터 꼭 맞아야 한다. 색은 상관없다.",
+    pairs: null, // 모양 조합으로 만든다
+    explain: ()=>`항체의 항원 결합 부위는 특정 항원 결정기와 모양이 맞을 때만 결합한다.`
+  }
+};
+
+/* 받침에 따라 조사를 고른다: josa("펩신","은/는") → "펩신은" */
+function hasBatchim(word){
+  const w=String(word).replace(/\s*\(.*\)\s*$/,"").replace(/[′'\s]+$/,"");
+  const c=w[w.length-1]; if(!c) return false;
+  const code=c.charCodeAt(0);
+  if(code>=0xAC00&&code<=0xD7A3) return (code-0xAC00)%28!==0;
+  if(/[0-9]/.test(c)) return "0136783".includes(c) && c!=="2";
+  if(/[A-Za-z]/.test(c)) return "LMNRlmnr".includes(c);
+  return false;
+}
+function josa(word,pair){ const [a,b]=pair.split("/"); return word+(hasBatchim(word)?a:b); }
+
+/* 주형 DNA 덱: 3염기를 무작위로 골라 상보적인 mRNA와 짝짓는다 */
+function makeDnaPairs(n){
+  const B="ATGC", comp={A:"U",T:"A",G:"C",C:"G"};
+  const used=new Set(), pairs=[];
+  while(pairs.length<n){
+    let t=""; for(let i=0;i<3;i++) t+=B[Math.floor(Math.random()*4)];
+    if(used.has(t)) continue; used.add(t);
+    const m=[...t].map(x=>comp[x]).join("");
+    pairs.push([`${t} (주형 DNA)`, `${m} (mRNA)`]);
+  }
+  return pairs;
+}
+/* DNA 두 가닥 덱: 4염기와 마주 보는 가닥. 한 덱 안에서 같은 글자가 두 번 나오지 않게 한다 */
+function makeDna2Pairs(n){
+  const B="ATGC", comp={A:"T",T:"A",G:"C",C:"G"};
+  const used=new Set(), pairs=[];
+  while(pairs.length<n){
+    let t=""; for(let i=0;i<4;i++) t+=B[Math.floor(Math.random()*4)];
+    const m=[...t].map(x=>comp[x]).join("");
+    if(used.has(t)||used.has(m)) continue; used.add(t); used.add(m);
+    pairs.push([t,m]);
+  }
+  return pairs;
+}
+
+/* 항원–항체 모양 덱: 항원 결정기는 왼쪽·오른쪽 돌기 모양 두 개의 조합 */
+const SHAPES=["tri","sq","round","zig"];
+function shapePath(kind, x, w, baseY){
+  // 항원의 돌기와 항체의 홈은 같은 모양 좌표를 쓴다(둘 다 위쪽으로 10만큼)
+  const y2=baseY-10;
+  if(kind==="tri")  return `L${x+w/2},${y2} L${x+w},${baseY}`;
+  if(kind==="sq")   return `L${x+2},${y2} L${x+w-2},${y2} L${x+w},${baseY}`;
+  if(kind==="round")return `A${w/2},10 0 0 1 ${x+w},${baseY}`;
+  if(kind==="zig")  return `L${x+w/4},${y2} L${x+w/2},${baseY} L${x+3*w/4},${y2} L${x+w},${baseY}`;
+}
+function antigenSVG(l,r,col){
+  // 몸체(원) 위에 항원 결정기(두 돌기)
+  const p=`M14,34 ${shapePath(l,14,16,34)} L34,34 ${shapePath(r,34,16,34)} L50,34 L50,40 L14,40 Z`;
+  return `<svg viewBox="0 0 64 64"><circle cx="32" cy="50" r="13" fill="${col}" opacity=".35"/>
+    <path d="${p}" fill="${col}" stroke="#1f2a37" stroke-width="1.6" stroke-linejoin="round"/>
+    <rect x="22" y="40" width="20" height="6" fill="${col}" opacity=".6"/></svg>`;
+}
+function antibodySVG(l,r){
+  // Y자 항체를 거꾸로 그린 모양: 위에 줄기, 아래 결합 부위에 두 홈
+  const p=`M14,40 ${shapePath(l,14,16,40)} L34,40 ${shapePath(r,34,16,40)} L50,40 L50,26 L14,26 Z`;
+  return `<svg viewBox="0 0 64 64">
+    <path d="M32,4 L32,16 M32,16 L20,26 M32,16 L44,26" stroke="#1f2a37" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="${p}" fill="#c9d7f2" stroke="#1f2a37" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+}
+function makeShapePairs(){
+  const cols=["#e07a3f","#2f7d6d","#8a5cc2","#d64545"];
+  const pairs=[];
+  for(const l of SHAPES) for(const r of SHAPES){
+    if(l===r) continue;
+    const col=cols[Math.floor(Math.random()*cols.length)]; // 색은 결합과 관계없다(헷갈리게 하는 요소)
+    pairs.push([{svg:antigenSVG(l,r,col),key:"ag-"+l+r},{svg:antibodySVG(l,r),key:"ab-"+l+r}]);
+  }
+  return pairs; // 12쌍
+}
+
+/* ---------------- 상태 ---------------- */
+const MODES = {
+  time:{name:"혼자 60초 도전", sub:"60초 동안 짝을 최대한 많이 찾는다"},
+  bot:{name:"봇과 대결", sub:"먼저 10점을 얻으면 이긴다. 봇은 몇 초 뒤에 짝을 찾는다"}
+};
+let deckKey="dna", modeKey="time";
+let pairs=[], cardA=[], cardB=[], target=null; // card는 {pi, side} 목록
+let score=0, botScore=0, timeLeft=60, timerId=null, botId=null, locked=false, picked=null, mistakes=[], found=[];
+let roundStart=0, roundId=0, botShown=false;
+
+const $=id=>document.getElementById(id);
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id)); }
+
+function buildOptions(){
+  const d=$("deckOpts"); d.innerHTML="";
+  for(const [k,v] of Object.entries(DECKS)){
+    const b=document.createElement("button"); b.className="opt"+(k===deckKey?" sel":"");
+    b.innerHTML=`<b>${v.name}</b><span>${v.sub}</span>`;
+    b.onclick=()=>{deckKey=k;buildOptions();};
+    d.appendChild(b);
+  }
+  const m=$("modeOpts"); m.innerHTML="";
+  for(const [k,v] of Object.entries(MODES)){
+    const b=document.createElement("button"); b.className="opt"+(k===modeKey?" sel":"");
+    b.innerHTML=`<b>${v.name}</b><span>${v.sub}</span>`;
+    b.onclick=()=>{modeKey=k;buildOptions();};
+    m.appendChild(b);
+  }
+}
+
+function shuffle(a){ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+const PER_CARD=6;
+
+/* 내 카드(cardA)가 주어지면, 짝이 딱 하나만 있는 가운데 카드(cardB)를 만든다 */
+function makeCenter(){
+  const inA=new Set(cardA.map(x=>x.pi));
+  // 목표 짝: 내 카드 항목 중 하나를 골라 그 짝을 가운데 카드에 둔다
+  const t=cardA[Math.floor(Math.random()*cardA.length)];
+  const center=[{pi:t.pi, side:1-t.side}];
+  // 나머지는 내 카드에 없는 짝에서 고르고, 한 짝에서는 한쪽만 쓴다
+  const others=shuffle([...Array(pairs.length).keys()].filter(i=>!inA.has(i)));
+  for(const i of others){ if(center.length>=PER_CARD) break; center.push({pi:i, side:Math.random()<.5?0:1}); }
+  target=t.pi;
+  return shuffle(center);
+}
+function firstCard(){
+  const idx=shuffle([...Array(pairs.length).keys()]).slice(0,PER_CARD);
+  return idx.map(i=>({pi:i, side:Math.random()<.5?0:1}));
+}
+
+const POS=[[50,50],[50,17],[81,38],[70,77],[30,77],[19,38]];
+const COLS=["#2f7d6d","#e07a3f","#3d6fb6","#8a5cc2","#c0912a","#d64545"];
+function renderCard(el, card, who){
+  el.innerHTML="";
+  const pos=shuffle(POS.slice());
+  const isShape=deckKey==="shape";
+  card.forEach((it,k)=>{
+    const v=pairs[it.pi][it.side];
+    const div=document.createElement("div");
+    div.className="item"+(typeof v==="object"?" svgi":"");
+    const rot=isShape?(Math.random()*20-10):(Math.random()*40-20);
+    const sc=k===0?1:(0.88+Math.random()*0.24);
+    div.style.setProperty("--r",rot.toFixed(1)+"deg");
+    div.style.setProperty("--s",sc.toFixed(2));
+    div.style.setProperty("--c",COLS[(it.pi+k)%COLS.length]);
+    div.style.left=pos[k][0]+"%"; div.style.top=pos[k][1]+"%";
+    if(typeof v==="object") div.innerHTML=v.svg;
+    else div.innerHTML=v.replace(/ \((.+)\)$/,"<small>$1</small>");
+    div.dataset.pi=it.pi; div.dataset.who=who;
+    div.addEventListener("pointerdown",e=>{e.preventDefault();onPick(div,it,who);});
+    el.appendChild(div);
+  });
+}
+function label(pi,side){
+  const v=pairs[pi][side];
+  return typeof v==="object"?(side===0?"이 항원":"이 항체"):v;
+}
+
+function startGame(){
+  const D=DECKS[deckKey];
+  pairs = deckKey==="dna"?makeDnaPairs(12): deckKey==="dna2"?makeDna2Pairs(12): makeShapePairs();
+  score=0; botScore=0; mistakes=[]; found=[]; picked=null; locked=false; botShown=false;
+  cardA=firstCard(); cardB=makeCenter();
+  $("deckPill").style.display=""; $("deckPill").textContent=D.name;
+  $("hudBot").style.display = modeKey==="bot"?"":"none";
+  $("hudTimer").style.display = modeKey==="time"?"":"none";
+  updateHud();
+  show("scGame");
+  drawRound();
+  $("rule").textContent="규칙 — "+D.rule;
+  setMsg("info", `${D.tagA}와 ${D.tagB}의 짝을 찾는다. 위의 규칙만 알면 찾을 수 있다.`);
+  clearInterval(timerId);
+  if(modeKey==="time"){
+    timeLeft=60; $("hudTimer").textContent=timeLeft+"초";
+    timerId=setInterval(()=>{ timeLeft--; $("hudTimer").textContent=timeLeft+"초"; if(timeLeft<=0) endGame(); },1000);
+  }
+}
+function drawRound(){
+  renderCard($("cardA"),cardA,"A"); renderCard($("cardB"),cardB,"B");
+  roundStart=performance.now(); roundId++;
+  scheduleBot();
+}
+function scheduleBot(){
+  clearTimeout(botId);
+  if(modeKey!=="bot") return;
+  const ms=3200+Math.random()*4200 - Math.min(botScore,6)*120; // 점점 조금 빨라진다
+  botId=setTimeout(botFinds, ms);
+}
+function botFinds(){
+  if(picked==="__end") return;
+  locked=true; botShown=true;
+  botScore++; updateHud();
+  mark("botsaw");
+  setMsg("bad", `봇이 먼저 찾았다: ${pairText(target)}`);
+  if(botScore>=10){ setTimeout(endGame,1300); return; }
+  setTimeout(nextRound,1500);
+}
+function pairText(pi){
+  const D=DECKS[deckKey];
+  if(deckKey==="shape") return "모양이 꼭 맞는 항원과 항체";
+  return `${pairs[pi][0]} – ${pairs[pi][1]}`;
+}
+function mark(cls){
+  document.querySelectorAll(`.item[data-pi="${target}"]`).forEach(e=>e.classList.add(cls));
+}
+function onPick(div,it,who){
+  if(locked) return;
+  if(!picked){ picked={div,it,who}; div.classList.add("picked"); return; }
+  if(picked.who===who){ // 같은 카드에서 다시 고르면 선택을 바꾼다
+    picked.div.classList.remove("picked"); picked={div,it,who}; div.classList.add("picked"); return;
+  }
+  const a=picked, b={div,it,who}; picked=null;
+  a.div.classList.remove("picked");
+  if(a.it.pi===b.it.pi){ // 정답
+    locked=true; clearTimeout(botId);
+    score++; updateHud();
+    found.push({pi:a.it.pi, t:(performance.now()-roundStart)/1000});
+    mark("hit");
+    const D=DECKS[deckKey];
+    setMsg("good", "짝이다! "+(deckKey==="shape"?D.explain():D.explain(pairs[target][0],pairs[target][1])));
+    if(modeKey==="bot" && score>=10){ setTimeout(endGame,1100); return; }
+    setTimeout(nextRound,900);
+  } else { // 오답
+    locked=true;
+    a.div.classList.add("wrong"); b.div.classList.add("wrong");
+    const la=label(a.it.pi,a.it.side), lb=label(b.it.pi,b.it.side);
+    let why;
+    if(deckKey==="shape") why="모양이 맞지 않으면 결합하지 않는다. 돌기와 홈을 왼쪽부터 하나씩 비교한다.";
+    else {
+      const pa=pairs[a.it.pi][1-a.it.side], pb=pairs[b.it.pi][1-b.it.side];
+      const nice=v=>String(v).replace(/^(.+) \((.+)\)$/,"$2 $1");
+      why=`${nice(la)}의 짝은 ${nice(pa)}, ${nice(lb)}의 짝은 ${nice(pb)}이다.`;
+    }
+    mistakes.push(deckKey==="shape"?"모양 짝 오답":`${la} ≠ ${lb}`.replace(/ \(([^)]*)\)/g,""));
+    setMsg("bad","짝이 아니다. "+why);
+    $("cardA").classList.add("lock"); $("cardB").classList.add("lock");
+    const rid=roundId;
+    setTimeout(()=>{ if(rid===roundId && !botShown) locked=false; $("cardA").classList.remove("lock"); $("cardB").classList.remove("lock");
+      document.querySelectorAll(".wrong").forEach(e=>e.classList.remove("wrong")); },1500);
+  }
+}
+function nextRound(){
+  if(!$("scGame").classList.contains("on")) return;
+  cardA=cardB; cardB=makeCenter(); locked=false; picked=null; botShown=false;
+  drawRound();
+}
+function updateHud(){
+  $("hudScore").textContent="내 점수 "+score;
+  $("hudBot").textContent="봇 "+botScore;
+}
+function setMsg(kind,text){ const m=$("msg"); m.className="msg "+kind; m.textContent=text; }
+
+function endGame(){
+  clearInterval(timerId); clearTimeout(botId); locked=true; picked="__end";
+  show("scEnd");
+  const D=DECKS[deckKey];
+  if(modeKey==="time"){
+    $("endTitle").textContent=`60초 동안 ${score}쌍을 찾았다`;
+    $("endText").textContent = score>=15?"아주 빠르다. 다른 덱에도 도전한다.": score>=8?"좋다. 헷갈린 짝을 다시 확인한다.":"짝을 먼저 익히고 다시 도전한다.";
+  } else {
+    const win=score>botScore;
+    $("endTitle").textContent = win?`이겼다! ${score} : ${botScore}`:`졌다. ${score} : ${botScore}`;
+    $("endText").textContent = win?"봇보다 먼저 짝을 찾았다.":"헷갈린 짝을 확인하고 다시 도전한다.";
+  }
+  let html="";
+  if(deckKey!=="shape"){
+    html+=`<h2 style="margin-top:12px">이 덱의 짝</h2><ul class="review">`+
+      pairs.map(p=>`<li><b>${p[0]}</b> – ${p[1]}</li>`).join("")+`</ul>`;
+  }
+  if(mistakes.length){
+    html+=`<h2 style="margin-top:12px">헷갈린 짝</h2><ul class="review">`+
+      [...new Set(mistakes)].slice(0,8).map(m=>`<li>${m}</li>`).join("")+`</ul>`;
+  }
+  $("endReview").innerHTML=html;
+}
+
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnHome").onclick=()=>{ $("deckPill").style.display="none"; show("scStart"); };
+buildOptions();
+</script>
+<script src="../js/backlink.js"></script>
+</body>
+</html>

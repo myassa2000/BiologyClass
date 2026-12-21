@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>코돈 타일 | 쨉쌤 생명과학</title>
+<meta name="claude:search" content="코돈 타일은 염기 타일 A, U, G, C로 코돈을 만들어 단백질 주문서를 채우는 게임이다. 코돈표에서 지금 필요한 아미노산이 색으로 표시되고, 내 타일로 만들 수 있는 코돈을 누르면 놓인다. 봇과 먼저 타일을 다 쓰는 경주를 한다.">
+<style>
+  :root{color-scheme:light;--bg:#f6f2ea;--ink:#1f2a37;--muted:#6b7280;--card:#fffdf8;--line:#e3d9c6;
+    --A:#d64545;--U:#c49322;--G:#2f8f5b;--C:#3d6fb6;--J:#7a4fb3;--o0:#3d6fb6;--o1:#e07a3f;--ok:#2f9e5b}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+  button{font-family:inherit}
+  .wrap{max-width:980px;margin:0 auto;padding:10px 10px 24px}
+  h1{font-size:1.3rem;margin:4px 0 8px}
+  h1 small{font-size:.75rem;color:var(--muted);font-weight:500;margin-left:6px}
+  .screen{display:none}.screen.on{display:block}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px}
+  .panel h2{font-size:1.05rem;margin:0 0 8px}
+  .panel ol,.panel ul{margin:4px 0;padding-left:20px;line-height:1.7;font-size:.95rem}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:12px;text-align:left;cursor:pointer;color:var(--ink)}
+  .opt b{display:block}.opt span{font-size:.82rem;color:var(--muted)}
+  .opt.sel{border-color:var(--G);background:#eef8f2}
+  .big{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:1.05rem;font-weight:800;background:var(--ink);color:#fff;cursor:pointer;margin-top:12px}
+  .hud{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:800;font-size:.88rem}
+  .pill.turn{border-color:var(--ink);box-shadow:0 0 0 2px #f2c94c}
+  .todo{margin-top:8px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;font-size:1rem;font-weight:700;line-height:1.5}
+  .todo b{color:#f2c94c}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+  @media(min-width:860px){ .layout{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)} }
+  .orders{display:grid;gap:8px}
+  .order{background:var(--card);border:3px solid var(--oc);border-radius:14px;padding:8px;position:relative}
+  .order .oh{display:flex;justify-content:space-between;font-size:.82rem;font-weight:800;color:var(--oc);margin-bottom:6px}
+  .seq{display:flex;flex-wrap:wrap;gap:5px}
+  .aa{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:5px 4px;border-radius:10px;background:#f3eee3}
+  .aa .nm{font-weight:900;font-size:.95rem}
+  .aa .ko{font-size:.66rem;color:var(--muted);line-height:1}
+  .aa.next{background:var(--oc);color:#fff}
+  .aa.next .ko{color:#fff}
+  .aa.stop .nm{color:#9b2c2c}
+  .aa.next.stop .nm{color:#fff}
+  .codon{display:flex;gap:1px;min-height:22px}
+  .codon .empty{width:15px;height:20px;border:1px dashed #cbbfa6;border-radius:4px}
+  .aa.next .codon .empty{border-color:#fff}
+  .tile{display:inline-flex;align-items:center;justify-content:center;font-weight:900;color:#fff;border-radius:6px;user-select:none;position:relative}
+  .tile.s{width:16px;height:20px;font-size:.75rem;border-radius:4px}
+  .tile.l{width:40px;height:48px;font-size:1.35rem;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+  .tile.A{background:var(--A)}.tile.U{background:var(--U)}.tile.G{background:var(--G)}.tile.C{background:var(--C)}.tile.J{background:var(--J)}
+  .done{position:absolute;inset:0;background:rgba(255,253,248,.88);display:flex;align-items:center;justify-content:center;font-weight:900;border-radius:12px;color:var(--ok);font-size:1.1rem}
+  .handbox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+  .handtop{font-size:.88rem;font-weight:800}
+  .hand{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;justify-content:center}
+  .count{font-size:.8rem;color:var(--muted);text-align:center;margin-top:6px}
+  .endbtn{display:block;width:100%;border:0;border-radius:12px;padding:13px;font-weight:900;cursor:pointer;font-size:1rem;margin-top:10px;background:var(--ink);color:#fff}
+  .endbtn:disabled{opacity:.4;cursor:not-allowed}
+  .msg{margin-top:10px;background:#eef2f7;border-radius:12px;padding:8px 10px;font-size:.92rem;line-height:1.55;min-height:3em}
+  .msg.good{background:#e5f6ec}.msg.bad{background:#fde8e8}
+  .log{font-size:.78rem;color:var(--muted);margin-top:8px;max-height:80px;overflow:auto;line-height:1.5}
+  .tablebox{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+  .tablebox .th{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;font-weight:800;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+  .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:.72rem;font-weight:700;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:3px}
+  table.ct{border-collapse:collapse;width:100%;table-layout:fixed;font-size:.74rem;text-align:center}
+  table.ct th{background:#f3eee3;padding:3px 0;font-size:.72rem}
+  table.ct td{border:1px solid #ece6da;padding:0}
+  table.ct td button{display:block;width:100%;border:0;background:transparent;padding:5px 1px;font-family:inherit;font-size:.74rem;color:#9aa3ad;cursor:default;line-height:1.2}
+  table.ct td button b{font-weight:600}
+  table.ct td.need button{color:var(--ink);font-weight:800;background:color-mix(in srgb,var(--oc) 16%,#fff)}
+  table.ct td.need button b{color:var(--oc);font-weight:900}
+  table.ct td.can button{background:var(--ok);color:#fff;cursor:pointer;box-shadow:inset 0 0 0 2px #1d6b3c}
+  table.ct td.can button b{color:#fff}
+  table.ct td.stopc button{color:#c47b7b}
+  table.ct td.need.stopc button b{color:#9b2c2c}
+  table.res{width:100%;border-collapse:collapse;font-size:.92rem}
+  table.res td,table.res th{border-bottom:1px solid var(--line);padding:6px;text-align:center}
+  footer{margin-top:18px;text-align:center;font-size:.75rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>코돈 타일 <small>염기 타일로 주문받은 단백질을 만든다</small></h1>
+
+  <section class="screen on" id="scStart">
+    <div class="panel">
+      <h2>이렇게 한다</h2>
+      <ol>
+        <li>모두 염기 타일(A, U, G, C) 10개를 받는다. ★은 어떤 염기든 될 수 있다.</li>
+        <li>주문서 2장에 만들 단백질이 있다. <b>색칠된 칸이 지금 만들 아미노산</b>이다.</li>
+        <li>코돈표에서 그 아미노산이 색으로 표시된다. 내 타일로 만들 수 있는 코돈은 <b>초록 칸</b>이 된다.</li>
+        <li><b>초록 칸을 누르면</b> 내 타일로 그 코돈이 놓인다. 여러 번 놓아도 된다.</li>
+        <li>놓을 코돈이 없으면 <b>차례 끝내기</b>를 눌러 타일 2개를 가져온다.</li>
+        <li>타일을 먼저 다 쓰는 사람이 이긴다. 점수는 코돈 1개에 1점, 주문서 완성에 3점, 타일을 다 쓰면 5점이다.</li>
+      </ol>
+    </div>
+    <div class="panel">
+      <h2>난이도</h2>
+      <div class="row2">
+        <button class="opt sel" data-lv="1"><b>쉬움</b><span>봇은 한 차례에 코돈을 1개만 놓는다</span></button>
+        <button class="opt" data-lv="2"><b>보통</b><span>봇은 한 차례에 코돈을 2개까지 놓는다</span></button>
+      </div>
+    </div>
+    <button class="big" id="btnStart">시작 (봇 1명과 대결)</button>
+  </section>
+
+  <section class="screen" id="scGame">
+    <div class="hud" id="hud"></div>
+    <div class="todo" id="todo"></div>
+    <div class="layout">
+      <div>
+        <div class="orders" id="orders"></div>
+        <div class="handbox" style="margin-top:10px">
+          <div class="handtop">내 타일</div>
+          <div class="hand" id="hand"></div>
+          <div class="count" id="count"></div>
+          <button class="endbtn" id="btnEnd">차례 끝내기</button>
+          <div class="msg" id="msg">초록 칸을 누르면 코돈이 놓인다.</div>
+          <div class="log" id="log"></div>
+        </div>
+      </div>
+      <div class="tablebox">
+        <div class="th"><span>유전부호표 (mRNA 코돈 5′→3′)</span>
+          <span class="legend"><span><i style="background:color-mix(in srgb,var(--o0) 25%,#fff)"></i>주문서 1</span><span><i style="background:color-mix(in srgb,var(--o1) 25%,#fff)"></i>주문서 2</span><span><i style="background:var(--ok)"></i>지금 만들 수 있다</span></span></div>
+        <div id="ct"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="scEnd">
+    <div class="panel">
+      <h2 id="endTitle">결과</h2>
+      <table class="res" id="endTable"></table>
+    </div>
+    <div class="panel">
+      <h2>개념 정리</h2>
+      <ul>
+        <li>mRNA의 염기 3개(코돈)가 아미노산 1개를 지정한다.</li>
+        <li>번역은 개시 코돈 AUG(메싸이오닌)에서 시작해 종결 코돈 UAA, UAG, UGA에서 끝난다. 종결 코돈은 아미노산을 지정하지 않는다.</li>
+        <li>아미노산 대부분은 여러 코돈이 지정한다. 예를 들어 글라이신은 GGU, GGC, GGA, GGG가 모두 지정한다.</li>
+      </ul>
+    </div>
+    <button class="big" id="btnAgain">다시 하기</button>
+  </section>
+
+  <footer>쨉쌤의 생명과학 게임 · 코돈 타일 시제품 2</footer>
+</div>
+
+<script>
+"use strict";
+{
+/* ---------- 유전부호 ---------- */
+const BASES="UCAG";
+const CODE_STR="FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG";
+const ONE2THREE={F:"Phe",L:"Leu",S:"Ser",Y:"Tyr","*":"종결",C:"Cys",W:"Trp",P:"Pro",H:"His",Q:"Gln",R:"Arg",I:"Ile",M:"Met",T:"Thr",N:"Asn",K:"Lys",V:"Val",A:"Ala",D:"Asp",E:"Glu",G:"Gly"};
+const KO={Phe:"페닐알라닌",Leu:"류신",Ser:"세린",Tyr:"타이로신",Cys:"시스테인",Trp:"트립토판",Pro:"프롤린",His:"히스티딘",Gln:"글루타민",Arg:"아르지닌",
+  Ile:"아이소류신",Met:"메싸이오닌",Thr:"트레오닌",Asn:"아스파라진",Lys:"라이신",Val:"발린",Ala:"알라닌",Asp:"아스파트산",Glu:"글루탐산",Gly:"글라이신","종결":"종결 코돈"};
+const CODON={};
+let ci=0;
+for(const a of BASES) for(const b of BASES) for(const c of BASES) CODON[a+b+c]=ONE2THREE[CODE_STR[ci++]];
+const SYN={}; for(const [k,v] of Object.entries(CODON)) (SYN[v]=SYN[v]||[]).push(k);
+// 주문서 가운데 아미노산: 코돈이 2개 이상인 것만 써서 너무 막히지 않게 한다
+const AAS=Object.keys(SYN).filter(a=>a!=="종결"&&a!=="Met"&&SYN[a].length>=2);
+const OCOL=["var(--o0)","var(--o1)"];
+const HAND=10, DRAW=2;
+
+/* ---------- 상태 ---------- */
+let lv=1, players=[], bag=[], orders=[], turn=0, placed=0, passStreak=0, over=false, tileId=0, orderNo=0;
+const $=id=>document.getElementById(id);
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id));}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+document.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{lv=+b.dataset.lv;document.querySelectorAll("[data-lv]").forEach(x=>x.classList.toggle("sel",x===b));});
+
+function newTile(b){ return {id:tileId++, b, joker:b==="J"}; }
+function makeBag(){
+  const t=[];
+  // AUG와 종결 코돈(UAA, UAG, UGA)에 A·U가 많이 쓰여서 A·U를 조금 더 넣는다
+  const COUNT={A:18,U:19,G:15,C:12,J:3};
+  for(const b of "AUGCJ") for(let i=0;i<COUNT[b];i++) t.push(newTile(b));
+  return shuffle(t);
+}
+function draw(p,n){ let k=0; for(;k<n&&bag.length;k++) players[p].hand.push(bag.pop()); return k; }
+function newOrder(){
+  const len=1+Math.floor(Math.random()*3);
+  const seq=["Met"]; for(let i=0;i<len;i++) seq.push(AAS[Math.floor(Math.random()*AAS.length)]); seq.push("종결");
+  return {no:++orderNo, seq, codons:seq.map(()=>null), done:false};
+}
+function nextIdx(o){ return o.done?-1:o.codons.findIndex(c=>c===null); }
+function need(o){ const i=nextIdx(o); return i<0?null:o.seq[i]; }
+function aaName(aa){ return aa==="종결"?"종결 코돈":`${aa}(${KO[aa]})`; }
+
+/* 손 타일로 코돈을 만들 수 있으면 쓸 타일 목록을 돌려준다 (★은 마지막에 쓴다) */
+function pickTiles(hand,cod){
+  const used=new Set(), pick=[];
+  for(const base of cod){
+    const t=hand.find(x=>!used.has(x.id)&&!x.joker&&x.b===base) || hand.find(x=>!used.has(x.id)&&x.joker);
+    if(!t) return null;
+    used.add(t.id); pick.push({tile:t,base});
+  }
+  return pick;
+}
+/* 지금 놓을 수 있는 코돈: [{cod, k(주문서 번호)}] */
+function playable(hand){
+  const out=[];
+  orders.forEach((o,k)=>{ const aa=need(o); if(!aa) return;
+    for(const cod of SYN[aa]) if(pickTiles(hand,cod)) out.push({cod,k}); });
+  return out;
+}
+
+/* ---------- 흐름 ---------- */
+function startGame(){
+  bag=makeBag(); orderNo=0; orders=[newOrder(),newOrder()];
+  players=[{name:"나",hand:[],score:0,bot:false},{name:"봇",hand:[],score:0,bot:true}];
+  draw(0,HAND); draw(1,HAND);
+  turn=0; passStreak=0; over=false; $("log").innerHTML="";
+  show("scGame"); beginTurn();
+}
+function beginTurn(){
+  placed=0; render();
+  if(players[turn].bot){ setMsg("","봇의 차례이다."); setTimeout(botTurn,900); }
+  else{
+    const can=playable(players[0].hand).length;
+    setMsg("", can?"초록 칸을 누르면 그 코돈이 놓인다.":"지금은 만들 수 있는 코돈이 없다. 차례 끝내기를 눌러 타일 2개를 가져온다.");
+  }
+}
+function placeCodon(p,k,cod){
+  const P=players[p], o=orders[k], i=nextIdx(o), aa=o.seq[i];
+  const pick=pickTiles(P.hand,cod);
+  o.codons[i]=pick.map(x=>({b:x.base,joker:x.tile.joker}));
+  P.hand=P.hand.filter(t=>!pick.some(x=>x.tile.id===t.id));
+  P.score+=1; placed++;
+  let txt=`${P.name}: ${cod} → ${aaName(aa)} +1점.`;
+  if(aa==="Met") txt+=" 개시 코돈이 놓여 번역이 시작되었다.";
+  else if(aa==="종결"){ P.score+=3; o.done=true; txt+=" 종결 코돈으로 단백질이 완성되었다! +3점";
+    setTimeout(()=>{ if(orders[k]===o){ orders[k]=newOrder(); render(); } },1000); }
+  else if(SYN[aa].length>1) txt+=` ${KO[aa]}을 지정하는 코돈은 ${SYN[aa].join(", ")}로 ${SYN[aa].length}개이다.`;
+  log(txt);
+  return txt;
+}
+function endTurn(){
+  if(over) return;
+  const P=players[turn];
+  if(placed===0){
+    const n=draw(turn,DRAW);
+    log(n?`${P.name}: 놓을 코돈이 없어 타일 ${n}개를 가져왔다.`:`${P.name}: 놓을 코돈이 없고 주머니도 비었다.`);
+    passStreak++;
+  } else passStreak=0;
+  if(P.hand.length===0){ P.score+=5; log(`${P.name}: 타일을 모두 썼다! +5점`); return finish(); }
+  if(!bag.length && passStreak>=players.length) return finish();
+  turn=(turn+1)%players.length;
+  beginTurn();
+}
+function finish(){
+  over=true; render();
+  setTimeout(()=>{
+    show("scEnd");
+    const me=players[0], bot=players[1];
+    let title;
+    if(me.hand.length===0) title="이겼다! 타일을 먼저 다 썼다.";
+    else if(bot.hand.length===0) title="봇이 타일을 먼저 다 썼다.";
+    else title= me.score>bot.score?"이겼다! 점수가 더 높다.": me.score===bot.score?"비겼다.":"봇이 점수가 더 높다.";
+    $("endTitle").textContent=title;
+    $("endTable").innerHTML=`<tr><th>이름</th><th>점수</th><th>남은 타일</th></tr>`+
+      players.map(p=>`<tr><td><b>${p.name}</b></td><td>${p.score}</td><td>${p.hand.length}</td></tr>`).join("");
+  },900);
+}
+
+/* ---------- 봇 ---------- */
+function botTurn(){
+  if(over) return;
+  const P=players[1];
+  let n=0;
+  const jok=c=>pickTiles(P.hand,c.cod).filter(x=>x.tile.joker).length;
+  const step=()=>{
+    if(over) return;
+    const opts=playable(P.hand);
+    if(n<lv && opts.length){
+      opts.sort((a,b)=>jok(a)-jok(b)); // ★을 덜 쓰는 코돈부터
+      const c=opts[0];
+      const txt=placeCodon(1,c.k,c.cod); n++;
+      render(); setMsg("",txt);
+      setTimeout(step,900);
+    } else setTimeout(endTurn,500);
+  };
+  step();
+}
+
+/* ---------- 화면 ---------- */
+function render(){
+  const me=players[0], myTurn=!players[turn].bot&&!over;
+  $("hud").innerHTML=players.map((p,i)=>`<span class="pill ${i===turn&&!over?"turn":""}">${p.name} ${p.score}점 · 타일 ${p.hand.length}개</span>`).join("")+
+    `<span class="pill">주머니 ${bag.length}</span>`;
+  const needs=orders.map(need);
+  const can=myTurn?playable(me.hand):[];
+  if(!myTurn) $("todo").textContent= over?"게임이 끝났다.":"봇의 차례이다. 잠깐 기다린다.";
+  else {
+    const list=orders.map((o,k)=>needs[k]?`주문서 ${o.no}은 <b>${aaName(needs[k])}</b>`:"").filter(Boolean).join(", ");
+    $("todo").innerHTML= can.length? `지금 만들 것: ${list}. 코돈표의 초록 칸을 누른다.` : `지금 만들 것: ${list}. 만들 수 있는 코돈이 없으니 차례 끝내기를 누른다.`;
+  }
+  $("orders").innerHTML=orders.map((o,k)=>{
+    const i=nextIdx(o);
+    return `<div class="order" style="--oc:${OCOL[k]}">
+      <div class="oh"><span>주문서 ${o.no}</span><span>${o.seq.length}코돈 · 완성하면 +3</span></div>
+      <div class="seq">${o.seq.map((aa,j)=>`<div class="aa ${j===i?"next":""} ${aa==="종결"?"stop":""}">
+          <span class="nm">${aa}</span><span class="ko">${aa==="종결"?"&nbsp;":KO[aa]}</span>
+          <div class="codon">${o.codons[j]?o.codons[j].map(t=>`<span class="tile s ${t.b}">${t.b}</span>`).join(""):'<span class="empty"></span><span class="empty"></span><span class="empty"></span>'}</div>
+        </div>`).join("")}</div>
+      ${o.done?'<div class="done">완성!</div>':""}
+    </div>`;
+  }).join("");
+  $("hand").innerHTML=me.hand.slice().sort((a,b)=>"AUGCJ".indexOf(a.b)-"AUGCJ".indexOf(b.b))
+    .map(t=>`<span class="tile l ${t.b}">${t.joker?"★":t.b}</span>`).join("")||'<span style="color:var(--muted)">타일이 없다</span>';
+  const cnt={A:0,U:0,G:0,C:0,J:0}; me.hand.forEach(t=>cnt[t.b]++);
+  $("count").textContent=`A ${cnt.A} · U ${cnt.U} · G ${cnt.G} · C ${cnt.C} · ★ ${cnt.J}`;
+  $("btnEnd").disabled=!myTurn;
+  $("btnEnd").textContent= placed?"차례 끝내기":(bag.length?`차례 끝내기 (타일 ${Math.min(DRAW,bag.length)}개 가져오기)`:"차례 끝내기");
+  renderTable(needs,can);
+}
+function renderTable(needs,can){
+  const canMap={}; can.forEach(c=>{ if(!(c.cod in canMap)) canMap[c.cod]=c.k; });
+  let h=`<table class="ct"><tr><th style="width:9%">첫째</th>${[...BASES].map(b=>`<th>둘째 ${b}</th>`).join("")}<th style="width:9%">셋째</th></tr>`;
+  for(const a of BASES) for(const c of BASES){
+    h+=`<tr>${c==="U"?`<th rowspan="4">${a}</th>`:""}${[...BASES].map(b=>{
+      const cod=a+b+c, aa=CODON[cod];
+      const k=needs.indexOf(aa);
+      const cls=[aa==="종결"?"stopc":"", k>=0?"need":"", cod in canMap?"can":""].join(" ");
+      const oc= k>=0?`style="--oc:${OCOL[k]}"`:"";
+      return `<td class="${cls}" ${oc}><button data-cod="${cod}" ${cod in canMap?"":'tabindex="-1"'}>${cod}<br><b>${aa==="종결"?"종결":aa}</b></button></td>`;
+    }).join("")}<th>${c}</th></tr>`;
+  }
+  h+=`</table>`;
+  $("ct").innerHTML=h;
+  $("ct").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>onCodon(b.dataset.cod,canMap)));
+}
+function onCodon(cod,canMap){
+  if(players[turn].bot||over) return;
+  const aa=CODON[cod];
+  if(!(cod in canMap)){
+    const needs=orders.map(need);
+    if(needs.includes(aa)) setMsg("bad",`${cod}는 ${aaName(aa)}을 지정하지만 내 타일로는 만들 수 없다. 같은 아미노산의 다른 코돈을 찾는다.`);
+    else setMsg("bad",`${cod}는 ${aaName(aa)}을 지정한다. 지금 필요한 아미노산이 아니다. 색칠된 칸을 본다.`);
+    return;
+  }
+  const txt=placeCodon(0,canMap[cod],cod);
+  setMsg("good",txt);
+  render();
+  if(players[0].hand.length===0) endTurn();
+  else if(!playable(players[0].hand).length) setMsg("good",txt+" 더 놓을 코돈이 없으니 차례 끝내기를 누른다.");
+}
+function setMsg(kind,t){ const m=$("msg"); m.className="msg "+(kind||""); m.textContent=t; }
+function log(t){ const d=document.createElement("div"); d.textContent=t; $("log").prepend(d); }
+
+$("btnStart").onclick=startGame;
+$("btnAgain").onclick=startGame;
+$("btnEnd").onclick=()=>{ if(!players[turn].bot) endTurn(); };
+window.__ct={get players(){return players},get orders(){return orders},get bag(){return bag},get over(){return over},get turn(){return turn},playable,CODON,SYN,need,nextIdx};
+}
+</script>
+<script src="../js/backlink.js"></script>
+</body>
+</html>

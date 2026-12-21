@@ -55,6 +55,9 @@
 |---|---|
 | [`games/celldoku.html`](games/celldoku.html) | 세포도쿠: 세포소기관 스도쿠 |
 | [`games/mito-escape.html`](games/mito-escape.html) | 마이토콘드리아 탈출: 피루브산 산화·시트르산 회로 방탈출 (`#room1`~`#room5`로 방 하나만 열기 가능) |
+| [`games/enzyme-trick.html`](games/enzyme-trick.html) | 저해제 트릭: 효소·저해제 카드 트릭 게임 (봇 3명) |
+| [`games/codon-tiles.html`](games/codon-tiles.html) | 코돈 타일: 염기 타일로 코돈을 놓아 단백질 주문서 채우기 (봇 1명) |
+| [`games/pair-cards.html`](games/pair-cards.html) | 짝꿍 카드: 주형 DNA–mRNA, DNA 두 가닥, 항원–항체 모양 짝 찾기 |
 | [`games/chosung.html`](games/chosung.html) | 초성퀴즈 |
 | [`games/doodle.html`](games/doodle.html) | 낙서 퀴즈 |
 | [`games/baseball.html`](games/baseball.html) | 숫자야구 |
