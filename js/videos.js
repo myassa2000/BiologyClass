@@ -20,7 +20,7 @@ window.VIDEO_UNITS = [
       { title: "세포의 구조와 세포소기관", desc: "원핵세포와 진핵세포, 핵·마이토콘드리아·엽록체·소포체·골지체.", ko: "세포소기관 구조와 기능 원핵세포 진핵세포", en: "cell organelles crash course biology", sim: "CellStructure.html" },
       { title: "세포막과 물질 수송", desc: "인지질 이중층, 확산·삼투·촉진 확산·능동 수송, 세포내 섭취와 세포외 배출.", ko: "세포막 물질 수송 확산 삼투 능동 수송", en: "cell transport amoeba sisters" },
       { title: "효소의 작용과 저해제", desc: "활성화 에너지, 기질 특이성, 경쟁적·비경쟁적 저해제와 반응 속도 그래프.", ko: "효소 활성화 에너지 경쟁적 저해제 비경쟁적 저해제", en: "enzymes competitive noncompetitive inhibition", sim: "EnzymeInhibitor.html" },
-      { title: "세포호흡", desc: "해당 과정 → 피루브산 산화 → 시트르산 회로 → 산화적 인산화(전자 전달계·화학 삼투).", ko: "세포호흡 해당과정 시트르산 회로 전자 전달계", en: "cellular respiration amoeba sisters", sim: "Photosynthesis.html" },
+      { title: "세포호흡", desc: "해당 과정 → 피루브산 산화 → TCA 회로(시트르산 회로) → 산화적 인산화(전자 전달계·화학 삼투).", ko: "세포호흡 해당과정 시트르산 회로 전자 전달계", en: "cellular respiration amoeba sisters", sim: "Photosynthesis.html" },
       { title: "발효", desc: "산소가 없을 때 NAD⁺를 재생하는 방법: 알코올 발효와 젖산 발효.", ko: "알코올 발효 젖산 발효 NAD 재생", en: "fermentation alcoholic lactic acid NAD regeneration" },
       { title: "광합성", desc: "엽록체의 구조, 명반응(광계·물의 광분해·광인산화)과 탄소 고정 반응(캘빈 회로).", ko: "광합성 명반응 캘빈 회로 엽록체", en: "photosynthesis light reactions calvin cycle", sim: "Photosynthesis.html" },
       { title: "에너지 대사의 균형", desc: "기초 대사량·활동 대사량, 에너지 섭취와 소비의 균형, 대사성 질환.", ko: "기초 대사량 활동 대사량 에너지 균형 대사성 질환", en: "basal metabolic rate energy balance" }
