@@ -58,6 +58,8 @@
 | [`games/enzyme-trick.html`](games/enzyme-trick.html) | 저해제 트릭: 효소·저해제 카드 트릭 게임 (봇 3명) |
 | [`games/codon-tiles.html`](games/codon-tiles.html) | 코돈 타일: 염기 타일로 코돈을 놓아 단백질 주문서 채우기 (봇 1명) |
 | [`games/pair-cards.html`](games/pair-cards.html) | 짝꿍 카드: 주형 DNA–mRNA, DNA 두 가닥, 항원–항체 모양 짝 찾기 |
+| [`games/homeostasis-bluff.html`](games/homeostasis-bluff.html) | 항상성 눈치 게임: 호르몬·자율 신경 카드 블러핑 게임 (봇 2~4명) |
+| [`games/life-pyramid.html`](games/life-pyramid.html) | 생명 피라미드: 원자~생물권 구성 단계 계급 카드 게임 (봇 3~5명) |
 | [`games/chosung.html`](games/chosung.html) | 초성퀴즈 |
 | [`games/doodle.html`](games/doodle.html) | 낙서 퀴즈 |
 | [`games/baseball.html`](games/baseball.html) | 숫자야구 |

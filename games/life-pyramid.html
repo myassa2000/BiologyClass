@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>생명 피라미드</title>
+<meta name="claude:search" content="원자부터 생물권까지 생명 시스템의 구성 단계를 익히는 카드 게임. 같은 단계의 카드를 묶어 내고, 더 큰 단계로 이기며 손패를 먼저 터는 계급 카드 게임(클라이밍, 카드 털기) 방식이에요. 컴퓨터 친구 3~5명과 3라운드를 겨루고, 단계가 보이는 기본 모드와 단계를 숨긴 도전 모드가 있어요. 왼쪽의 12층 피라미드, 보라색 테이블, 흰 카드로 이루어진 화면이에요.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#f9c6d6;--pale:#fff1f5;--vio:#43205f;--deep:#2c1142;--sun:#ffd43b;--ink:#2a1238;--red:#d6265c;--ok:#0f7b5f}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--pink);color:var(--ink);font:500 16px/1.5 'Gothic A1',system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-family:'Black Han Sans','Gothic A1',sans-serif;font-weight:400;line-height:1.1;margin:0}
+.gut{padding-inline:max(3vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;align-items:center;gap:8px;padding-block:14px 10px;flex-wrap:wrap}
+h1{font-size:clamp(30px,4vw,42px);margin-right:auto}
+.b{min-height:44px;border:0;border-radius:12px;padding:8px 18px;font-weight:900;background:#fff;color:var(--ink)}
+.b.go{background:var(--sun)}.b.no{background:var(--red);color:#fff}.b.ln{background:transparent;box-shadow:inset 0 0 0 2px currentColor}
+.b:disabled{opacity:.38;cursor:default}
+.game{display:grid;grid-template-columns:minmax(230px,300px) minmax(0,1fr);gap:18px;align-items:stretch;padding-bottom:28px}
+/* pyramid */
+.pyr{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center}
+.pyr button{border:0;border-radius:6px;background:var(--c);width:var(--w);flex:1;min-height:38px;display:flex;align-items:center;justify-content:center;gap:6px;font-weight:900;font-size:15px;color:#2a1238;padding:2px 6px;white-space:nowrap}
+.pyr svg{width:22px;height:22px;flex:none}
+.pyr .out{opacity:.38}.pyr .now{box-shadow:0 0 0 3px var(--ink),0 0 0 7px var(--sun);z-index:1;position:relative}
+/* table */
+.tab{background:var(--vio);color:#fff;border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:12px;min-height:640px}
+.foes{display:grid;grid-template-columns:repeat(var(--f),minmax(0,1fr));gap:8px}
+.foe{background:var(--deep);border-radius:14px;padding:8px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:0 8px;align-items:center;font-size:14px;line-height:1.3}
+.foe svg{width:44px;height:44px;grid-row:span 2}.foe b{font-size:15px}.foe.on{box-shadow:0 0 0 3px var(--sun)}.foe.pass{opacity:.6}
+.foe span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid{flex:1;min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center}
+.mid h2{font-size:clamp(23px,3vw,32px)}.mid p{margin:0;max-width:34em}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.card{border:0;background:#fff;color:var(--ink);border-radius:12px;width:94px;height:104px;padding:0 6px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-weight:900;font-size:15px;line-height:1.2;text-align:center;position:relative;overflow:hidden;transition:transform .12s;box-shadow:0 3px 0 rgba(0,0,0,.28)}
+.card.long{font-size:13px}
+.card i{position:absolute;inset:0 0 auto;height:25px;background:var(--c,#e9e1ee);font:900 13px/25px 'Gothic A1',sans-serif;white-space:nowrap}
+.card span{margin-top:25px}
+.card.sel{transform:translateY(-9px);box-shadow:0 0 0 4px var(--sun),0 9px 0 rgba(0,0,0,.28)}
+.card.dim{background:#cfc3d8}
+.card.joker{background:var(--sun)}.card.joker i{background:#f08c00;color:#fff}
+.me{background:var(--deep);border-radius:16px;padding:12px}
+.me .hd{display:flex;gap:4px 12px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:15px}
+.me.on{box-shadow:0 0 0 3px var(--sun)}.me .hd span:last-child{margin-left:auto}
+.hand{display:flex;flex-wrap:wrap;gap:12px 7px;justify-content:center;min-height:104px}
+.tip{min-height:46px;margin:12px 0 0;text-align:center;font-size:15px;color:#f3dcea}
+.act{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.opt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(560px,100%)}
+.opt button{border:0;border-radius:14px;background:var(--deep);color:#fff;padding:12px;text-align:left;min-height:44px}
+.opt button b{display:block;font-size:18px}.opt .on,.num .on{background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--sun)}
+.num button{border:0;border-radius:12px;min-width:64px;min-height:44px;background:var(--deep);color:#fff;font-weight:900}
+.log{font-size:14px;color:#f3dcea;min-height:1.5em}
+/* lower */
+.how{background:var(--pale);padding-block:clamp(28px,4vw,52px)}
+.how h2{font-size:clamp(27px,3.4vw,38px);margin-bottom:16px}
+.how ol{margin:0;padding-left:1.4em;display:grid;gap:8px}.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 48px}
+.how h3{font-size:22px;margin-bottom:8px}.how p{margin:0 0 10px;max-width:40em}
+.nest{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.nest div{flex:1 1 104px;background:var(--c);border-radius:12px;padding:12px 8px;text-align:center;font-weight:900;font-size:17px;line-height:1.3}.nest small{display:block;font-size:14px;font-weight:700}
+.modal{position:fixed;inset:0;z-index:9;background:rgba(44,17,66,.72);display:grid;place-items:center;padding:16px}
+.box{background:#fff;border-radius:20px;padding:22px clamp(16px,3vw,28px);width:min(660px,100%);max-height:calc(100dvh - 32px);overflow:auto}
+.box h2{font-size:29px;margin-bottom:10px}.box p{margin:0 0 10px}.box .hand{margin:14px 0}.me .b.ln{color:#fff}.box .b{background:#efe4f3}.card.wide{padding-inline:0;letter-spacing:-.05em}.fan{display:flex;justify-content:center;margin-bottom:14px}.fan{gap:5px;width:100%}.fan .card{flex:0 1 94px;padding-inline:1px;letter-spacing:-.05em;transform:rotate(calc((var(--k) - 2)*3deg)) translateY(calc((var(--k) - 2)*(var(--k) - 2)*4px))}.box .b.go{background:var(--sun)}
+.box .card{box-shadow:0 0 0 2px #d9c8e2}.box .card.sel{box-shadow:0 0 0 4px var(--red)}
+.rk{display:grid;gap:6px;margin:12px 0}.rk div{display:grid;grid-template-columns:44px 5em minmax(0,1fr) auto;gap:10px;align-items:center;background:#f7eef8;border-radius:12px;padding:6px 12px}.rk .u{background:var(--sun)}.rk svg{width:40px;height:40px}
+.rev{display:grid;gap:8px;margin:10px 0}.rev div{border-radius:12px;background:var(--c);padding:10px 12px;line-height:1.45}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr);gap:10px}.pyr{flex-direction:row;gap:3px}.pyr button{width:auto;flex:1 1 0;min-height:52px;flex-direction:column;gap:0;padding:2px 0;font-size:14px}.pyr button span{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.pyr svg{width:18px;height:18px}.tab{padding:10px;border-radius:16px;min-height:0}.foes{gap:5px}.foe{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 2px;font-size:13px}.foe b{font-size:13px}.foe svg{width:34px;height:34px;grid-row:auto}.foe span{max-width:100%}.card{width:76px;height:84px;font-size:14px;border-radius:10px;padding:0 4px 4px}.card i{height:21px;line-height:21px}.card span{margin-top:21px}.hand{gap:11px 5px}.me{padding:10px 4px}.me .hd{padding-inline:6px}.mid{min-height:180px}.fan .card{font-size:13px}.rk div{grid-template-columns:36px 4em minmax(0,1fr) auto;font-size:14px;padding:6px 8px;gap:6px}.rk svg{width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style></head><body>
+<header class="gut"><div class="wrap"><h1>생명 피라미드</h1><button class="b" id="bRule">규칙</button><button class="b" id="bNew">새 게임</button></div></header>
+<main class="gut"><div class="wrap game">
+  <nav class="pyr" id="pyr" aria-label="구성 단계 12층"></nav>
+  <section class="tab" aria-label="게임 테이블">
+    <div class="foes" id="foes"></div>
+    <div class="mid" id="mid" aria-live="polite"></div>
+    <div class="me" id="me" hidden><div class="hd" id="meHd"></div><div class="hand" id="hand"></div><p class="tip" id="tip"></p><div class="act" id="act"></div></div>
+  </section>
+</div></main>
+<section class="how gut" id="how"><div class="wrap">
+  <h2>철 원자 하나가 지구까지 이어진다</h2>
+  <div class="nest" id="nest"></div>
+  <p>이름이 비슷해도 단계는 다르다. 적혈구는 세포, 혈액은 조직, 심장은 기관, 순환계는 기관계이다. 사람의 성숙한 적혈구에는 핵과 마이토콘드리아가 없어서 세포 소기관 단계는 건너뛰었다.</p>
+  <div class="cols" style="margin-top:28px">
+    <div><h3>게임 방법</h3><ol>
+      <li>카드는 80장이다. <b>숫자가 작을수록 큰 단계이고 강하다.</b> 숫자만큼 장수가 있다. 1 생물권은 1장, 12 원자는 12장이다.</li>
+      <li>선은 같은 단계의 카드를 원하는 장수만큼 낸다.</li>
+      <li>다음 사람은 <b>같은 장수</b>로 <b>더 큰 단계</b>를 내거나 패스한다. 패스해도 다음 차례에 다시 낼 수 있다.</li>
+      <li>모두 패스하면 마지막에 낸 사람이 새로 시작한다.</li>
+      <li>손패를 먼저 다 턴 순서대로 먹이 사슬 계급이 정해진다.</li></ol></div>
+    <div><h3>특별 규칙</h3><ol>
+      <li><b>줄기세포 (2장):</b> 다른 카드와 함께 내면 그 카드와 같은 단계로 친다. 줄기세포만 내면 가장 약한 13이다. 여러 종류의 세포로 분화하는 줄기세포에서 이름을 따왔다.</li>
+      <li><b>에너지 상납:</b> 2라운드부터 꼴찌는 1등에게 가장 강한 카드 2장, 끝에서 두 번째는 2등에게 1장을 바친다. 받은 사람은 아무 카드나 같은 장수로 돌려준다. 실제 생태계에서는 에너지가 한 단계씩 차례로 이동하고, 단계마다 대부분 열로 빠져나간다.</li>
+      <li><b>돌연변이:</b> 줄기세포 2장을 모두 받은 사람이 선언하면 상납이 사라진다. 꼴찌가 선언하면 <b>대멸종</b>이 일어나 계급이 뒤집힌다.</li>
+      <li><b>이의 있음:</b> 도전 모드에서는 친구가 단계를 틀리게 낼 때가 있다. 찾아내면 1점을 얻고, 맞는 카드에 이의를 내면 1점을 잃는다.</li></ol></div>
+  </div></div></section>
+<div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<script>
+{
+const ST=[null,
+['생물권','#8fd3ff','지구에서 생물이 사는 모든 곳과 그 생물 전체'],
+['생태계','#86e3d4','생물 군집에 빛, 물, 흙 같은 비생물 환경까지 더한 것'],
+['군집','#93e2a1','한 지역에 모여 사는 여러 종의 개체군 전체. 환경은 뺀다'],
+['개체군','#c5e86c','한 지역에 사는 같은 종의 개체들'],
+['개체','#ffe066','독립적으로 살아가는 생물 하나'],
+['기관계','#ffc078','함께 일하는 기관들의 모임. 식물에는 없고 대신 조직계가 있다'],
+['기관','#ffa38f','여러 조직이 모여 일정한 형태와 기능을 갖춘 것'],
+['조직','#ff9fc0','모양과 기능이 비슷한 세포들의 모임'],
+['세포','#e6a8f0','생명 시스템의 구조적, 기능적 기본 단위'],
+['세포 소기관','#c4b1ff','세포 안에서 특정한 일을 맡은 구조물'],
+['분자','#b4c6f5','원자들이 결합해 만들어진 물질의 단위'],
+['원자','#d3d6de','물질을 이루는 기본 입자'],
+['줄기세포','#ffd43b','함께 낸 카드와 같은 단계로 치는 만능 카드']];
+const RAW=[null,
+'지구 전체의 생물과 환경=생물이 사는 땅, 바다, 하늘을 모두 합친다',
+'숲의 생물과 햇빛·흙·물=비생물 요소까지 들어 있다|연못의 생물과 물·빛·온도=비생물 요소까지 들어 있다',
+'한 숲에 사는 모든 종의 생물=나무, 새, 곤충, 버섯이 다 들어간다|갯벌에 사는 모든 종의 생물=게, 조개, 갯지렁이가 다 들어간다|연못에 사는 모든 종의 생물=붕어, 개구리밥, 물벼룩이 다 들어간다',
+'한 연못의 붕어 전체=붕어끼리만 모았다|한 숲의 소나무 전체=소나무끼리만 모았다|한 섬의 괭이갈매기 전체=괭이갈매기끼리만 모았다|한 초원의 얼룩말 전체=얼룩말끼리만 모았다',
+'사람 한 명=스스로 물질대사를 하며 살아간다|사자 한 마리=무리가 아니라 딱 하나이다|소나무 한 그루=뿌리, 줄기, 잎을 모두 갖췄다|붕어 한 마리=연못에서 혼자 헤엄친다|해바라기 한 포기=꽃부터 뿌리까지 하나로 이어진다',
+'소화계=입, 위, 소장, 간 등이 함께 음식물을 소화하고 양분을 흡수한다|순환계=심장과 혈관이 함께 물질을 운반한다|호흡계=코, 기관, 폐 등이 함께 공기를 드나들게 하고 폐에서 기체를 교환한다|배설계=콩팥, 방광이 함께 노폐물을 내보낸다|신경계=뇌, 척수, 신경이 함께 신호를 전달한다|내분비계=뇌하수체, 갑상샘 등이 호르몬을 분비한다',
+'심장=온몸으로 혈액을 밀어내는 펌프이다|폐=폐포에서 산소와 이산화 탄소를 교환한다|위=단백질 소화가 시작되는 주머니이다|콩팥=혈액을 걸러 오줌을 만든다|뇌=감각을 종합하고 명령을 내린다|잎=광합성과 증산 작용이 일어난다|뿌리=흙에서 물과 무기 양분을 흡수한다',
+'혈액=혈구와 혈장으로 이루어져 온몸을 돈다|결합 조직=다른 조직이나 기관을 연결하고 지지한다|근육 조직=수축하고 이완하며 움직임을 만든다|신경 조직=자극을 받아들이고 신호를 전달한다|상피 조직=몸 표면이나 내장 안쪽을 덮는다|표피 조직=식물의 겉을 덮어 보호한다|울타리 조직=잎 앞면 쪽에 세포가 빽빽하게 늘어선다|해면 조직=잎 뒷면 쪽에 세포가 엉성하게 놓인다',
+'적혈구=헤모글로빈을 가득 담고 산소를 운반한다|백혈구=몸에 들어온 병원체와 싸운다|뉴런=가지 돌기와 축삭 돌기가 있다|정자=꼬리로 헤엄쳐 유전 정보를 전달한다|난자=양분을 많이 담고 수정을 기다린다|간세포=간을 이루는 세포로, 해독하고 글리코젠을 저장한다|근육 세포=가늘고 길며 수축할 수 있다|공변세포=기공을 여닫아 증산을 조절한다|상피 세포=촘촘히 붙어 표면을 덮는다',
+'핵=유전 물질을 담고 생명 활동을 조절한다|마이토콘드리아=세포 호흡으로 ATP를 만든다|엽록체=빛에너지로 포도당을 만든다|라이보솜=단백질을 합성한다|거친면 소포체=라이보솜이 붙어 있는 막 구조이다|매끈면 소포체=지질을 합성하는 막 구조이다|골지체=단백질을 가공하고 포장한다|라이소좀=가수 분해 효소로 세포 내 소화를 한다|액포=물과 노폐물을 저장한다|중심체=세포 분열 때 방추사를 만든다',
+'물 H₂O=사람 몸에서 가장 많은 물질이다|산소 기체 O₂=산소 원자 2개가 결합했다|이산화 탄소 CO₂=세포 호흡에서 나온다|포도당=세포 호흡의 주된 에너지원이다|아미노산=단백질을 이루는 단위체이다|인지질=세포막의 주성분이다|DNA=유전 정보를 저장하는 이중 나선이다|ATP=생명 활동에 직접 쓰이는 에너지 저장 물질이다|헤모글로빈=철을 품고 산소와 결합하는 단백질이다|아밀레이스=녹말을 분해하는 효소이다|인슐린=혈당량을 낮추는 호르몬이다',
+'산소 O=사람 몸 질량의 절반 이상을 차지한다|탄소 C=유기물의 뼈대가 된다|수소 H=가장 가벼운 원소이다|질소 N=아미노산과 핵산에 들어 있다|인 P=DNA와 ATP에 들어 있다|황 S=일부 아미노산에 들어 있다|칼슘 Ca=뼈와 이의 성분이다|철 Fe=헤모글로빈에 들어 있다|나트륨 Na=뉴런의 탈분극 때 이온으로 들어온다|칼륨 K=뉴런의 재분극 때 이온으로 나간다|염소 Cl=위산의 성분이다|마그네슘 Mg=엽록소에 들어 있다'];
+const C=[];RAW.forEach((r,s)=>r&&r.split('|').forEach(x=>{const[n,h]=x.split('=');C.push({s,n,h})}));
+C.push({s:13,n:'줄기세포',h:'만능 카드: 함께 낸 카드와 같은 단계로 친다. 혼자 내면 가장 약하다'},{s:13,n:'줄기세포',h:'만능 카드: 함께 낸 카드와 같은 단계로 친다. 혼자 내면 가장 약하다'});
+/* icons */
+const I=[null,
+'<circle cx="12" cy="12" r="9"/><path d="M4 9c4 1 5-1 7-4M20 14c-4-1-6 1-6 6M4 14c3 0 5 2 5 6"/>',
+'<circle cx="18" cy="5" r="2.5"/><path d="M2 19l6-9 4 6 3-4 7 7zM2 22h20"/>',
+'<path d="M7 20v-5M2 15l5-11 5 11zM17 20v-3"/><circle cx="17" cy="13" r="4"/>',
+'<path d="M3 7c3-3 6-3 8 0-2 3-5 3-8 0zM12 13c3-3 6-3 8 0-2 3-5 3-8 0zM3 18c3-3 6-3 8 0-2 3-5 3-8 0zM11 7l2-2v4zM20 13l2-2v4zM11 18l2-2v4z"/>',
+'<circle cx="12" cy="5" r="3"/><path d="M12 8v7M6 11h12M12 15l-4 7M12 15l4 7"/>',
+'<path d="M12 2v6c0 3-6 2-6 6s8 2 8 5-3 3-3 3"/><circle cx="17" cy="9" r="3"/>',
+'<path d="M12 21C3 14 3 9 5 6c2-2 5-2 7 1 2-3 5-3 7-1 2 3 2 8-7 15z"/>',
+'<path d="M3 5h6v6H3zM9 5h6v6H9zM15 5h6v6h-6zM3 13h6v6H3zM9 13h6v6H9zM15 13h6v6h-6z"/>',
+'<circle cx="12" cy="12" r="9"/><circle cx="13" cy="11" r="3"/>',
+'<ellipse cx="12" cy="12" rx="10" ry="6"/><path d="M6 9v5M10 7v6M14 11v6M18 9v5"/>',
+'<circle cx="12" cy="9" r="5"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/>',
+'<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/>'];
+const ic=s=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${I[s]}</svg>`;
+/* players: animal faces */
+const face=(bg,ear,x)=>`<svg viewBox="0 0 48 48" aria-hidden="true">${ear}<circle cx="24" cy="27" r="17" fill="${bg}"/>${x}<circle cx="17.500" cy="25" r="2.400" fill="#2a1238"/><circle cx="30.500" cy="25" r="2.400" fill="#2a1238"/></svg>`;
+const tri=(c)=>`<path d="M8 22L9 4l13 10zM40 22L39 4 26 14z" fill="${c}"/>`,rnd=c=>`<circle cx="10" cy="13" r="7" fill="${c}"/><circle cx="38" cy="13" r="7" fill="${c}"/>`;
+const PL=[
+['나',face('#ffd43b','<path d="M24 14C10 14 14 2 24 7c10-5 14 7 0 7z" fill="#4caf7a"/>','<path d="M18 32q6 6 12 0" stroke="#2a1238" stroke-width="2.400" fill="none" stroke-linecap="round"/>')],
+['여우',face('#ff8a4c',tri('#ff8a4c'),'<path d="M8 32c8-2 12 3 16 10 4-7 8-12 16-10-2 7-9 12-16 12S10 39 8 32z" fill="#fff"/><circle cx="24" cy="33" r="2.600" fill="#2a1238"/>')],
+['곰',face('#a9745b',rnd('#a9745b'),'<ellipse cx="24" cy="33" rx="7" ry="5.500" fill="#f0d5c3"/><circle cx="24" cy="31" r="2.600" fill="#2a1238"/>')],
+['부엉이',face('#8fa3c9',tri('#6d83ad'),'<circle cx="17.500" cy="25" r="7" fill="#fff"/><circle cx="30.500" cy="25" r="7" fill="#fff"/><path d="M21 31h6l-3 6z" fill="#ffb020"/>')],
+['개구리',face('#7fd069',rnd('#7fd069'),'<path d="M14 33q10 7 20 0" stroke="#2a1238" stroke-width="2.400" fill="none" stroke-linecap="round"/>')],
+['토끼',face('#fbe9f1','<ellipse cx="16" cy="9" rx="5" ry="11" fill="#fbe9f1"/><ellipse cx="32" cy="9" rx="5" ry="11" fill="#fbe9f1"/><ellipse cx="16" cy="9" rx="2" ry="7" fill="#f58fb0"/><ellipse cx="32" cy="9" rx="2" ry="7" fill="#f58fb0"/>','<circle cx="24" cy="31" r="2.400" fill="#f06595"/>')]];
+const $=s=>document.querySelector(s),KEY='life-pyramid-v1',ROUNDS=3;
+let O={mode:'easy',n:5};try{Object.assign(O,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const saveO=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
+let G=null,sel=[],last=-1,timer=0,busy=false;
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const by=(a,b)=>C[a].s-C[b].s||a-b;
+const title=(pos,n)=>pos===n-1?'생산자':`${n-1-pos}차 소비자`;
+const known=id=>O.mode==='easy'||C[id].s===13||G&&G.known.includes(id);
+const batchim=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
+const ga=w=>w+(batchim(w)?'이':'가'),eun=w=>w+(batchim(w)?'은':'는'),deul=w=>[...new Set(w)].join(', ');
+/* what a set is: {s} or {err} */
+function judge(ids){const r=[...new Set(ids.filter(i=>C[i].s!==13).map(i=>C[i].s))];return!ids.length?{err:'none'}:!r.length?{s:13}:r.length>1?{err:'mix'}:{s:r[0]}}
+const beats=(s,k,t)=>!t||(k===t.k&&s<t.s);
+
+function newGame(){G={n:O.n,round:0,order:shuf([...Array(O.n).keys()]),pts:Array(O.n).fill(0),known:[],miss:[]};nextRound()}
+function nextRound(){
+  G.round++;const d=shuf(C.map((_,i)=>i));G.hands=Array.from({length:G.n},()=>[]);
+  d.forEach((c,i)=>G.hands[G.order[i%G.n]].push(c));
+  if(O.mode==='easy')G.hands[0].sort(by);
+  Object.assign(G,{fin:[],t:null,pass:0,passed:[],turn:G.order[0],log:'',phase:'play',miss:[],bonus:0,lead:G.order[0]});sel=[];last=-1;
+  if(G.round>1)tax();else{G.log=`${G.turn===0?'내가':ga(PL[G.turn][0])} 먼저 시작한다.`;render();step()}}
+/* tribute */
+const best=(h,k)=>h.filter(i=>C[i].s<13).sort(by).slice(0,k),worst=(h,k)=>h.filter(i=>C[i].s<13).sort((a,b)=>by(b,a)).slice(0,k);
+const move=(a,b,ids)=>{G.hands[a]=G.hands[a].filter(i=>!ids.includes(i));G.hands[b].push(...ids)};
+function tax(){
+  G.phase='tax';render();const w=G.order.findIndex(p=>G.hands[p].filter(i=>C[i].s===13).length===2);
+  if(w>=0){const p=G.order[w];if(p===0)return modal(`<h2>줄기세포 2장을 모두 받았다</h2><p>${w===G.n-1?'지금 꼴찌라서 선언하면 <b>대멸종</b>! 상납이 사라지고 계급이 완전히 뒤집힌다.':'선언하면 <b>돌연변이</b>! 이번 라운드의 에너지 상납이 사라진다.'}</p><div class="act"><button class="b" data-mut="0">그냥 진행</button><button class="b go" data-mut="1">선언하기</button></div>`);
+    if(w>=G.n/2)return mutate(w)}
+  give()}
+function mutate(w){const who=PL[G.order[w]][0],ext=w===G.n-1;if(ext)G.order.reverse();G.turn=G.lead=G.order[0];
+  modal(`<h2>${ext?'대멸종!':'돌연변이!'}</h2><p>${ext?`꼴찌였던 ${ga(who)} 줄기세포 2장을 공개해서 계급이 뒤집혔다.`:`${ga(who)} 줄기세포 2장을 공개해서 이번 라운드에는 에너지 상납이 없다.`}</p><div class="act"><button class="b go" data-start>시작하기</button></div>`)}
+function give(){
+  const o=G.order,n=G.n,pairs=[[o[n-1],o[0],2],[o[n-2],o[1],1]];G.tax=[];
+  for(const[a,b,k]of pairs){const up=best(G.hands[a],k);move(a,b,up);G.tax.push({a,b,k,up})}
+  const mine=G.tax.find(x=>x.b===0);
+  for(const x of G.tax)if(x!==mine){x.dn=worst(G.hands[x.b].filter(i=>!x.up.includes(i)),x.k);move(x.b,x.a,x.dn)}
+  if(O.mode==='easy')G.hands[0].sort(by);
+  if(mine){G.phase='give';sel=[];giveBox()}else taxInfo()}
+const mini=ids=>ids.map(i=>cardHTML(i,'span',1)).join('');
+function giveBox(){const x=G.tax.find(x=>x.b===0);
+  modal(`<h2>에너지가 올라왔다</h2><p>${ga(PL[x.a][0])} 가장 강한 카드 ${x.k}장을 바쳤다: <b>${x.up.map(i=>C[i].n).join(', ')}</b></p><p>돌려줄 카드 ${x.k}장을 고른다. 약한 카드를 줘도 된다.</p><div class="hand">${G.hands[0].map(i=>cardHTML(i,'button').replace('data-i','data-g')).join('')}</div><div class="act"><button class="b go" data-gave ${sel.length===x.k?'':'disabled'}>${x.k}장 돌려주기</button></div>`)}
+function taxInfo(){const x=G.tax.find(x=>x.a===0),y=G.tax.find(x=>x.b===0);
+  const m=x?`<p>${PL[x.b][0]}에게 가장 강한 카드를 바쳤다.</p><div class="hand">${mini(x.up)}</div><p>대신 이 카드를 받았다.</p><div class="hand">${mini(x.dn)}</div>`:y?'':`<p>나는 가운데 계급이라 이번에는 주고받는 카드가 없다.</p>`;
+  if(!m)return begin();modal(`<h2>${G.round}라운드 에너지 상납</h2>${m}<div class="act"><button class="b go" data-start>시작하기</button></div>`)}
+function begin(){$('#modal').hidden=true;G.phase='play';sel=[];G.log=`${title(0,G.n)} ${ga(PL[G.turn][0])} 먼저 시작한다.`;render();step()}
+/* turn flow */
+const active=()=>G.order.filter(p=>!G.fin.includes(p));
+function nextOf(p){let i=G.order.indexOf(p);do i=(i+1)%G.n;while(G.fin.includes(G.order[i]));return G.order[i]}
+function play(p,ids,s,fake){
+  const prev={t:G.t,pass:G.pass,passed:[...G.passed]};
+  G.hands[p]=G.hands[p].filter(i=>!ids.includes(i));
+  G.t={s,k:ids.length,by:p,ids,fake:fake||0,prev};G.pass=0;G.passed=[];
+  if(!fake&&O.mode==='easy'||p===0)ids.forEach(i=>G.known.includes(i)||G.known.push(i));
+  G.log=`${eun(PL[p][0])} ${ST[s][0]} ${ids.length}장을 냈다.`;
+  if(!G.hands[p].length){G.fin.push(p);G.log=`${ga(PL[p][0])} ${G.fin.length}등으로 손패를 다 털었다!`}
+  const a=active();if(a.length===1){G.fin.push(a[0]);return endRound()}
+  if(s===1)return endTrick();
+  G.turn=nextOf(p);after()}
+function pass(p,why){G.pass++;G.passed.push(p);G.log=why||`${eun(PL[p][0])} 패스했다.`;check()}
+function check(){const others=active().filter(x=>x!==G.t.by).length;if(G.pass>=others)return endTrick();G.turn=nextOf(G.turn);after()}
+function endTrick(){const w=G.t.by;G.phase='sweep';render();clearTimeout(timer);
+  timer=setTimeout(()=>{G.phase='play';G.t=null;G.pass=0;G.passed=[];G.turn=G.lead=G.fin.includes(w)?nextOf(w):w;G.log=`${G.turn===0?'내가':ga(PL[G.turn][0])} 새로 시작한다.`;render();step()},1300)}
+function after(){render();step()}
+function step(){clearTimeout(timer);if(!G||G.phase!=='play'||G.turn===0)return;timer=setTimeout(()=>ai(G.turn),G.fin.includes(0)?450:O.mode==='hard'?1500:1150)}
+function choose(h,t){
+  const g={};h.forEach(i=>(g[C[i].s]=g[C[i].s]||[]).push(i));const J=g[13]||[];delete g[13];const K=Object.keys(g).map(Number);
+  if(!K.length)return!t||0?{ids:J,s:13}:null;
+  if(!t){if(K.length===1)return{ids:[...g[K[0]],...J],s:K[0]};
+    const s=K.sort((a,b)=>b+g[b].length*1.2-a-g[a].length*1.2)[0];return{ids:g[s],s}}
+  let b=null;for(const s of K)if(s<t.s)for(let j=0;j<=J.length;j++){const c=t.k-j;if(c<1||g[s].length<c)continue;
+    const ids=[...g[s].slice(0,c),...J.slice(0,j)],end=ids.length===h.length;
+    const cost=end?-99:(t.s-s)*.5+(g[s].length-c)*1.6+j*5+(s<=3?h.length*.3:0);if(!b||cost<b.cost)b={ids,s,cost}}
+  return b&&(b.cost<6.5||h.length<6)?b:null}
+function ai(p){
+  if(!G||G.turn!==p||G.phase!=='play')return;const h=G.hands[p],m=choose(h,G.t);
+  if(!m)return pass(p);
+  let ids=[...m.ids],fake=0;
+  if(O.mode==='hard'&&nextOf(p)===0&&!G.fin.includes(0)&&ids.length>1&&ids.length<h.length&&m.s<13&&m.s>1&&Math.random()<.4){
+    const alt=h.filter(i=>!ids.includes(i)&&C[i].s<13&&Math.abs(C[i].s-m.s)<=2&&C[i].s!==m.s),k=ids.findIndex(i=>C[i].s===m.s);
+    if(alt.length&&ids.filter(i=>C[i].s===m.s).length>1){ids[k]=alt[Math.floor(Math.random()*alt.length)];fake=1}}
+  play(p,shuf(ids),m.s,fake)}
+/* human */
+function learn(ids){ids.forEach(i=>{if(C[i].s<13){if(!G.known.includes(i))G.known.push(i);if(!G.miss.includes(i))G.miss.push(i)}})}
+function missedFake(){if(!G.t||!G.t.fake)return'';const w=G.t.ids.filter(i=>C[i].s<13&&C[i].s!==G.t.s);learn(w);G.t.fake=0;return` 사실 ${PL[G.t.by][0]}의 ${eun(C[w[0]].n)} ${ST[G.t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계였다!`}
+function myPlay(){
+  if(G.turn!==0||G.phase!=='play'||!sel.length)return;const ids=[...sel],j=judge(ids),t=G.t;
+  if(t&&ids.length!==t.k)return tip(`${t.k}장을 골라야 한다. 지금은 ${ids.length}장이다.`);
+  if(!j.err&&beats(j.s,ids.length,t)){const x=missedFake();sel=[];last=-1;play(0,ids,j.s);if(x&&G.phase!=='end'){G.log+=x;render()}return}
+  if(O.mode==='easy')return tip(j.err?'서로 다른 단계가 섞여 있다. 같은 단계끼리 골라 본다.':`${ST[t.s][0]}보다 큰 단계를 내야 한다.`);
+  learn(ids);sel=[];
+  const m=j.err?`단계가 섞였다. ${ids.filter(i=>C[i].s<13).map(i=>`${C[i].n}: ${ST[C[i].s][0]}`).join(' / ')}`:`${eun(ST[j.s][0])} ${ST[t.s][0]}보다 큰 단계가 아니다.`;
+  if(t)pass(0,`${m} 이번 차례는 패스이다.${missedFake()}`);else{G.log=m+' 다시 골라 본다.';render()}}
+function myPass(){if(G.turn===0&&G.t&&G.phase==='play'){sel=[];pass(0,'나는 패스했다.'+missedFake())}}
+function object(){
+  const t=G.t;if(!t||G.turn!==0||t.by===0||t.asked||G.phase!=='play')return;
+  if(!t.fake){t.asked=1;G.bonus--;G.pts[0]--;G.known.push(...t.ids.filter(i=>!G.known.includes(i)));G.log=`맞는 카드였다. 모두 ${ST[t.s][0]} 단계이다. 내 점수가 1점 줄었다.`;return render()}
+  const w=t.ids.filter(i=>C[i].s<13&&C[i].s!==t.s);G.pts[0]++;G.bonus++;w.forEach(i=>G.known.push(i));
+  const p=t.by,msg=`이의 성공, 1점! ${eun(C[w[0]].n)} ${ST[t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계이다. ${ga(PL[p][0])} 카드를 도로 가져갔다.`;
+  G.hands[p].push(...t.ids);G.t=t.prev.t;G.pass=t.prev.pass+1;G.passed=[...t.prev.passed,p];G.log=msg;
+  if(!G.t){G.pass=0;G.passed=[];G.lead=0;return render()}
+  if(G.pass>=active().filter(x=>x!==G.t.by).length)return endTrick();render()}
+function endRound(){clearTimeout(timer);G.phase='end';G.fin.forEach((p,i)=>G.pts[p]+=G.n-1-i);G.order=[...G.fin];render();setTimeout(endBox,900)}
+function endBox(){if(!G||G.phase!=='end')return;const fin=G.round>=ROUNDS,pos=G.fin.indexOf(0),rk=fin?[...G.fin].sort((a,b)=>G.pts[b]-G.pts[a]):G.fin,me=rk.indexOf(0);
+  modal(`<h2>${fin?`최종 ${me+1}등!`:`${G.round}라운드 ${pos+1}등, ${title(pos,G.n)}`}</h2><div class="rk">${rk.map((p,i)=>`<div class="${p?'':'u'}">${PL[p][1]}<b>${PL[p][0]}</b><span>${fin?'':title(i,G.n)}</span><b>${G.pts[p]}점</b></div>`).join('')}</div>
+  ${G.miss.length?`<h3>다시 볼 카드</h3><div class="rev">${G.miss.map(i=>`<div style="--c:${ST[C[i].s][1]}"><b>${C[i].n} → ${ST[C[i].s][0]}</b><br>${C[i].h}. ${ST[C[i].s][0]}: ${ST[C[i].s][2]}.</div>`).join('')}</div>`:O.mode==='hard'?'<p>이번 라운드에는 단계를 한 번도 틀리지 않았다!</p>':''}
+  <div class="act">${fin?`<button class="b go" data-again>한 판 더</button>`:`<button class="b go" data-next>${G.round+1}라운드로</button>`}</div>`)}
+/* view */
+function modal(h){$('#box').innerHTML=h;$('#modal').hidden=false;const b=$('#box .b.go');b&&b.focus({preventScroll:true})}
+function tip(t){$('#tip').textContent=t}
+function cardHTML(i,tag,show){const c=C[i],k=show&&O.mode==='easy'||known(i),j=c.s===13,on=sel.includes(i);
+  return`<${tag} class="card${j?' joker':''}${on?' sel':''}${c.n.length>8?' long':c.n.split(' ').some(w=>w.length>5)?' long wide':''}" data-i="${i}" ${tag==='button'?`aria-pressed="${on}"`:''} style="${k&&!j?`--c:${ST[c.s][1]}`:''}"><i>${j?'만능':k?`${c.s} ${ST[c.s][0]}`:'?'}</i><span>${c.n}</span></${tag}>`}
+function render(){
+  const t=G&&G.t;
+  $('#pyr').innerHTML=I.slice(1).map((_,k)=>{const s=k+1;return`<button data-s="${s}" class="${t&&t.s===s?'now':t&&s>=t.s?'out':''}" style="--c:${ST[s][1]};--w:${46+k*4.9}%" aria-label="${s} ${ST[s][0]}">${ic(s)}<b>${s}</b><span>${ST[s][0]}</span></button>`}).join('');
+  $('#me').hidden=!G;$('#foes').hidden=!G;if(!G)return setup();
+  $('#foes').style.setProperty('--f',G.n-1);
+  const k0=G.order.indexOf(0),foes=[...G.order.slice(k0+1),...G.order.slice(0,k0)];
+  $('#foes').innerHTML=foes.map(p=>{const f=G.fin.indexOf(p);return`<div class="foe${G.turn===p&&G.phase==='play'?' on':''}${G.passed.includes(p)?' pass':''}">${PL[p][1]}<b>${PL[p][0]}</b><span>${f>=0?`${f+1}등`:G.passed.includes(p)?'패스':`${G.hands[p].length}장`}</span></div>`}).join('');
+  const mine=G.turn===0&&G.phase==='play'&&!G.fin.includes(0);
+  $('#mid').innerHTML=(t?`<h2>${PL[t.by][0]}: ${ST[t.s][0]} ${t.k}장</h2><div class="row">${t.ids.map(i=>cardHTML(i,'span')).join('')}</div>`:`<h2>${mine?'내가 선이다':G.phase==='tax'?'카드를 나눴다':'새로운 차례'}</h2>${mine?'<p>같은 단계의 카드를 원하는 장수만큼 낸다.</p>':''}`)+`<p class="log">${G.log}</p>`;
+  $('#me').classList.toggle('on',mine);
+  $('#meHd').innerHTML=`<b>내 카드 ${G.hands[0].length}장</b><span>${G.round}/${ROUNDS}라운드</span><span>${G.round>1?title(k0,G.n)+', ':''}${G.pts[0]}점</span>`;
+  $('#hand').innerHTML=G.hands[0].map(i=>cardHTML(i,'button')).join('')||`<p style="align-self:center;margin:0">다 털었다! 다른 친구들을 지켜본다.</p>`;
+  tip(last>=0&&sel.includes(last)?`${C[last].n}: ${C[last].h}`:!mine?'':t?`${t.k}장으로 ${ST[t.s][0]}보다 큰 단계를 내거나 패스한다.`:'카드를 누르면 설명이 나온다.');
+  $('#act').innerHTML=G.fin.includes(0)?'':`<button class="b go" data-a="play" ${mine&&sel.length?'':'disabled'}>${sel.length?sel.length+'장 내기':'내기'}</button><button class="b" data-a="pass" ${mine&&t?'':'disabled'}>패스</button>${O.mode==='hard'?`<button class="b no" data-a="obj" ${mine&&t&&t.by!==0&&!t.asked?'':'disabled'}>이의 있음!</button><button class="b ln" data-a="grp" ${sel.length>1?'':'disabled'}>모아 두기</button>`:`<button class="b ln" data-a="clr" ${sel.length?'':'disabled'}>선택 취소</button>`}`}
+function setup(){
+  $('#mid').innerHTML=`<div class="fan" aria-hidden="true">${['헤모글로빈','적혈구','혈액','심장','순환계'].map((n,k)=>{const c=C.find(c=>c.n===n);return`<span class="card" style="--c:${ST[c.s][1]};--k:${k}"><i>${c.s} ${ST[c.s][0]}</i><span>${n}</span></span>`}).join('')}</div><h2>큰 단계로 이기고 손패를 먼저 턴다</h2><div class="opt"><button data-m="easy" class="${O.mode==='easy'?'on':''}"><b>기본</b>카드에 단계와 숫자가 보인다. 규칙과 순서를 익힌다.</button><button data-m="hard" class="${O.mode==='hard'?'on':''}"><b>도전</b>단계가 숨어 있다. 혈액이 조직인지 기관인지 직접 판단한다.</button></div><div class="row num">${[4,5,6].map(n=>`<button data-n="${n}" class="${O.n===n?'on':''}">${n}명</button>`).join('')}</div><button class="b go" id="bStart" style="font-size:20px;padding:12px 36px">시작하기</button><p>3라운드, 10분쯤 걸린다.</p>`}
+$('#nest').innerHTML=[[12,'철'],[11,'헤모글로빈'],[9,'적혈구'],[8,'혈액'],[7,'심장'],[6,'순환계'],[5,'사람 한 명'],[4,'한 마을 사람 전체'],[3,'마을의 모든 생물'],[2,'생물과 환경'],[1,'지구 전체']].map(([s,n])=>`<div style="--c:${ST[s][1]}">${n}<small>${ST[s][0]}</small></div>`).join('');
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b){if(e.target.id==='modal'&&$('#box [data-x]'))$('#modal').hidden=true;return}const d=b.dataset;
+  if(b.id==='bRule')return $('#how').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(b.id==='bNew'){if(!G)return;return modal('<h2>새 게임을 시작할까?</h2><p>지금 게임은 사라진다.</p><div class="act"><button class="b" data-x>계속하기</button><button class="b go" data-reset>새 게임</button></div>')}
+  if(d.x!==undefined){$('#modal').hidden=true;return}
+  if(d.reset!==undefined||d.again!==undefined){clearTimeout(timer);G=null;sel=[];$('#modal').hidden=true;return render()}
+  if(d.m){O.mode=d.m;saveO();return render()}if(d.n){O.n=+d.n;saveO();return render()}
+  if(b.id==='bStart')return newGame();
+  if(d.s){const s=+d.s,ex=C.filter(c=>c.s===s).slice(0,3).map(c=>c.n);return modal(`<h2>${s} ${ST[s][0]}</h2><p>${ST[s][2]}.</p><p>카드 ${s}장. ${O.mode==='easy'?`예: ${ex.join(', ')}`:'도전 모드에서는 예시를 보여 주지 않는다.'}</p><div class="act"><button class="b go" data-x>닫기</button></div>`)}
+  if(d.mut!==undefined)return +d.mut?mutate(G.order.indexOf(0)):give();
+  if(d.start!==undefined)return begin();
+  if(d.next!==undefined){$('#modal').hidden=true;return nextRound()}
+  if(d.g!==undefined){const i=+d.g,x=G.tax.find(x=>x.b===0);sel=sel.includes(i)?sel.filter(q=>q!==i):[...sel,i].slice(-x.k);const y=$('#box').scrollTop;giveBox();$('#box').scrollTop=y;return}
+  if(d.gave!==undefined){const x=G.tax.find(x=>x.b===0);x.dn=[...sel];move(0,x.a,sel);sel=[];return begin()}
+  if(d.i!==undefined&&b.closest('#hand')){const i=+d.i;last=i;
+    if(sel.includes(i))sel=sel.filter(q=>q!==i);
+    else if(O.mode==='easy'&&!sel.length&&C[i].s<13){const same=G.hands[0].filter(q=>C[q].s===C[i].s&&q!==i),k=G.t?G.t.k:99;sel=[i,...same.slice(0,k-1)]}
+    else sel=[...sel,i];render();const f=$(`#hand [data-i="${i}"]`);f&&f.focus({preventScroll:true});return}
+  if(d.a==='play')return myPlay();if(d.a==='pass')return myPass();if(d.a==='obj')return object();
+  if(d.a==='clr'){sel=[];return render()}
+  if(d.a==='grp'){const h=G.hands[0];G.hands[0]=[...h.filter(i=>sel.includes(i)),...h.filter(i=>!sel.includes(i))];sel=[];return render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#box [data-x]'))$('#modal').hidden=true});
+window.__lp={C,ST,ic,choose,judge,beats,get G(){return G},O};
+const H=window.claude&&window.claude.hot;
+H&&H.snapshot&&H.snapshot(()=>({G,sel,box:$('#modal').hidden?'':$('#box').innerHTML}));
+const boot=d=>{if(d&&d.G){G=d.G;sel=d.sel||[];render();if(d.box)modal(d.box);else if(G.phase==='sweep')endTrick();else if(G.phase==='end')endBox();else step()}else render()};
+H&&H.ready?H.ready(boot):boot(H&&H.data);
+}
+</script>
+<script src="../js/backlink.js"></script>
+</body></html>
