@@ -67,6 +67,10 @@ h1{font-size:clamp(30px,4vw,42px);margin-right:auto}
 @media(max-width:900px){.game{grid-template-columns:minmax(0,1fr);gap:10px}.pyr{flex-direction:row;gap:3px}.pyr button{width:auto;flex:1 1 0;min-height:52px;flex-direction:column;gap:0;padding:2px 0;font-size:14px}.pyr button span{display:none}.cols{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.pyr svg{width:18px;height:18px}.tab{padding:10px;border-radius:16px;min-height:0}.foes{gap:5px}.foe{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;padding:6px 2px;font-size:13px}.foe b{font-size:13px}.foe svg{width:34px;height:34px;grid-row:auto}.foe span{max-width:100%}.card{width:76px;height:84px;font-size:14px;border-radius:10px;padding:0 4px 4px}.card i{height:21px;line-height:21px}.card span{margin-top:21px}.hand{gap:11px 5px}.me{padding:10px 4px}.me .hd{padding-inline:6px}.mid{min-height:180px}.fan .card{font-size:13px}.rk div{grid-template-columns:36px 4em minmax(0,1fr) auto;font-size:14px;padding:6px 8px;gap:6px}.rk svg{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.join input{min-height:44px;border-radius:12px;border:0;padding:8px 14px;font:inherit;font-weight:700;width:11em;max-width:100%;color:var(--ink)}
+.code{background:var(--sun);color:var(--ink);border-radius:10px;padding:0 10px;letter-spacing:.12em}
+.roster .who-n{background:var(--deep);border-radius:999px;padding:6px 14px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:900;z-index:50;max-width:90vw}
 </style></head><body>
 <header class="gut"><div class="wrap"><h1>생명 피라미드</h1><button class="b" id="bRule">규칙</button><button class="b" id="bNew">새 게임</button></div></header>
 <main class="gut"><div class="wrap game">
@@ -87,7 +91,7 @@ h1{font-size:clamp(30px,4vw,42px);margin-right:auto}
       <li>선은 같은 단계의 카드를 원하는 장수만큼 낸다.</li>
       <li>다음 사람은 <b>같은 장수</b>로 <b>더 큰 단계</b>를 내거나 패스한다. 패스해도 다음 차례에 다시 낼 수 있다.</li>
       <li>모두 패스하면 마지막에 낸 사람이 새로 시작한다.</li>
-      <li>손패를 먼저 다 턴 순서대로 먹이 사슬 계급이 정해진다.</li></ol></div>
+      <li>손패를 먼저 다 턴 순서대로 먹이 사슬 계급이 정해진다.</li></ol><h3 style="margin-top:22px">친구와 하기</h3><p>한 명이 <b>친구와 방 만들기</b>를 눌러 방장이 되고, 친구들은 각자 기기에서 <b>방 코드 4자리</b>로 들어온다. 4~6자리 중 빈자리는 컴퓨터 친구가 채운다.</p></div>
     <div><h3>특별 규칙</h3><ol>
       <li><b>줄기세포 (2장):</b> 다른 카드와 함께 내면 그 카드와 같은 단계로 친다. 줄기세포만 내면 가장 약한 13이다. 여러 종류의 세포로 분화하는 줄기세포에서 이름을 따왔다.</li>
       <li><b>에너지 상납:</b> 2라운드부터 꼴찌는 1등에게 가장 강한 카드 2장, 끝에서 두 번째는 2등에게 1장을 바친다. 받은 사람은 아무 카드나 같은 장수로 돌려준다. 실제 생태계에서는 에너지가 한 단계씩 차례로 이동하고, 단계마다 대부분 열로 빠져나간다.</li>
@@ -95,6 +99,7 @@ h1{font-size:clamp(30px,4vw,42px);margin-right:auto}
       <li><b>이의 있음:</b> 도전 모드에서는 친구가 단계를 틀리게 낼 때가 있다. 찾아내면 1점을 얻고, 맞는 카드에 이의를 내면 1점을 잃는다.</li></ol></div>
   </div></div></section>
 <div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<script src="../js/firebase-config.js"></script>
 <script>
 {
 const ST=[null,
@@ -151,73 +156,80 @@ const PL=[
 ['부엉이',face('#8fa3c9',tri('#6d83ad'),'<circle cx="17.500" cy="25" r="7" fill="#fff"/><circle cx="30.500" cy="25" r="7" fill="#fff"/><path d="M21 31h6l-3 6z" fill="#ffb020"/>')],
 ['개구리',face('#7fd069',rnd('#7fd069'),'<path d="M14 33q10 7 20 0" stroke="#2a1238" stroke-width="2.400" fill="none" stroke-linecap="round"/>')],
 ['토끼',face('#fbe9f1','<ellipse cx="16" cy="9" rx="5" ry="11" fill="#fbe9f1"/><ellipse cx="32" cy="9" rx="5" ry="11" fill="#fbe9f1"/><ellipse cx="16" cy="9" rx="2" ry="7" fill="#f58fb0"/><ellipse cx="32" cy="9" rx="2" ry="7" fill="#f58fb0"/>','<circle cx="24" cy="31" r="2.400" fill="#f06595"/>')]];
-const $=s=>document.querySelector(s),KEY='life-pyramid-v1',ROUNDS=3;
-let O={mode:'easy',n:5};try{Object.assign(O,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+
+/* ---------- 함께 하기 설정 ----------
+   Firebase 값은 저장소의 js/firebase-config.js 한 곳에만 넣는다(모든 게임이 같이 쓴다).
+   비어 있으면 '같은 브라우저 연습 모드'(탭끼리 연결)로 동작한다. */
+const FIREBASE_CONFIG=Object.assign({apiKey:"",authDomain:"",databaseURL:"",projectId:"",appId:""},window.BIO_FIREBASE_CONFIG||{});
+const ROOT='pyramid-rooms',PIDKEY='lp-pid-',SEATS=[4,5,6];
+const $=s=>document.querySelector(s),KEY='life-pyramid-v1',ROUNDS=3,rand=n=>Math.floor(Math.random()*n);
+let O={mode:'easy',n:5,name:''};try{Object.assign(O,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
 const saveO=()=>{try{localStorage.setItem(KEY,JSON.stringify(O))}catch(e){}};
-let G=null,sel=[],last=-1,timer=0,busy=false;
+let G=null,sel=[],last=-1,timer=0,MODE='solo',ME=0,LOBBY=null,L={ord:[],mk:null,gid:0};
 const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const by=(a,b)=>C[a].s-C[b].s||a-b;
 const title=(pos,n)=>pos===n-1?'생산자':`${n-1-pos}차 소비자`;
-const known=id=>O.mode==='easy'||C[id].s===13||G&&G.known.includes(id);
+const known=id=>G.mode==='easy'||C[id].s===13||G.kn[ME].includes(id);
 const batchim=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
-const ga=w=>w+(batchim(w)?'이':'가'),eun=w=>w+(batchim(w)?'은':'는'),deul=w=>[...new Set(w)].join(', ');
-/* what a set is: {s} or {err} */
+const ga=w=>w==='나'?'내가':w+(batchim(w)?'이':'가'),eun=w=>w+(batchim(w)?'은':'는');
+const auth=()=>MODE!=='guest';
+const isBot=p=>G.kind[p]==='bot';
+const nm=p=>p===ME?'나':(G.names&&G.names[p])||PL[p%PL.length][0];
+const lnm=p=>G.names?G.names[p]:nm(p);
+const fc=p=>PL[p===ME?0:(p%5)+1][1];
+const humans=()=>[...Array(G.n).keys()].filter(p=>!isBot(p));
+const later=(f,ms)=>{clearTimeout(timer);timer=setTimeout(f,ms)};
+function commit(){render();if(MODE==='host')NetRoom.publish()}
+/* 같은 단계인지 본다: {s} 또는 {err} */
 function judge(ids){const r=[...new Set(ids.filter(i=>C[i].s!==13).map(i=>C[i].s))];return!ids.length?{err:'none'}:!r.length?{s:13}:r.length>1?{err:'mix'}:{s:r[0]}}
 const beats=(s,k,t)=>!t||(k===t.k&&s<t.s);
-
-function newGame(){G={n:O.n,round:0,order:shuf([...Array(O.n).keys()]),pts:Array(O.n).fill(0),known:[],miss:[]};nextRound()}
+function deal(n,kind,names,pids){G={gid:Date.now(),n,mode:O.mode,kind,names,pids,round:0,order:shuf([...Array(n).keys()]),pts:Array(n).fill(0),kn:Array.from({length:n},()=>[]),ms:Array.from({length:n},()=>[])};nextRound()}
+function newGame(){MODE='solo';ME=0;deal(O.n,Array.from({length:O.n},(_,p)=>p?'bot':'me'),null,null)}
+function sortEasy(){if(G.mode==='easy')G.hands.forEach(h=>h.sort(by))}
 function nextRound(){
   G.round++;const d=shuf(C.map((_,i)=>i));G.hands=Array.from({length:G.n},()=>[]);
-  d.forEach((c,i)=>G.hands[G.order[i%G.n]].push(c));
-  if(O.mode==='easy')G.hands[0].sort(by);
-  Object.assign(G,{fin:[],t:null,pass:0,passed:[],turn:G.order[0],log:'',phase:'play',miss:[],bonus:0,lead:G.order[0]});sel=[];last=-1;
-  if(G.round>1)tax();else{G.log=`${G.turn===0?'내가':ga(PL[G.turn][0])} 먼저 시작한다.`;render();step()}}
-/* tribute */
+  d.forEach((c,i)=>G.hands[G.order[i%G.n]].push(c));sortEasy();
+  Object.assign(G,{fin:[],t:null,pass:0,passed:[],turn:G.order[0],log:'',phase:'play',ms:Array.from({length:G.n},()=>[]),lead:G.order[0],tax:null,mi:null,mutW:-1});sel=[];last=-1;
+  if(G.round>1)tax();else{G.log=`${ga(lnm(G.turn))} 먼저 시작한다.`;commit();step()}}
+/* 에너지 상납 */
 const best=(h,k)=>h.filter(i=>C[i].s<13).sort(by).slice(0,k),worst=(h,k)=>h.filter(i=>C[i].s<13).sort((a,b)=>by(b,a)).slice(0,k);
 const move=(a,b,ids)=>{G.hands[a]=G.hands[a].filter(i=>!ids.includes(i));G.hands[b].push(...ids)};
 function tax(){
-  G.phase='tax';render();const w=G.order.findIndex(p=>G.hands[p].filter(i=>C[i].s===13).length===2);
-  if(w>=0){const p=G.order[w];if(p===0)return modal(`<h2>줄기세포 2장을 모두 받았다</h2><p>${w===G.n-1?'지금 꼴찌라서 선언하면 <b>대멸종</b>! 상납이 사라지고 계급이 완전히 뒤집힌다.':'선언하면 <b>돌연변이</b>! 이번 라운드의 에너지 상납이 사라진다.'}</p><div class="act"><button class="b" data-mut="0">그냥 진행</button><button class="b go" data-mut="1">선언하기</button></div>`);
+  const w=G.order.findIndex(p=>G.hands[p].filter(i=>C[i].s===13).length===2);
+  if(w>=0){const p=G.order[w];if(!isBot(p)){G.phase='mut';G.mutW=w;return commit()}
     if(w>=G.n/2)return mutate(w)}
   give()}
-function mutate(w){const who=PL[G.order[w]][0],ext=w===G.n-1;if(ext)G.order.reverse();G.turn=G.lead=G.order[0];
-  modal(`<h2>${ext?'대멸종!':'돌연변이!'}</h2><p>${ext?`꼴찌였던 ${ga(who)} 줄기세포 2장을 공개해서 계급이 뒤집혔다.`:`${ga(who)} 줄기세포 2장을 공개해서 이번 라운드에는 에너지 상납이 없다.`}</p><div class="act"><button class="b go" data-start>시작하기</button></div>`)}
+function mutate(w){const p=G.order[w],ext=w===G.n-1;if(ext)G.order.reverse();G.turn=G.lead=G.order[0];G.phase='mutinfo';G.mi={p,ext};commit();if(MODE==='host')later(begin,4000)}
 function give(){
   const o=G.order,n=G.n,pairs=[[o[n-1],o[0],2],[o[n-2],o[1],1]];G.tax=[];
   for(const[a,b,k]of pairs){const up=best(G.hands[a],k);move(a,b,up);G.tax.push({a,b,k,up})}
-  const mine=G.tax.find(x=>x.b===0);
-  for(const x of G.tax)if(x!==mine){x.dn=worst(G.hands[x.b].filter(i=>!x.up.includes(i)),x.k);move(x.b,x.a,x.dn)}
-  if(O.mode==='easy')G.hands[0].sort(by);
-  if(mine){G.phase='give';sel=[];giveBox()}else taxInfo()}
-const mini=ids=>ids.map(i=>cardHTML(i,'span',1)).join('');
-function giveBox(){const x=G.tax.find(x=>x.b===0);
-  modal(`<h2>에너지가 올라왔다</h2><p>${ga(PL[x.a][0])} 가장 강한 카드 ${x.k}장을 바쳤다: <b>${x.up.map(i=>C[i].n).join(', ')}</b></p><p>돌려줄 카드 ${x.k}장을 고른다. 약한 카드를 줘도 된다.</p><div class="hand">${G.hands[0].map(i=>cardHTML(i,'button').replace('data-i','data-g')).join('')}</div><div class="act"><button class="b go" data-gave ${sel.length===x.k?'':'disabled'}>${x.k}장 돌려주기</button></div>`)}
-function taxInfo(){const x=G.tax.find(x=>x.a===0),y=G.tax.find(x=>x.b===0);
-  const m=x?`<p>${PL[x.b][0]}에게 가장 강한 카드를 바쳤다.</p><div class="hand">${mini(x.up)}</div><p>대신 이 카드를 받았다.</p><div class="hand">${mini(x.dn)}</div>`:y?'':`<p>나는 가운데 계급이라 이번에는 주고받는 카드가 없다.</p>`;
-  if(!m)return begin();modal(`<h2>${G.round}라운드 에너지 상납</h2>${m}<div class="act"><button class="b go" data-start>시작하기</button></div>`)}
-function begin(){$('#modal').hidden=true;G.phase='play';sel=[];G.log=`${title(0,G.n)} ${ga(PL[G.turn][0])} 먼저 시작한다.`;render();step()}
-/* turn flow */
+  for(const x of G.tax)if(isBot(x.b)){x.dn=worst(G.hands[x.b].filter(i=>!x.up.includes(i)),x.k);move(x.b,x.a,x.dn)}
+  sortEasy();G.phase='give';taxDone()}
+function taxDone(){if(G.tax.some(x=>!x.dn))return commit();sortEasy();
+  if(MODE==='solo'){if(G.tax.some(x=>x.b===ME))return begin();G.phase='taxinfo';return commit()}
+  G.phase='taxinfo';commit();if(MODE==='host')later(begin,6000)}
+function begin(){if(!G||!['taxinfo','mutinfo','give','tax'].includes(G.phase))return;clearTimeout(timer);G.phase='play';sel=[];G.log=`${title(0,G.n)} ${ga(lnm(G.turn))} 먼저 시작한다.`;commit();step()}
+/* 차례 */
 const active=()=>G.order.filter(p=>!G.fin.includes(p));
 function nextOf(p){let i=G.order.indexOf(p);do i=(i+1)%G.n;while(G.fin.includes(G.order[i]));return G.order[i]}
 function play(p,ids,s,fake){
   const prev={t:G.t,pass:G.pass,passed:[...G.passed]};
   G.hands[p]=G.hands[p].filter(i=>!ids.includes(i));
   G.t={s,k:ids.length,by:p,ids,fake:fake||0,prev};G.pass=0;G.passed=[];
-  if(!fake&&O.mode==='easy'||p===0)ids.forEach(i=>G.known.includes(i)||G.known.push(i));
-  G.log=`${eun(PL[p][0])} ${ST[s][0]} ${ids.length}장을 냈다.`;
-  if(!G.hands[p].length){G.fin.push(p);G.log=`${ga(PL[p][0])} ${G.fin.length}등으로 손패를 다 털었다!`}
+  if(!isBot(p))ids.forEach(i=>G.kn[p].includes(i)||G.kn[p].push(i));
+  G.log=`${eun(lnm(p))} ${ST[s][0]} ${ids.length}장을 냈다.`;
+  if(!G.hands[p].length){G.fin.push(p);G.log=`${ga(lnm(p))} ${G.fin.length}등으로 손패를 다 털었다!`}
   const a=active();if(a.length===1){G.fin.push(a[0]);return endRound()}
   if(s===1)return endTrick();
-  G.turn=nextOf(p);after()}
-function pass(p,why){G.pass++;G.passed.push(p);G.log=why||`${eun(PL[p][0])} 패스했다.`;check()}
-function check(){const others=active().filter(x=>x!==G.t.by).length;if(G.pass>=others)return endTrick();G.turn=nextOf(G.turn);after()}
-function endTrick(){const w=G.t.by;G.phase='sweep';render();clearTimeout(timer);
-  timer=setTimeout(()=>{G.phase='play';G.t=null;G.pass=0;G.passed=[];G.turn=G.lead=G.fin.includes(w)?nextOf(w):w;G.log=`${G.turn===0?'내가':ga(PL[G.turn][0])} 새로 시작한다.`;render();step()},1300)}
-function after(){render();step()}
-function step(){clearTimeout(timer);if(!G||G.phase!=='play'||G.turn===0)return;timer=setTimeout(()=>ai(G.turn),G.fin.includes(0)?450:O.mode==='hard'?1500:1150)}
+  G.turn=nextOf(p);commit();step()}
+function pass(p,why){G.pass++;G.passed.push(p);G.log=why||`${eun(lnm(p))} 패스했다.`;check()}
+function check(){const others=active().filter(x=>x!==G.t.by).length;if(G.pass>=others)return endTrick();G.turn=nextOf(G.turn);commit();step()}
+function endTrick(){G.phase='sweep';commit();if(auth())later(newTrick,1300)}
+function newTrick(){if(!G||G.phase!=='sweep')return;const w=G.t.by;G.phase='play';G.t=null;G.pass=0;G.passed=[];G.turn=G.lead=G.fin.includes(w)?nextOf(w):w;G.log=`${ga(lnm(G.turn))} 새로 시작한다.`;commit();step()}
+function step(){if(!auth()||!G||G.phase!=='play'||!isBot(G.turn))return;const done=humans().every(h=>G.fin.includes(h));later(()=>ai(G.turn),done?450:G.mode==='hard'?1500:1150)}
 function choose(h,t){
   const g={};h.forEach(i=>(g[C[i].s]=g[C[i].s]||[]).push(i));const J=g[13]||[];delete g[13];const K=Object.keys(g).map(Number);
-  if(!K.length)return!t||0?{ids:J,s:13}:null;
+  if(!K.length)return!t?{ids:J,s:13}:null;
   if(!t){if(K.length===1)return{ids:[...g[K[0]],...J],s:K[0]};
     const s=K.sort((a,b)=>b+g[b].length*1.2-a-g[a].length*1.2)[0];return{ids:g[s],s}}
   let b=null;for(const s of K)if(s<t.s)for(let j=0;j<=J.length;j++){const c=t.k-j;if(c<1||g[s].length<c)continue;
@@ -225,87 +237,193 @@ function choose(h,t){
     const cost=end?-99:(t.s-s)*.5+(g[s].length-c)*1.6+j*5+(s<=3?h.length*.3:0);if(!b||cost<b.cost)b={ids,s,cost}}
   return b&&(b.cost<6.5||h.length<6)?b:null}
 function ai(p){
-  if(!G||G.turn!==p||G.phase!=='play')return;const h=G.hands[p],m=choose(h,G.t);
+  if(!G||G.turn!==p||G.phase!=='play'||!isBot(p))return;const h=G.hands[p],m=choose(h,G.t);
   if(!m)return pass(p);
   let ids=[...m.ids],fake=0;
-  if(O.mode==='hard'&&nextOf(p)===0&&!G.fin.includes(0)&&ids.length>1&&ids.length<h.length&&m.s<13&&m.s>1&&Math.random()<.4){
+  if(G.mode==='hard'&&!isBot(nextOf(p))&&ids.length>1&&ids.length<h.length&&m.s<13&&m.s>1&&Math.random()<.4){
     const alt=h.filter(i=>!ids.includes(i)&&C[i].s<13&&Math.abs(C[i].s-m.s)<=2&&C[i].s!==m.s),k=ids.findIndex(i=>C[i].s===m.s);
     if(alt.length&&ids.filter(i=>C[i].s===m.s).length>1){ids[k]=alt[Math.floor(Math.random()*alt.length)];fake=1}}
   play(p,shuf(ids),m.s,fake)}
-/* human */
-function learn(ids){ids.forEach(i=>{if(C[i].s<13){if(!G.known.includes(i))G.known.push(i);if(!G.miss.includes(i))G.miss.push(i)}})}
-function missedFake(){if(!G.t||!G.t.fake)return'';const w=G.t.ids.filter(i=>C[i].s<13&&C[i].s!==G.t.s);learn(w);G.t.fake=0;return` 사실 ${PL[G.t.by][0]}의 ${eun(C[w[0]].n)} ${ST[G.t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계였다!`}
-function myPlay(){
-  if(G.turn!==0||G.phase!=='play'||!sel.length)return;const ids=[...sel],j=judge(ids),t=G.t;
-  if(t&&ids.length!==t.k)return tip(`${t.k}장을 골라야 한다. 지금은 ${ids.length}장이다.`);
-  if(!j.err&&beats(j.s,ids.length,t)){const x=missedFake();sel=[];last=-1;play(0,ids,j.s);if(x&&G.phase!=='end'){G.log+=x;render()}return}
-  if(O.mode==='easy')return tip(j.err?'서로 다른 단계가 섞여 있다. 같은 단계끼리 골라 본다.':`${ST[t.s][0]}보다 큰 단계를 내야 한다.`);
-  learn(ids);sel=[];
-  const m=j.err?`단계가 섞였다. ${ids.filter(i=>C[i].s<13).map(i=>`${C[i].n}: ${ST[C[i].s][0]}`).join(' / ')}`:`${eun(ST[j.s][0])} ${ST[t.s][0]}보다 큰 단계가 아니다.`;
-  if(t)pass(0,`${m} 이번 차례는 패스이다.${missedFake()}`);else{G.log=m+' 다시 골라 본다.';render()}}
-function myPass(){if(G.turn===0&&G.t&&G.phase==='play'){sel=[];pass(0,'나는 패스했다.'+missedFake())}}
-function object(){
-  const t=G.t;if(!t||G.turn!==0||t.by===0||t.asked||G.phase!=='play')return;
-  if(!t.fake){t.asked=1;G.bonus--;G.pts[0]--;G.known.push(...t.ids.filter(i=>!G.known.includes(i)));G.log=`맞는 카드였다. 모두 ${ST[t.s][0]} 단계이다. 내 점수가 1점 줄었다.`;return render()}
-  const w=t.ids.filter(i=>C[i].s<13&&C[i].s!==t.s);G.pts[0]++;G.bonus++;w.forEach(i=>G.known.push(i));
-  const p=t.by,msg=`이의 성공, 1점! ${eun(C[w[0]].n)} ${ST[t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계이다. ${ga(PL[p][0])} 카드를 도로 가져갔다.`;
-  G.hands[p].push(...t.ids);G.t=t.prev.t;G.pass=t.prev.pass+1;G.passed=[...t.prev.passed,p];G.log=msg;
-  if(!G.t){G.pass=0;G.passed=[];G.lead=0;return render()}
-  if(G.pass>=active().filter(x=>x!==G.t.by).length)return endTrick();render()}
-function endRound(){clearTimeout(timer);G.phase='end';G.fin.forEach((p,i)=>G.pts[p]+=G.n-1-i);G.order=[...G.fin];render();setTimeout(endBox,900)}
-function endBox(){if(!G||G.phase!=='end')return;const fin=G.round>=ROUNDS,pos=G.fin.indexOf(0),rk=fin?[...G.fin].sort((a,b)=>G.pts[b]-G.pts[a]):G.fin,me=rk.indexOf(0);
-  modal(`<h2>${fin?`최종 ${me+1}등!`:`${G.round}라운드 ${pos+1}등, ${title(pos,G.n)}`}</h2><div class="rk">${rk.map((p,i)=>`<div class="${p?'':'u'}">${PL[p][1]}<b>${PL[p][0]}</b><span>${fin?'':title(i,G.n)}</span><b>${G.pts[p]}점</b></div>`).join('')}</div>
-  ${G.miss.length?`<h3>다시 볼 카드</h3><div class="rev">${G.miss.map(i=>`<div style="--c:${ST[C[i].s][1]}"><b>${C[i].n} → ${ST[C[i].s][0]}</b><br>${C[i].h}. ${ST[C[i].s][0]}: ${ST[C[i].s][2]}.</div>`).join('')}</div>`:O.mode==='hard'?'<p>이번 라운드에는 단계를 한 번도 틀리지 않았다!</p>':''}
-  <div class="act">${fin?`<button class="b go" data-again>한 판 더</button>`:`<button class="b go" data-next>${G.round+1}라운드로</button>`}</div>`)}
-/* view */
-function modal(h){$('#box').innerHTML=h;$('#modal').hidden=false;const b=$('#box .b.go');b&&b.focus({preventScroll:true})}
+/* 사람의 행동 */
+function learn(p,ids){ids.forEach(i=>{if(C[i].s<13){if(!G.kn[p].includes(i))G.kn[p].push(i);if(!G.ms[p].includes(i))G.ms[p].push(i)}})}
+function missedFake(p){if(!G.t||!G.t.fake)return'';const w=G.t.ids.filter(i=>C[i].s<13&&C[i].s!==G.t.s);learn(p,w);G.t.fake=0;return` 사실 ${lnm(G.t.by)}의 ${eun(C[w[0]].n)} ${ST[G.t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계였다!`}
+/* 낼 수 있는지 미리 본다: 기본 모드에서 잘못 고르면 안내만 한다 */
+function precheck(ids){const t=G.t,j=judge(ids);if(t&&ids.length!==t.k)return`${t.k}장을 골라야 한다. 지금은 ${ids.length}장이다.`;
+  if(G.mode==='easy'&&(j.err||!beats(j.s,ids.length,t)))return j.err?'서로 다른 단계가 섞여 있다. 같은 단계끼리 골라 본다.':`${ST[t.s][0]}보다 큰 단계를 내야 한다.`;return''}
+function humanPlay(p,ids){
+  if(G.turn!==p||G.phase!=='play'||!ids.length||!ids.every(i=>G.hands[p].includes(i))||new Set(ids).size!==ids.length)return;
+  if(precheck(ids))return;const j=judge(ids),t=G.t;
+  if(!j.err&&beats(j.s,ids.length,t)){const x=missedFake(p);play(p,ids,j.s);if(x&&G.phase!=='end'){G.log+=x;commit()}return}
+  learn(p,ids);
+  const m=j.err?`${ga(lnm(p))} 낸 카드는 단계가 섞였다. ${ids.filter(i=>C[i].s<13).map(i=>`${C[i].n}: ${ST[C[i].s][0]}`).join(' / ')}`:`${ga(lnm(p))} 낸 ${eun(ST[j.s][0])} ${ST[t.s][0]}보다 큰 단계가 아니다.`;
+  if(t)pass(p,`${m} 이번 차례는 패스이다.${missedFake(p)}`);else{G.log=m+' 다시 골라 본다.';commit()}}
+function humanPass(p){if(G.turn===p&&G.t&&G.phase==='play')pass(p,`${eun(lnm(p))} 패스했다.`+missedFake(p))}
+function object(p){
+  const t=G.t;if(!t||G.turn!==p||t.by===p||t.asked||G.phase!=='play')return;const mine=lnm(p)==='나'?'내':lnm(p)+'의';
+  if(!t.fake){t.asked=1;G.pts[p]--;G.kn[p].push(...t.ids.filter(i=>!G.kn[p].includes(i)));G.log=`${ga(lnm(p))} 이의를 냈지만 맞는 카드였다. 모두 ${ST[t.s][0]} 단계이다. ${mine} 점수가 1점 줄었다.`;return commit()}
+  const w=t.ids.filter(i=>C[i].s<13&&C[i].s!==t.s);G.pts[p]++;w.forEach(i=>G.kn[p].push(i));
+  const q=t.by,msg=`${ga(lnm(p))} 이의에 성공해 1점! ${eun(C[w[0]].n)} ${ST[t.s][0]} 단계가 아니라 ${ST[C[w[0]].s][0]} 단계이다. ${ga(lnm(q))} 카드를 도로 가져갔다.`;
+  G.hands[q].push(...t.ids);G.t=t.prev.t;G.pass=t.prev.pass+1;G.passed=[...t.prev.passed,q];G.log=msg;
+  if(!G.t){G.pass=0;G.passed=[];G.lead=p;return commit()}
+  if(G.pass>=active().filter(x=>x!==G.t.by).length)return endTrick();commit()}
+function endRound(){clearTimeout(timer);G.phase='end';G.fin.forEach((p,i)=>G.pts[p]+=G.n-1-i);G.order=[...G.fin];commit()}
+function act(p,a){
+  if(!G)return;
+  if(a.t==='play')return humanPlay(p,(a.ids||[]).map(Number));
+  if(a.t==='pass')return humanPass(p);
+  if(a.t==='obj'&&G.mode==='hard')return object(p);
+  if(a.t==='mut'&&G.phase==='mut'&&G.order[G.mutW]===p)return a.yes?mutate(G.mutW):give();
+  if(a.t==='gave'&&G.phase==='give'){const x=G.tax.find(x=>x.b===p&&!x.dn),ids=(a.ids||[]).map(Number);
+    if(!x||ids.length!==x.k||new Set(ids).size!==x.k||!ids.every(i=>G.hands[p].includes(i)))return;x.dn=ids;move(p,x.a,ids);return taxDone()}
+  if(a.t==='start'&&MODE==='solo')return begin();
+  if(p!==ME||MODE==='guest')return;
+  if(a.t==='next'&&G.phase==='end'&&G.round<ROUNDS)return nextRound();
+  if(a.t==='again'&&G.phase==='end'){if(MODE==='host')return NetRoom.restart();return newGame()}
+}
+function doAct(a){if(MODE==='guest')return NetRoom.send(a);act(ME,a)}
+
+/* ---------- 화면 ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NM=p=>esc(nm(p));
+function modal(h,key){$('#box').innerHTML=h;$('#modal').hidden=false;L.mk=key||'local';const b=$('#box .b.go');b&&b.focus({preventScroll:true})}
+function closeModal(){$('#modal').hidden=true;L.mk=null}
 function tip(t){$('#tip').textContent=t}
-function cardHTML(i,tag,show){const c=C[i],k=show&&O.mode==='easy'||known(i),j=c.s===13,on=sel.includes(i);
+function cardHTML(i,tag,show){const c=C[i],k=show&&G.mode==='easy'||known(i),j=c.s===13,on=sel.includes(i);
   return`<${tag} class="card${j?' joker':''}${on?' sel':''}${c.n.length>8?' long':c.n.split(' ').some(w=>w.length>5)?' long wide':''}" data-i="${i}" ${tag==='button'?`aria-pressed="${on}"`:''} style="${k&&!j?`--c:${ST[c.s][1]}`:''}"><i>${j?'만능':k?`${c.s} ${ST[c.s][0]}`:'?'}</i><span>${c.n}</span></${tag}>`}
+const mini=ids=>ids.map(i=>cardHTML(i,'span',1)).join('');
+/* 내 손패: 내가 정한 순서(모아 두기)를 따른다 */
+function myHand(){const h=G.hands[ME],pos=i=>{const k=L.ord.indexOf(i);return k<0?1e4+h.indexOf(i):k};return[...h].sort((a,b)=>pos(a)-pos(b))}
+/* 게임 상태에 따라 떠야 할 창 */
+function gModal(){const ph=G.phase,host=MODE!=='guest';
+  if(ph==='mut'){if(G.order[G.mutW]!==ME)return null;const last=G.mutW===G.n-1;return['mut'+G.round,`<h2>줄기세포 2장을 모두 받았다</h2><p>${last?'지금 꼴찌라서 선언하면 <b>대멸종</b>! 상납이 사라지고 계급이 완전히 뒤집힌다.':'선언하면 <b>돌연변이</b>! 이번 라운드의 에너지 상납이 사라진다.'}</p><div class="act"><button class="b" data-mut="0">그냥 진행</button><button class="b go" data-mut="1">선언하기</button></div>`]}
+  if(ph==='mutinfo'){const{p,ext}=G.mi,who=esc(lnm(p));return['mi'+G.round,`<h2>${ext?'대멸종!':'돌연변이!'}</h2><p>${ext?`꼴찌였던 ${esc(ga(lnm(p)))} 줄기세포 2장을 공개해서 계급이 뒤집혔다.`:`${esc(ga(lnm(p)))} 줄기세포 2장을 공개해서 이번 라운드에는 에너지 상납이 없다.`}</p><div class="act">${MODE==='solo'?'<button class="b go" data-start>시작하기</button>':'<p class="log">곧 시작한다.</p>'}</div>`]}
+  if(ph==='give'){const x=G.tax.find(x=>x.b===ME&&!x.dn);if(!x)return null;return['give'+G.round+sel.join(','),`<h2>에너지가 올라왔다</h2><p>${esc(ga(lnm(x.a)))} 가장 강한 카드 ${x.k}장을 바쳤다: <b>${x.up.map(i=>C[i].n).join(', ')}</b></p><p>돌려줄 카드 ${x.k}장을 고른다. 약한 카드를 줘도 된다.</p><div class="hand">${myHand().map(i=>cardHTML(i,'button').replace('data-i','data-g')).join('')}</div><div class="act"><button class="b go" data-gave ${sel.length===x.k?'':'disabled'}>${x.k}장 돌려주기</button></div>`]}
+  if(ph==='taxinfo'){const x=G.tax.find(x=>x.a===ME),y=G.tax.find(x=>x.b===ME);
+    const m=x?`<p>${esc(lnm(x.b))}에게 가장 강한 카드를 바쳤다.</p><div class="hand">${mini(x.up)}</div><p>대신 이 카드를 받았다.</p><div class="hand">${mini(x.dn)}</div>`:y?`<p>${esc(lnm(y.a))}에게서 카드 ${y.k}장을 받고 ${y.k}장을 돌려줬다.</p>`:`<p>나는 가운데 계급이라 이번에는 주고받는 카드가 없다.</p>`;
+    return['ti'+G.round,`<h2>${G.round}라운드 에너지 상납</h2>${m}<div class="act">${MODE==='solo'?'<button class="b go" data-start>시작하기</button>':'<p class="log">곧 시작한다.</p>'}</div>`]}
+  if(ph==='end'){const fin=G.round>=ROUNDS,pos=G.fin.indexOf(ME),rk=fin?[...G.fin].sort((a,b)=>G.pts[b]-G.pts[a]):G.fin,me=rk.indexOf(ME),ms=G.ms[ME];
+    return['end'+G.round,`<h2>${fin?`최종 ${me+1}등!`:`${G.round}라운드 ${pos+1}등, ${title(pos,G.n)}`}</h2><div class="rk">${rk.map((p,i)=>`<div class="${p===ME?'u':''}">${fc(p)}<b>${NM(p)}</b><span>${fin?'':title(i,G.n)}</span><b>${G.pts[p]}점</b></div>`).join('')}</div>
+  ${ms.length?`<h3>다시 볼 카드</h3><div class="rev">${ms.map(i=>`<div style="--c:${ST[C[i].s][1]}"><b>${C[i].n} → ${ST[C[i].s][0]}</b><br>${C[i].h}. ${ST[C[i].s][0]}: ${ST[C[i].s][2]}.</div>`).join('')}</div>`:G.mode==='hard'?'<p>이번 라운드에는 단계를 한 번도 틀리지 않았다!</p>':''}
+  <div class="act">${host?(fin?`<button class="b go" data-again>한 판 더</button>`:`<button class="b go" data-next>${G.round+1}라운드로</button>`):`<p class="log">방장이 ${fin?'한 판 더':'다음 라운드'}를 누르면 이어진다.</p>`}${MODE!=='solo'?'<button class="b" data-a="leave">방 나가기</button>':''}</div>`]}
+  return null}
+function syncModal(){const g=G?gModal():null;
+  if(g){if(L.mk!==g[0]){const y=$('#box').scrollTop,same=L.mk&&L.mk.slice(0,4)==='give'&&g[0].slice(0,4)==='give';modal(g[1],g[0]);if(same)$('#box').scrollTop=y}return}
+  if(L.mk&&L.mk!=='local')closeModal()}
 function render(){
   const t=G&&G.t;
   $('#pyr').innerHTML=I.slice(1).map((_,k)=>{const s=k+1;return`<button data-s="${s}" class="${t&&t.s===s?'now':t&&s>=t.s?'out':''}" style="--c:${ST[s][1]};--w:${46+k*4.9}%" aria-label="${s} ${ST[s][0]}">${ic(s)}<b>${s}</b><span>${ST[s][0]}</span></button>`}).join('');
-  $('#me').hidden=!G;$('#foes').hidden=!G;if(!G)return setup();
+  $('#me').hidden=!G;$('#foes').hidden=!G;if(!G){syncModal();return LOBBY?lobby():setup()}
+  if(L.gid!==G.gid+'-'+G.round){L.gid=G.gid+'-'+G.round;L.ord=[]}
   $('#foes').style.setProperty('--f',G.n-1);
-  const k0=G.order.indexOf(0),foes=[...G.order.slice(k0+1),...G.order.slice(0,k0)];
-  $('#foes').innerHTML=foes.map(p=>{const f=G.fin.indexOf(p);return`<div class="foe${G.turn===p&&G.phase==='play'?' on':''}${G.passed.includes(p)?' pass':''}">${PL[p][1]}<b>${PL[p][0]}</b><span>${f>=0?`${f+1}등`:G.passed.includes(p)?'패스':`${G.hands[p].length}장`}</span></div>`}).join('');
-  const mine=G.turn===0&&G.phase==='play'&&!G.fin.includes(0);
-  $('#mid').innerHTML=(t?`<h2>${PL[t.by][0]}: ${ST[t.s][0]} ${t.k}장</h2><div class="row">${t.ids.map(i=>cardHTML(i,'span')).join('')}</div>`:`<h2>${mine?'내가 선이다':G.phase==='tax'?'카드를 나눴다':'새로운 차례'}</h2>${mine?'<p>같은 단계의 카드를 원하는 장수만큼 낸다.</p>':''}`)+`<p class="log">${G.log}</p>`;
+  const k0=G.order.indexOf(ME),foes=[...G.order.slice(k0+1),...G.order.slice(0,k0)];
+  $('#foes').innerHTML=foes.map(p=>{const f=G.fin.indexOf(p);return`<div class="foe${G.turn===p&&G.phase==='play'?' on':''}${G.passed.includes(p)?' pass':''}">${fc(p)}<b>${NM(p)}</b><span>${f>=0?`${f+1}등`:G.passed.includes(p)?'패스':`${G.hands[p].length}장`}</span></div>`}).join('');
+  const mine=G.turn===ME&&G.phase==='play'&&!G.fin.includes(ME),ph=G.phase;
+  const wait=ph==='mut'&&G.order[G.mutW]!==ME?`${esc(ga(lnm(G.order[G.mutW])))} 줄기세포 2장으로 무엇을 할지 고르고 있다`:ph==='give'&&!G.tax.find(x=>x.b===ME&&!x.dn)?'친구가 돌려줄 카드를 고르고 있다':ph==='taxinfo'||ph==='mutinfo'?'곧 새 라운드가 시작한다':ph==='end'?'라운드가 끝났다':'';
+  $('#mid').innerHTML=(t?`<h2>${NM(t.by)}: ${ST[t.s][0]} ${t.k}장</h2><div class="row">${t.ids.map(i=>cardHTML(i,'span')).join('')}</div>`:`<h2>${wait||(mine?'내가 선이다':'새로운 차례')}</h2>${mine?'<p>같은 단계의 카드를 원하는 장수만큼 낸다.</p>':''}`)+`<p class="log">${esc(G.log)}</p>`+(MODE!=='solo'?`<p class="log">방 코드 ${NetRoom.code}</p>`:'');
   $('#me').classList.toggle('on',mine);
-  $('#meHd').innerHTML=`<b>내 카드 ${G.hands[0].length}장</b><span>${G.round}/${ROUNDS}라운드</span><span>${G.round>1?title(k0,G.n)+', ':''}${G.pts[0]}점</span>`;
-  $('#hand').innerHTML=G.hands[0].map(i=>cardHTML(i,'button')).join('')||`<p style="align-self:center;margin:0">다 털었다! 다른 친구들을 지켜본다.</p>`;
+  $('#meHd').innerHTML=`<b>${MODE==='solo'?'':esc(G.names[ME])+' · '}내 카드 ${G.hands[ME].length}장</b><span>${G.round}/${ROUNDS}라운드</span><span>${G.round>1?title(k0,G.n)+', ':''}${G.pts[ME]}점</span>`;
+  $('#hand').innerHTML=myHand().map(i=>cardHTML(i,'button')).join('')||`<p style="align-self:center;margin:0">다 털었다! 다른 친구들을 지켜본다.</p>`;
   tip(last>=0&&sel.includes(last)?`${C[last].n}: ${C[last].h}`:!mine?'':t?`${t.k}장으로 ${ST[t.s][0]}보다 큰 단계를 내거나 패스한다.`:'카드를 누르면 설명이 나온다.');
-  $('#act').innerHTML=G.fin.includes(0)?'':`<button class="b go" data-a="play" ${mine&&sel.length?'':'disabled'}>${sel.length?sel.length+'장 내기':'내기'}</button><button class="b" data-a="pass" ${mine&&t?'':'disabled'}>패스</button>${O.mode==='hard'?`<button class="b no" data-a="obj" ${mine&&t&&t.by!==0&&!t.asked?'':'disabled'}>이의 있음!</button><button class="b ln" data-a="grp" ${sel.length>1?'':'disabled'}>모아 두기</button>`:`<button class="b ln" data-a="clr" ${sel.length?'':'disabled'}>선택 취소</button>`}`}
+  $('#act').innerHTML=G.fin.includes(ME)?'':`<button class="b go" data-a="play" ${mine&&sel.length?'':'disabled'}>${sel.length?sel.length+'장 내기':'내기'}</button><button class="b" data-a="pass" ${mine&&t?'':'disabled'}>패스</button>${G.mode==='hard'?`<button class="b no" data-a="obj" ${mine&&t&&t.by!==ME&&!t.asked?'':'disabled'}>이의 있음!</button><button class="b ln" data-a="grp" ${sel.length>1?'':'disabled'}>모아 두기</button>`:`<button class="b ln" data-a="clr" ${sel.length?'':'disabled'}>선택 취소</button>`}`;
+  syncModal()}
 function setup(){
-  $('#mid').innerHTML=`<div class="fan" aria-hidden="true">${['헤모글로빈','적혈구','혈액','심장','순환계'].map((n,k)=>{const c=C.find(c=>c.n===n);return`<span class="card" style="--c:${ST[c.s][1]};--k:${k}"><i>${c.s} ${ST[c.s][0]}</i><span>${n}</span></span>`}).join('')}</div><h2>큰 단계로 이기고 손패를 먼저 턴다</h2><div class="opt"><button data-m="easy" class="${O.mode==='easy'?'on':''}"><b>기본</b>카드에 단계와 숫자가 보인다. 규칙과 순서를 익힌다.</button><button data-m="hard" class="${O.mode==='hard'?'on':''}"><b>도전</b>단계가 숨어 있다. 혈액이 조직인지 기관인지 직접 판단한다.</button></div><div class="row num">${[4,5,6].map(n=>`<button data-n="${n}" class="${O.n===n?'on':''}">${n}명</button>`).join('')}</div><button class="b go" id="bStart" style="font-size:20px;padding:12px 36px">시작하기</button><p>3라운드, 10분쯤 걸린다.</p>`}
+  const fan=['헤모글로빈','적혈구','혈액','심장','순환계'].map((n,k)=>{const c=C.find(c=>c.n===n);return`<span class="card" style="--c:${ST[c.s][1]};--k:${k}"><i>${c.s} ${ST[c.s][0]}</i><span>${n}</span></span>`}).join('');
+  $('#mid').innerHTML=`<div class="fan" aria-hidden="true">${fan}</div><h2>큰 단계로 이기고 손패를 먼저 턴다</h2><div class="opt"><button data-m="easy" class="${O.mode==='easy'?'on':''}"><b>기본</b>카드에 단계와 숫자가 보인다. 규칙과 순서를 익힌다.</button><button data-m="hard" class="${O.mode==='hard'?'on':''}"><b>도전</b>단계가 숨어 있다. 혈액이 조직인지 기관인지 직접 판단한다.</button></div><div class="row num">${[4,5,6].map(n=>`<button data-n="${n}" class="${O.n===n?'on':''}">${n}명</button>`).join('')}</div><div class="row"><button class="b go" id="bStart" style="font-size:20px;padding:12px 36px">혼자 하기</button><button class="b" id="bRoom" style="font-size:20px;padding:12px 24px">친구와 방 만들기</button></div><div class="row join"><input id="code" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리" aria-label="방 코드"><button class="b" id="bJoin">방 코드로 들어가기</button></div><p>3라운드, 10분쯤 걸린다.</p>`}
+function lobby(){const R=LOBBY,ps=Object.entries(R.players||{}).sort((a,b)=>a[1].t-b[1].t),host=MODE==='host',named=R.players&&R.players[R.pid]&&R.players[R.pid].name;
+  let h=`<h2>방 코드 <span class="code">${esc(R.code)}</span></h2>`;
+  if(!named)h+=`<p>내 이름을 넣고 들어간다.</p><div class="row join"><input id="nick" maxlength="8" placeholder="이름" value="${esc(O.name||'')}" aria-label="이름"><button class="b go" id="bNick">들어가기</button></div>`;
+  else{h+=`<p>${host?'친구들이 이 코드를 넣고 들어오면 시작한다. 빈자리는 컴퓨터 친구가 채운다.':'방장이 시작하기를 누를 때까지 기다린다.'}</p><div class="row roster">${ps.map(([pid,p])=>`<span class="who-n">${esc(p.name||'…')}${pid===R.host?' (방장)':''}</span>`).join('')}</div>`;
+    if(host){const n=Math.max(ps.length,R.n||SEATS[0]);h+=`<div class="opt"><button data-m="easy" class="${O.mode==='easy'?'on':''}"><b>기본</b>단계와 숫자가 보인다.</button><button data-m="hard" class="${O.mode==='hard'?'on':''}"><b>도전</b>단계가 숨어 있다.</button></div><div class="row num">${SEATS.map(k=>`<button data-seats="${k}" class="${n===k?'on':''}" ${k<ps.length?'disabled':''}>${k}자리</button>`).join('')}</div><button class="b go" id="bGo" ${ps.length>SEATS[SEATS.length-1]?'disabled':''}>시작하기 (사람 ${ps.length}명${n>ps.length?`, 컴퓨터 ${n-ps.length}명`:''})</button>`}}
+  h+=`<p class="log">${NetRoom.note()}</p><button class="b" data-a="leave">나가기</button>`;
+  $('#mid').innerHTML=h}
 $('#nest').innerHTML=[[12,'철'],[11,'헤모글로빈'],[9,'적혈구'],[8,'혈액'],[7,'심장'],[6,'순환계'],[5,'사람 한 명'],[4,'한 마을 사람 전체'],[3,'마을의 모든 생물'],[2,'생물과 환경'],[1,'지구 전체']].map(([s,n])=>`<div style="--c:${ST[s][1]}">${n}<small>${ST[s][0]}</small></div>`).join('');
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b){if(e.target.id==='modal'&&$('#box [data-x]'))$('#modal').hidden=true;return}const d=b.dataset;
+  const b=e.target.closest('button');if(!b){if(e.target.id==='modal'&&$('#box [data-x]'))closeModal();return}const d=b.dataset;
   if(b.id==='bRule')return $('#how').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-  if(b.id==='bNew'){if(!G)return;return modal('<h2>새 게임을 시작할까?</h2><p>지금 게임은 사라진다.</p><div class="act"><button class="b" data-x>계속하기</button><button class="b go" data-reset>새 게임</button></div>')}
-  if(d.x!==undefined){$('#modal').hidden=true;return}
-  if(d.reset!==undefined||d.again!==undefined){clearTimeout(timer);G=null;sel=[];$('#modal').hidden=true;return render()}
+  if(b.id==='bNew'){if(!G&&!LOBBY)return;return modal(`<h2>${MODE==='solo'?'새 게임을 시작할까?':'방을 나갈까?'}</h2><p>지금 게임은 사라진다.</p><div class="act"><button class="b" data-x>계속하기</button><button class="b go" data-reset>${MODE==='solo'?'새 게임':'나가기'}</button></div>`)}
+  if(d.x!==undefined){closeModal();return render()}
+  if(d.reset!==undefined||d.a==='leave'){closeModal();return leaveAll()}
   if(d.m){O.mode=d.m;saveO();return render()}if(d.n){O.n=+d.n;saveO();return render()}
+  if(d.seats){LOBBY.n=+d.seats;return render()}
   if(b.id==='bStart')return newGame();
-  if(d.s){const s=+d.s,ex=C.filter(c=>c.s===s).slice(0,3).map(c=>c.n);return modal(`<h2>${s} ${ST[s][0]}</h2><p>${ST[s][2]}.</p><p>카드 ${s}장. ${O.mode==='easy'?`예: ${ex.join(', ')}`:'도전 모드에서는 예시를 보여 주지 않는다.'}</p><div class="act"><button class="b go" data-x>닫기</button></div>`)}
-  if(d.mut!==undefined)return +d.mut?mutate(G.order.indexOf(0)):give();
-  if(d.start!==undefined)return begin();
-  if(d.next!==undefined){$('#modal').hidden=true;return nextRound()}
-  if(d.g!==undefined){const i=+d.g,x=G.tax.find(x=>x.b===0);sel=sel.includes(i)?sel.filter(q=>q!==i):[...sel,i].slice(-x.k);const y=$('#box').scrollTop;giveBox();$('#box').scrollTop=y;return}
-  if(d.gave!==undefined){const x=G.tax.find(x=>x.b===0);x.dn=[...sel];move(0,x.a,sel);sel=[];return begin()}
-  if(d.i!==undefined&&b.closest('#hand')){const i=+d.i;last=i;
+  if(b.id==='bRoom')return NetRoom.create();
+  if(b.id==='bJoin'){const c=($('#code').value||'').trim();if(!/^\d{4}$/.test(c))return toast('방 코드 4자리를 넣는다.');return NetRoom.join(c)}
+  if(b.id==='bNick'){const v=($('#nick').value||'').trim().slice(0,8);if(!v)return toast('이름을 넣는다.');O.name=v;saveO();return NetRoom.setName(v)}
+  if(b.id==='bGo')return NetRoom.start();
+  if(d.s){const s=+d.s,ex=C.filter(c=>c.s===s).slice(0,3).map(c=>c.n),easy=(G?G.mode:O.mode)==='easy';return modal(`<h2>${s} ${ST[s][0]}</h2><p>${ST[s][2]}.</p><p>카드 ${s}장. ${easy?`예: ${ex.join(', ')}`:'도전 모드에서는 예시를 보여 주지 않는다.'}</p><div class="act"><button class="b go" data-x>닫기</button></div>`)}
+  if(!G)return;
+  if(d.mut!==undefined)return doAct({t:'mut',yes:d.mut==='1'});
+  if(d.start!==undefined)return doAct({t:'start'});
+  if(d.next!==undefined)return doAct({t:'next'});
+  if(d.again!==undefined)return doAct({t:'again'});
+  if(d.g!==undefined){const i=+d.g,x=G.tax.find(x=>x.b===ME&&!x.dn);if(!x)return;sel=sel.includes(i)?sel.filter(q=>q!==i):[...sel,i].slice(-x.k);return render()}
+  if(d.gave!==undefined){const ids=[...sel];sel=[];return doAct({t:'gave',ids})}
+  if(d.i!==undefined&&b.closest('#hand')){const i=+d.i;last=i;const h=myHand();
     if(sel.includes(i))sel=sel.filter(q=>q!==i);
-    else if(O.mode==='easy'&&!sel.length&&C[i].s<13){const same=G.hands[0].filter(q=>C[q].s===C[i].s&&q!==i),k=G.t?G.t.k:99;sel=[i,...same.slice(0,k-1)]}
+    else if(G.mode==='easy'&&!sel.length&&C[i].s<13){const same=h.filter(q=>C[q].s===C[i].s&&q!==i),k=G.t?G.t.k:99;sel=[i,...same.slice(0,k-1)]}
     else sel=[...sel,i];render();const f=$(`#hand [data-i="${i}"]`);f&&f.focus({preventScroll:true});return}
-  if(d.a==='play')return myPlay();if(d.a==='pass')return myPass();if(d.a==='obj')return object();
+  if(d.a==='play'){if(!sel.length)return;const ids=[...sel],m=precheck(ids);if(m)return tip(m);sel=[];last=-1;return doAct({t:'play',ids})}
+  if(d.a==='pass'){sel=[];return doAct({t:'pass'})}
+  if(d.a==='obj')return doAct({t:'obj'});
   if(d.a==='clr'){sel=[];return render()}
-  if(d.a==='grp'){const h=G.hands[0];G.hands[0]=[...h.filter(i=>sel.includes(i)),...h.filter(i=>!sel.includes(i))];sel=[];return render()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#box [data-x]'))$('#modal').hidden=true});
-window.__lp={C,ST,ic,choose,judge,beats,get G(){return G},O};
-const H=window.claude&&window.claude.hot;
-H&&H.snapshot&&H.snapshot(()=>({G,sel,box:$('#modal').hidden?'':$('#box').innerHTML}));
-const boot=d=>{if(d&&d.G){G=d.G;sel=d.sel||[];render();if(d.box)modal(d.box);else if(G.phase==='sweep')endTrick();else if(G.phase==='end')endBox();else step()}else render()};
-H&&H.ready?H.ready(boot):boot(H&&H.data);
+  if(d.a==='grp'){const h=myHand();L.ord=[...h.filter(i=>sel.includes(i)),...h.filter(i=>!sel.includes(i))];sel=[];return render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#box [data-x]'))closeModal();if(e.key!=='Enter')return;if(e.target.id==='code')$('#bJoin').click();if(e.target.id==='nick')$('#bNick').click()});
+function leaveAll(){clearTimeout(timer);NetRoom.leave();G=null;LOBBY=null;MODE='solo';ME=0;sel=[];L={ord:[],mk:null,gid:0};closeModal();render()}
+function toast(t){let el=$('#toast');if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el)}el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,3500)}
+
+/* ---------- 연결: Firebase 또는 같은 브라우저 연습 모드 ---------- */
+const LocalNet=(()=>{const K=ROOT+'-db',ls=[];let mem='{}';
+  const read=()=>{try{return JSON.parse(localStorage.getItem(K)||'{}')}catch(e){return JSON.parse(mem)}};
+  const write=db=>{const j=JSON.stringify(db);try{localStorage.setItem(K,j)}catch(e){mem=j}notify()};
+  const parts=p=>p.split('/').filter(Boolean),getAt=(db,p)=>parts(p).reduce((o,k)=>o==null?undefined:o[k],db);
+  const setAt=(db,p,v)=>{const ks=parts(p);let o=db;ks.slice(0,-1).forEach(k=>{if(o[k]==null||typeof o[k]!=='object')o[k]={};o=o[k]});if(v==null)delete o[ks[ks.length-1]];else o[ks[ks.length-1]]=v};
+  function notify(){const db=read();ls.forEach(l=>{const v=getAt(db,l.p),j=JSON.stringify(v===undefined?null:v);if(j!==l.last){l.last=j;try{l.cb(JSON.parse(j))}catch(e){console.error(e)}}})}
+  window.addEventListener('storage',e=>{if(e.key===K)notify()});let n=0;
+  return{async set(p,v){const db=read();setAt(db,p,v);write(db)},async update(p,o){const db=read();Object.entries(o).forEach(([k,v])=>setAt(db,p+'/'+k,v));write(db)},
+    async push(p,v){const k=Date.now().toString(36)+(n++).toString(36)+rand(1e6).toString(36);const db=read();setAt(db,p+'/'+k,v);write(db);return k},
+    async remove(p){const db=read();setAt(db,p,null);write(db)},async get(p){const v=getAt(read(),p);return v===undefined?null:v},
+    on(p,cb){const l={p,cb,last:undefined};ls.push(l);setTimeout(notify,0);return()=>{const i=ls.indexOf(l);if(i>=0)ls.splice(i,1)}}}})();
+const Net={mode:null,impl:null,
+  async init(){if(this.impl)return;try{await this._init()}catch(e){console.error(e);this.impl=LocalNet;this.mode='local';toast('Firebase에 연결하지 못해 연습 모드로 동작한다.')}},
+  async _init(){if(window.__TEST_NET__){this.impl=window.__TEST_NET__;this.mode='test';return}
+    if(FIREBASE_CONFIG.databaseURL&&FIREBASE_CONFIG.apiKey){const V='10.12.2';const am=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`),dm=await import(`https://www.gstatic.com/firebasejs/${V}/firebase-database.js`);
+      const db=dm.getDatabase(am.initializeApp(FIREBASE_CONFIG,'pyramid')),R=p=>dm.ref(db,p);
+      this.impl={set:(p,v)=>dm.set(R(p),v),update:(p,o)=>dm.update(R(p),o),push:async(p,v)=>{const r=dm.push(R(p));await dm.set(r,v);return r.key},remove:p=>dm.remove(R(p)),get:async p=>(await dm.get(R(p))).val(),on:(p,cb)=>dm.onValue(R(p),s=>cb(s.val()))};this.mode='firebase'}
+    else{this.impl=LocalNet;this.mode='local'}}};
+const NetRoom={code:null,subs:[],seen:{},
+  note(){return Net.mode==='firebase'?'각자 기기로 연결되어 있다.':Net.mode==='local'?'연습 모드: 이 브라우저의 다른 탭에서만 들어올 수 있다. 각자 기기로 하려면 js/firebase-config.js에 Firebase 값을 넣는다.':'시험 연결'},
+  path(s){return`${ROOT}/${this.code}${s?'/'+s:''}`},
+  pid(){const k=PIDKEY+this.code;let v=null;try{v=sessionStorage.getItem(k)}catch(e){}if(!v){v='p'+Date.now().toString(36)+rand(1e6).toString(36);try{sessionStorage.setItem(k,v)}catch(e){}}return v},
+  watch(p,cb){this.subs.push(Net.impl.on(this.path(p),cb))},
+  leave(){this.subs.forEach(f=>{try{f()}catch(e){}});this.subs=[];if(this.code&&MODE==='host')Net.impl.update(this.path('meta'),{closed:Date.now()}).catch(()=>{});this.code=null;this.seen={}},
+  async create(){await Net.init();let c;for(let i=0;i<20;i++){c=String(1000+rand(9000));if(!(await Net.impl.get(`${ROOT}/${c}/meta`)))break}
+    this.code=c;MODE='host';const pid=this.pid();LOBBY={code:c,pid,host:pid,players:{},n:Math.max(SEATS[0],O.n)};
+    await Net.impl.set(this.path(),{meta:{host:pid,t:Date.now()}});
+    this.watch('players',v=>{LOBBY&&(LOBBY.players=v||{});if(!G)render()});
+    this.watch('acts',v=>this.onActs(v||{}));render()},
+  async join(c){await Net.init();const meta=await Net.impl.get(`${ROOT}/${c}/meta`);if(!meta||meta.closed)return toast('그런 방이 없다. 방 코드를 다시 확인한다.');
+    this.code=c;MODE='guest';const pid=this.pid();LOBBY={code:c,pid,host:meta.host,players:{}};
+    this.watch('players',v=>{LOBBY&&(LOBBY.players=v||{});if(!G)render()});
+    this.watch('meta',v=>{if(v&&v.closed&&MODE==='guest'){toast('방장이 방을 닫았다.');leaveAll()}});
+    this.watch('state',v=>this.apply(v));render()},
+  async setName(v){const pid=LOBBY.pid,old=LOBBY.players[pid];await Net.impl.set(this.path('players/'+pid),{name:v,t:old&&old.t||Date.now()})},
+  start(){const ps=Object.entries(LOBBY.players||{}).filter(x=>x[1].name).sort((a,b)=>a[1].t-b[1].t);if(!ps.length)return;
+    const MX=SEATS[SEATS.length-1],n=Math.min(MX,Math.max(ps.length,LOBBY.n||SEATS[0])),kind=[],names=[],pids=[];
+    ps.slice(0,MX).forEach(([pid,p],i)=>{kind[i]=pid===LOBBY.pid?'me':'human';names[i]=p.name;pids[i]=pid});
+    for(let i=ps.length;i<n;i++){kind[i]='bot';names[i]=PL[(i%5)+1][0];pids[i]=''}
+    ME=pids.indexOf(LOBBY.pid);LOBBY.seats={kind,names,pids};deal(n,kind,names,pids)},
+  restart(){const s=LOBBY.seats;deal(s.kind.length,s.kind,s.names,s.pids)},
+  publish(){if(!this.code)return;Net.impl.set(this.path('state'),{json:JSON.stringify(G),t:Date.now()}).catch(e=>console.error(e))},
+  onActs(v){Object.entries(v).forEach(([k,a])=>{if(this.seen[k])return;this.seen[k]=1;Net.impl.remove(this.path('acts/'+k)).catch(()=>{});
+    if(!G||!a||!a.pid)return;const p=G.pids.indexOf(a.pid);if(p<0)return;try{act(p,a)}catch(e){console.error(e)}})},
+  send(a){Net.impl.push(this.path('acts'),Object.assign({pid:LOBBY.pid},a)).catch(e=>{console.error(e);toast('보내지 못했다. 인터넷 연결을 확인한다.')})},
+  apply(v){if(!v||!v.json)return;const g=JSON.parse(v.json),me=g.pids?g.pids.indexOf(LOBBY.pid):-1;if(me<0){if(!G)render();return}
+    G=g;ME=me;sel=sel.filter(i=>G.hands[ME].includes(i));render()}};
+window.__lp={C,ST,ic,choose,judge,beats,get G(){return G},O,act,doAct,NetRoom,get ME(){return ME}};
+render();
+
+render();
+
 }
 </script>
 <script src="../js/backlink.js"></script>

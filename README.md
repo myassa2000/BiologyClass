@@ -58,8 +58,12 @@
 | [`games/enzyme-trick.html`](games/enzyme-trick.html) | 저해제 트릭: 효소·저해제 카드 트릭 게임 (봇 3명) |
 | [`games/codon-tiles.html`](games/codon-tiles.html) | 코돈 타일: 염기 타일로 코돈을 놓아 단백질 주문서 채우기 (봇 1명) |
 | [`games/pair-cards.html`](games/pair-cards.html) | 짝꿍 카드: 주형 DNA–mRNA, DNA 두 가닥, 항원–항체 모양 짝 찾기 |
-| [`games/homeostasis-bluff.html`](games/homeostasis-bluff.html) | 항상성 눈치 게임: 호르몬·자율 신경 카드 블러핑 게임 (봇 2~4명) |
-| [`games/life-pyramid.html`](games/life-pyramid.html) | 생명 피라미드: 원자~생물권 구성 단계 계급 카드 게임 (봇 3~5명) |
+| [`games/homeostasis-bluff.html`](games/homeostasis-bluff.html) | 항상성 눈치 게임: 호르몬·자율 신경 카드 블러핑 게임 (혼자: 봇 2~4명, 친구와 방: 3~5자리) |
+| [`games/life-pyramid.html`](games/life-pyramid.html) | 생명 피라미드: 원자~생물권 구성 단계 계급 카드 게임 (혼자: 봇 3~5명, 친구와 방: 4~6자리) |
+
+#### 친구와 방 만들기 (항상성 눈치 게임, 생명 피라미드)
+학생 한 명이 **친구와 방 만들기**를 누르면 4자리 방 코드가 뜨고, 친구들은 각자 기기에서 **방 코드로 들어가기**로 들어온다. 빈자리는 컴퓨터 친구가 채우고, 방장 기기가 게임을 진행한다(방장이 화면을 닫으면 그 방은 멈춘다).
+각자 기기로 연결하려면 [`js/firebase-config.js`](js/firebase-config.js)에 Firebase 값을 한 번 넣는다. 비어 있으면 같은 브라우저의 탭끼리만 연결되는 연습 모드로 동작한다. Firebase Realtime Database 규칙에는 `bluff-rooms`와 `pyramid-rooms` 칸을 열어 둔다.
 | [`games/chosung.html`](games/chosung.html) | 초성퀴즈 |
 | [`games/doodle.html`](games/doodle.html) | 낙서 퀴즈 |
 | [`games/baseball.html`](games/baseball.html) | 숫자야구 |
