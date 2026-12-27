@@ -64,7 +64,7 @@
 | [`games/doodle.html`](games/doodle.html) | 낙서 퀴즈 |
 | [`games/baseball.html`](games/baseball.html) | 숫자야구 |
 | [`games/detective.html`](games/detective.html) | 교실 탐정단 |
-| [`games/balance.html`](games/balance.html) | 극악 밸런스 게임 |
+| [`games/balance.html`](games/balance.html) | 밸런스 게임 |
 
 ### 기타
 | 파일 | 내용 |
