@@ -2859,6 +2859,7 @@ function renderHome() {
       <b>${t.name} 사보타주</b><span class="small muted">${esc(t.place)} · ${esc(t.topic)}</span><span class="small">${esc(t.cardDesc)}</span></button>`; }).join('')}</div>
   <div class="menu">
     <button class="btn" data-go="join"><b>방 코드로 들어가기</b><span class="muted small">친구나 선생님이 만든 방에 내 기기로 들어간다.</span></button>
+    <a class="btn" href="../games.html" style="display:block;color:inherit;text-decoration:none"><b>← 게임 목록으로</b><span class="muted small">쨉쌤의 과학 수업 게임 목록으로 돌아간다.</span></a>
   </div>
   <footer>생명과학 · 세포와 물질대사 · 가볍게 쨉 · 쨉쌤 생명과학</footer>`;
   let taps = []; $('#title-h').onclick = () => { const t = Date.now(); taps = taps.filter(x => t - x < 3000).concat(t); if (taps.length >= 5) { taps = []; openCheat(); } };
